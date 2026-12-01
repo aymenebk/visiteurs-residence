@@ -35,7 +35,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 **Purpose**: everything that can start on day one, right after the bootstrap.
 
-- [ ] T002 @Elhassane — Bootstrap the monorepo: root `package.json` (npm workspaces: `backend`, `apps/*`, `packages/*`), `tsconfig.base.json` with `"strict": true`, ESLint + Prettier config, empty `backend/` and `packages/contract/`, `.github/CODEOWNERS` (policy of plan.md, real GitHub usernames), `.github/workflows/ci.yml` (install, typecheck, lint, test) · deps: — · review: all three
+- [X] T002 @Elhassane — Bootstrap the monorepo: root `package.json` (npm workspaces: `backend`, `apps/*`, `packages/*`), `tsconfig.base.json` with `"strict": true`, ESLint + Prettier config, empty `backend/` and `packages/contract/`, `.github/CODEOWNERS` (policy of plan.md, real GitHub usernames), `.github/workflows/ci.yml` (install, typecheck, lint, test) · deps: — · review: all three
 - [ ] T003 [P] @Elhassane — Docker Compose PostgreSQL 17 in `docker-compose.yml`; Drizzle + drizzle-kit setup in `backend/src/db/` · deps: T002 · review: all three (root file)
 - [ ] T004 @Elhassane — Migrations for `guards`, `supervisor`, `sessions`, `guard_login_attempts`, `supervisor_login_throttle`, `audit_log` with append-only trigger, per data-model.md, in `backend/src/db/schema.ts` and `backend/src/db/migrations/` · deps: T003
 - [ ] T005 [P] @Elhassane — Argon2id hashing with a fixed dummy hash for unknown identifiers (R-1, R-6) in `backend/src/auth/hashing.ts`; random token generation and SHA-256 hashing in `backend/src/auth/tokens.ts`, with unit tests in `backend/tests/unit/` · deps: T002

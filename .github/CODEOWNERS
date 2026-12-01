@@ -1,0 +1,26 @@
+# Code owners — policy from specs/001-auth-rbac/plan.md (constitution: Team Ownership).
+# The last matching pattern wins.
+#
+# TODO(Elhassane): replace the three placeholders below with real GitHub usernames
+#   @GITHUB_USERNAME_ELHASSANE  @GITHUB_USERNAME_AYMENE  @GITHUB_USERNAME_SAMER
+# and enable branch protection on `main` (pull request required, review from Code Owners).
+
+# Default: anything not listed below needs all three (root config, docs, scripts)
+*                       @GITHUB_USERNAME_ELHASSANE @GITHUB_USERNAME_AYMENE @GITHUB_USERNAME_SAMER
+
+# Per-owner folders
+/backend/               @GITHUB_USERNAME_ELHASSANE
+/apps/guard/            @GITHUB_USERNAME_AYMENE
+/apps/supervisor/       @GITHUB_USERNAME_SAMER
+
+# Shared packages
+/packages/mobile-core/  @GITHUB_USERNAME_SAMER @GITHUB_USERNAME_AYMENE
+/packages/contract/     @GITHUB_USERNAME_ELHASSANE @GITHUB_USERNAME_AYMENE @GITHUB_USERNAME_SAMER
+
+# Specs, Spec Kit, CI and root files: all three
+/specs/                 @GITHUB_USERNAME_ELHASSANE @GITHUB_USERNAME_AYMENE @GITHUB_USERNAME_SAMER
+/.specify/              @GITHUB_USERNAME_ELHASSANE @GITHUB_USERNAME_AYMENE @GITHUB_USERNAME_SAMER
+/.github/               @GITHUB_USERNAME_ELHASSANE @GITHUB_USERNAME_AYMENE @GITHUB_USERNAME_SAMER
+/package.json           @GITHUB_USERNAME_ELHASSANE @GITHUB_USERNAME_AYMENE @GITHUB_USERNAME_SAMER
+/package-lock.json      @GITHUB_USERNAME_ELHASSANE @GITHUB_USERNAME_AYMENE @GITHUB_USERNAME_SAMER
+/tsconfig.base.json     @GITHUB_USERNAME_ELHASSANE @GITHUB_USERNAME_AYMENE @GITHUB_USERNAME_SAMER

@@ -5,3 +5,32 @@
 
 # Claude Code: personal settings and permissions
 .claude/settings.local.json
+
+# Node / TypeScript
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+
+# Expo / React Native (apps/*)
+.expo/
+.expo-shared/
+web-build/
+*.jks
+*.keystore
+!debug.keystore
+*.apk
+*.aab
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp

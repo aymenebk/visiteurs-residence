@@ -135,7 +135,7 @@ components:
         idempotencyKey: { type: string, format: uuid }
         capturedAt: { type: string, format: date-time, description: Device clock at capture (FR-024) }
         capturedOffline: { type: boolean, description: 'false in 002; true only for 005 replays' }
-        sentAt: { type: string, format: date-time, description: Device clock when sending (drift check, 005) }
+        sentAt: { type: string, format: date-time, description: 'Device clock when sending (drift check, 005)' }
         madeByGuardId: { type: string, format: uuid, description: 'Offline replay only (005 rules); else absent or = session guard' }
     EntryRequest:
       allOf:

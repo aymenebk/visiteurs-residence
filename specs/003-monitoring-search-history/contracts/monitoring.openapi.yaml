@@ -35,6 +35,7 @@ paths:
             schema: { $ref: '#/components/schemas/VisitSearch' }
       responses:
         '200':
+          description: OK
           content:
             application/json:
               schema:
@@ -51,6 +52,7 @@ paths:
         - { in: path, name: vehicleId, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
+          description: OK
           content:
             application/json:
               schema:
@@ -61,7 +63,7 @@ paths:
                   plate: { type: string }
                   plateNonStandard: { type: boolean }
                   status: { type: string, enum: [present, exited] }
-                  visits: { type: array, items: { $ref: '#/components/schemas/VisitWithPhotos' }, description: Complete history, most recent first }
+                  visits: { type: array, items: { $ref: '#/components/schemas/VisitWithPhotos' }, description: 'Complete history, most recent first' }
                   exitsWithoutEntry: { type: array, items: { type: object } }
                   calls: { type: array, items: { type: object } }
         '404': { description: VEHICLE_NOT_FOUND }
@@ -92,7 +94,7 @@ paths:
         - { in: query, name: exp, required: true, schema: { type: integer } }
         - { in: query, name: sig, required: true, schema: { type: string } }
       responses:
-        '200': { description: image/jpeg, Cache-Control private max-age 600 }
+        '200': { description: 'image/jpeg; Cache-Control: private, max-age=600' }
         '403': { description: SIGNATURE_INVALID or expired }
         '404': { description: PHOTO_NOT_FOUND (also after deletion) }
     delete:
@@ -111,6 +113,7 @@ paths:
         - { in: query, name: cursor, schema: { type: string } }
       responses:
         '200':
+          description: OK
           content:
             application/json:
               schema:

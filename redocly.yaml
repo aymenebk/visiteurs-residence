@@ -1,0 +1,25 @@
+# OpenAPI lint for the design contracts in specs/*/contracts/ (run: npm run lint:openapi).
+# Each file is a feature *extension* of the API: schemas shared with earlier features are
+# referenced by name in descriptions, so rules that require a self-contained document are relaxed.
+extends:
+  - recommended
+
+rules:
+  security-defined: off # bearer scheme is declared once, in 001's file
+  operation-4xx-response: off # error responses are catalogued in each contracts/*.md
+  no-empty-servers: off # servers are declared once, in 001's file
+  operation-summary: off # routes are described in each feature's contracts/*.md
+  no-server-example.com: off
+  info-license: off
+
+apis:
+  001-auth:
+    root: specs/001-auth-rbac/contracts/auth.openapi.yaml
+  002-visits:
+    root: specs/002-vehicle-entry-exit/contracts/visits.openapi.yaml
+  003-monitoring:
+    root: specs/003-monitoring-search-history/contracts/monitoring.openapi.yaml
+  004-admin:
+    root: specs/004-account-admin-contacts/contracts/admin.openapi.yaml
+  006-exports:
+    root: specs/006-reports-exports/contracts/exports.openapi.yaml
