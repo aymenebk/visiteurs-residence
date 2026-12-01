@@ -7,10 +7,12 @@ guard app (T019–T023).
 **Sources**: spec FR-003, FR-004, Q3 and the 2026-12-01 plate decision; research D-9;
 rules-and-errors.md step 3; `visits.openapi.yaml` (`plate` maxLength 32; lookup minLength 1).
 
-## Rules these cases test (D-9, as written)
+## Rules these cases test (D-9, with the 2026-12-01 decisions on OPEN-1, OPEN-3, OPEN-4)
 
-1. `normalizePlate(raw)`: uppercase, remove spaces, map `-`, `_`, `/` and spaces between groups
-   to `.`.
+1. `normalizePlate(raw)`: uppercase; trim leading and trailing whitespace; map every run of
+   whitespace (spaces, tabs, newlines) **between two non-separator characters** to `.`, and remove
+   whitespace next to a separator (OPEN-1); map `-`, `_`, `/`, `,` and `·` (U+00B7) to `.`
+   (OPEN-4). No letter/digit correction (OPEN-3).
 2. `isStandardPlate(p)`: `p` matches `^[0-9]{7}\.[0-9]{3}\.[0-9]{2}$`. Every `X` in
    `XXXXXXX.XXX.XX` is a digit.
 3. A plate that is not standard is still accepted, but only with
@@ -54,20 +56,20 @@ rules-and-errors.md step 3; `visits.openapi.yaml` (`plate` maxLength 32; lookup 
 | B3 | `1234567/123/16` | `1234567.123.16` | ✅ | OK | Slashes → dots |
 | B4 | `1234567-123.16` | `1234567.123.16` | ✅ | OK | Mixed separators |
 | B5 | `" 1234567.123.16 "` | `1234567.123.16` | ✅ | OK | Leading/trailing spaces removed |
-| B6 | `1234567 123 16` | **OPEN-1**: `1234567.123.16` (spaces between groups → `.`) / `123456712316` (all spaces removed) | ✅ / ❌ | OK / CONFIRM | Common OCR output for a plate with spaces |
-| B7 | `1234567 . 123 . 16` | **OPEN-1**: `1234567.123.16` | ✅ | OK | Spaces around dots: both readings agree once spaces are removed |
-| B8 | `1234567 - 123 - 16` | **OPEN-2**: `1234567.123.16` (run of separators = one dot) / `1234567...123...16` (each char mapped) | ✅ / ❌ | OK / CONFIRM | |
+| B6 | `1234567 123 16` | `1234567.123.16` | ✅ | OK | Common OCR output for a plate with spaces (OPEN-1 decided) |
+| B7 | `1234567 . 123 . 16` | `1234567.123.16` | ✅ | OK | Spaces next to a separator are removed (OPEN-1 decided) |
+| B8 | `1234567 - 123 - 16` | `1234567.123.16` | ✅ | OK | Spaces next to `-` removed, then `-` → `.` (OPEN-1 decided; no longer depends on OPEN-2) |
 | B9 | `1234567..123.16` | **OPEN-2**: `1234567.123.16` / `1234567..123.16` | ✅ / ❌ | OK / CONFIRM | Double dot from OCR |
 | B10 | `1234567.123.16.` | **OPEN-2**: `1234567.123.16` (trim edge separators) / `1234567.123.16.` | ✅ / ❌ | OK / CONFIRM | Trailing dot, e.g. a screw read as a dot |
 | B11 | `-1234567.123.16` | **OPEN-2**: `1234567.123.16` / `.1234567.123.16` | ✅ / ❌ | OK / CONFIRM | Leading noise separator |
-| B12 | `1234567\t123\n16` | **OPEN-1**: same as B6 | | | Tabs/newlines from multi-line OCR: are they spaces? |
+| B12 | `1234567\t123\n16` | `1234567.123.16` | ✅ | OK | Tabs and newlines count as whitespace (OPEN-1 decided) |
 
 ## C. OCR-style mistakes (letter/digit confusions)
 
 `normalizePlate` keeps letters (uppercased). So these plates are **not standard**. The app shows
 them as non-standard, and the guard corrects the character before validating (FR-003). If the guard
 validates without correcting, the plate needs explicit confirmation, like any non-standard plate.
-Whether to auto-correct is OPEN-3.
+There is no auto-correction (OPEN-3 decided): the app may **suggest** the corrected plate (e.g. `O`→`0`), and the guard decides.
 
 | # | Raw input | Normalized | Std | Result | Intended plate (after guard correction) |
 |---|---|---|---|---|---|
@@ -83,8 +85,8 @@ Whether to auto-correct is OPEN-3.
 | C10 | `1234567.123.Z6` (Z for 2) | `1234567.123.Z6` | ❌ | CONFIRM | `1234567.123.26` |
 | C11 | `1234567.123.1G` (G for 6) | `1234567.123.1G` | ❌ | CONFIRM | `1234567.123.16` |
 | C12 | `1234567.1D3.16` (D for 0) | `1234567.1D3.16` | ❌ | CONFIRM | `1234567.103.16` |
-| C13 | `1234567,123,16` (commas) | **OPEN-4**: `1234567,123,16` (comma not in D-9) / `1234567.123.16` | ❌ / ✅ | CONFIRM / OK | OCR often reads dots as commas |
-| C14 | `1234567·123·16` (middle dot U+00B7) | **OPEN-4**: unchanged / `1234567.123.16` | ❌ / ✅ | CONFIRM / OK | |
+| C13 | `1234567,123,16` (commas) | `1234567.123.16` | ✅ | OK | OCR often reads dots as commas (OPEN-4 decided) |
+| C14 | `1234567·123·16` (middle dot U+00B7) | `1234567.123.16` | ✅ | OK | OPEN-4 decided |
 
 ### C-bis. Missing or misplaced dots
 
@@ -117,18 +119,18 @@ These are real-world non-standard plates. They are always `CONFIRM`: accepted on
 |---|---|---|---|---|---|
 | D1 | `AB-123-CD` | `AB.123.CD` | ❌ | CONFIRM | France (SIV) |
 | D2 | `ab-123-cd` | `AB.123.CD` | ❌ | CONFIRM | France, lowercase input → same vehicle as D1 |
-| D3 | `AB 123 CD` | **OPEN-1**: `AB.123.CD` / `AB123CD` | ❌ | CONFIRM | France typed with spaces. Must match D1 for uniqueness (FR-011) |
-| D4 | `1234 BCD` | **OPEN-1**: `1234.BCD` / `1234BCD` | ❌ | CONFIRM | Spain |
-| D5 | `B-MW 1234` | **OPEN-1**: `B.MW.1234` / `B.MW1234` | ❌ | CONFIRM | Germany |
+| D3 | `AB 123 CD` | `AB.123.CD` | ❌ | CONFIRM | France typed with spaces. Must match D1 for uniqueness (FR-011) |
+| D4 | `1234 BCD` | `1234.BCD` | ❌ | CONFIRM | Spain |
+| D5 | `B-MW 1234` | `B.MW.1234` | ❌ | CONFIRM | Germany |
 | D6 | `1-ABC-234` | `1.ABC.234` | ❌ | CONFIRM | Belgium |
 | D7 | `AB 123 CD` (Italy) | as D3 | ❌ | CONFIRM | Italy: same text as a French plate is the same vehicle record |
-| D8 | `123 TU 4567` | **OPEN-1**: `123.TU.4567` / `123TU4567` | ❌ | CONFIRM | Tunisia, Latin transcription of the Arabic "تونس" |
+| D8 | `123 TU 4567` | `123.TU.4567` | ❌ | CONFIRM | Tunisia, Latin transcription of the Arabic "تونس" |
 | D9 | `123 تونس 4567` | **OPEN-7** | ❌ | CONFIRM | Tunisia read with the Arabic word |
 | D10 | `12345-A-6` | `12345.A.6` | ❌ | CONFIRM | Morocco, Latin transcription of the Arabic letter |
 | D11 | `12345 \| أ \| 6` | **OPEN-7** | ❌ | CONFIRM | Morocco read with the Arabic letter and bars |
 | D12 | `12345.116.16` | `12345.116.16` | ❌ | CONFIRM | Older or shorter local layout (5 digits) |
-| D13 | `CD 123 456` | **OPEN-1**: `CD.123.456` / `CD123456` | ❌ | CONFIRM | Diplomatic-style plate |
-| D14 | `W 1234 AB` | **OPEN-1** | ❌ | CONFIRM | Temporary/transit-style plate |
+| D13 | `CD 123 456` | `CD.123.456` | ❌ | CONFIRM | Diplomatic-style plate |
+| D14 | `W 1234 AB` | `W.1234.AB` | ❌ | CONFIRM | Temporary/transit-style plate |
 
 **Same-vehicle rule check**: D1, D2 and D3 (and D7) must normalize to the **same** string.
 Otherwise one vehicle gets several records, which breaks FR-011 (unique plate). This is why OPEN-1
@@ -149,10 +151,9 @@ matters for foreign plates as well as standard ones.
 Each line below must give the **same** normalized value, so the server upserts one vehicle:
 
 - `1234567.123.16` = `1234567-123-16` = `1234567/123/16` = `1234567_123_16` = `" 1234567.123.16 "`
-  (+ `1234567 123 16` if OPEN-1 resolves to "spaces between groups → dot").
-- `AB-123-CD` = `ab-123-cd` = `Ab-123-cD` (+ `AB 123 CD` if OPEN-1 as above).
-- **Never equivalent**: `1234567.12O.16` ≠ `1234567.120.16` (no silent OCR correction, unless
-  OPEN-3 decides otherwise).
+  = `1234567 123 16` = `1234567,123,16` = `1234567·123·16` (OPEN-1, OPEN-4 decided).
+- `AB-123-CD` = `ab-123-cd` = `Ab-123-cD` = `AB 123 CD` (OPEN-1 decided).
+- **Never equivalent**: `1234567.12O.16` ≠ `1234567.120.16` (no silent OCR correction: OPEN-3 decided).
 
 Property to test as well: `normalizePlate(normalizePlate(x)) === normalizePlate(x)` (idempotent)
 for every raw input above.
@@ -178,10 +179,10 @@ Recommendations are Aymene's, to be confirmed by Elhassane (contract owner) at T
 
 | ID | Question | Recommendation |
 |---|---|---|
-| OPEN-1 | D-9 says both "remove spaces" and "map spaces between groups to `.`". Which applies to `1234567 123 16` and to `1234 567.123.16`? | Map any run of whitespace **between two non-separator characters** to `.`. Trim edges. `1234 567.123.16` then becomes non-standard (`1234.567.123.16`), which is safer than silently merging groups. |
+| OPEN-1 | D-9 says both "remove spaces" and "map spaces between groups to `.`". Which applies to `1234567 123 16` and to `1234 567.123.16`? | Map any run of whitespace **between two non-separator characters** to `.`. Trim edges. `1234 567.123.16` then becomes non-standard (`1234.567.123.16`), which is safer than silently merging groups. **Decided 2026-12-01 [DECISION]: as recommended, for every plate.** `1234567 123 16` → `1234567.123.16` (standard); `AB 123 CD` and `AB-123-CD` → `AB.123.CD` (one vehicle record, still needs confirmation). |
 | OPEN-2 | Collapse runs of separators (`..`, ` - `) into one dot, and trim edge separators? | Yes: separator run → one `.`, then trim leading/trailing `.`. |
-| OPEN-3 | Should `normalizePlate` fix `O→0`, `I/L/|→1`, etc.? | **No.** Letters are legitimate on foreign plates (D1–D14), and the spec requires the guard to check and correct (FR-003). The app may *highlight* likely confusions in the PlateField. That is a UI hint, not a normalization rule. |
-| OPEN-4 | Map `,` and `·` to `.`? | Yes. Same family as `-`, `_`, `/`, and very common in OCR. |
+| OPEN-3 | Should `normalizePlate` fix `O→0`, `I/L/|→1`, etc.? | **No.** Letters are legitimate on foreign plates (D1–D14), and the spec requires the guard to check and correct (FR-003). The app may *highlight* likely confusions in the PlateField. That is a UI hint, not a normalization rule. **Decided 2026-12-01 [DECISION]: no auto-correction. The app may suggest the corrected plate; the guard decides.** |
+| OPEN-4 | Map `,` and `·` to `.`? | Yes. Same family as `-`, `_`, `/`, and very common in OCR. **Decided 2026-12-01 [DECISION]: yes, they are never meaningful on a plate.** |
 | OPEN-5 | Insert dots when the input is exactly 12 digits (or has 7+3+2 digits with a dot missing)? | Yes for exactly 12 digits with no other characters (C15). It is unambiguous and speeds up manual typing. C16/C17 then follow from "strip separators, if 12 digits → reformat". |
 | OPEN-6 | Should the last group be checked against a list of region codes? | No for 002 (format only, as decided). Note for later if the Responsable wants it. |
 | OPEN-7 | Non-Latin characters (Arabic) in a plate: keep, transliterate, or reject? | Keep them as-is (uppercase has no effect). Non-standard → CONFIRM. Guards will mostly type a Latin transcription anyway. ML Kit Latin recognizer will not return them. |
