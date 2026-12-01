@@ -39,6 +39,10 @@ The CDC is silent on these points; answers are team decisions, recorded as [DECI
 - Plate characters (analysis follow-up, 2026-12-01): in `XXXXXXX.XXX.XX`, every `X` is a digit
   (7 digits, 3 digits, 2 digits). Anything else is a non-standard plate and keeps the explicit
   confirmation rule of Q3. [DECISION]
+- Plate normalization (plate test cases review, 2026-12-01): spaces between characters, `-`, `_`,
+  `/`, `,` and `·` all count as group separators, so `1234567 123 16` is the standard plate and
+  `AB 123 CD` and `AB-123-CD` are the same vehicle. Letters are never changed into digits
+  automatically: the app may suggest a correction, and the guard decides. [DECISION]
 
 ## User Scenarios & Testing *(mandatory)*
 
