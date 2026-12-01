@@ -1,0 +1,83 @@
+---
+description: "Tasks for feature 006 — Exports of search results"
+---
+
+# Tasks: Exports of Search Results
+
+**Input**: `specs/006-reports-exports/` — plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
+
+**Tests**: included (CSV byte tests, row comparison, performance, contract suite, Maestro,
+quickstart including Excel).
+
+**Organization**: by checkpoint. `[USn]` = spec 006: US1 export search results, US2 Responsable
+only.
+
+## Format
+
+Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his capacity goes to
+005 hardening.
+
+---
+
+## Task 1 — Contract freeze
+
+- [ ] T001 @Elhassane — Freeze `contracts/exports.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/exports.ts`, `EXPORT_NOT_FOUND`, `EXPORT_QUEUE_FULL`, permission rows, CSV/PDF format notes in `packages/contract/README.md` → contract 1.5.0 · deps: 005:T001 · review: all three
+
+## Before freeze
+
+- [ ] T002 [P] [US1] @Elhassane — CSV writer: UTF-8 BOM, `;`, CRLF, quoting, formula guard, 2 header lines + column header; byte-level tests, in `backend/src/exports/csv.ts`, `backend/tests/unit/csv.test.ts` · deps: 001:T002
+- [ ] T003 [P] [US1] @Elhassane — Typst template `visits.typ`, Noto Sans + Noto Naskh Arabic, Typst binary in `backend/Dockerfile`; render 75 000 fake rows, in `backend/src/exports/templates/` · deps: 001:T002
+- [ ] T004 [P] [US1] @Elhassane — `export_jobs` table, worker (`FOR UPDATE SKIP LOCKED`, concurrency 1, max 3 queued), cancel, 1-hour purge, in `backend/src/exports/jobs.ts` + tests · deps: 001:T004
+- [ ] T005 [P] [US1] @Samer — Export UI with fake jobs: format choice, progress, cancel, recent exports, Excel-settings help text, in `apps/supervisor/app/exports/` · deps: 003:T018
+- [ ] T006 [P] [US1] @Samer — Download with `expo-file-system` + share sheet with `expo-sharing` using a fixture file · deps: 001:T009
+
+---
+
+## CP1 — Contract 1.5.0 frozen, mock and suite green
+
+- [ ] T007 @Elhassane — Contract tests: create (202), poll, queue full (409), cancel/delete, signed download (403 on bad signature), guard → 403, in `packages/contract/tests/exports.contract.test.ts` · deps: T001, 003:T008 · review: all three
+- [ ] T008 [P] @Elhassane — Mock extension: jobs finishing in ~3 s with progress, fixture CSV (accents + Arabic) and 3-page PDF, `EXPORT_QUEUE_FULL` on a 4th job, in `packages/contract/mock/` · deps: T001, 005:T011 · review: all three
+
+---
+
+## CP2 — Implementation in parallel; backend conforms
+
+### Elhassane — backend
+
+- [ ] T009 [US1] [US2] @Elhassane — Routes: create job from `VisitSearch` via 003's search builder in a REPEATABLE READ snapshot, poll, delete, signed `GET /v1/export-files/{id}`; audit without plate values, in `backend/src/exports/routes.ts` · deps: T001, T002, T003, T004, 003:T011, 003:T004
+- [ ] T010 [US1] @Elhassane — Row comparison test: for a filter matrix, CSV and PDF rows = search results (SC-001); empty search file; no photos, in `backend/tests/integration/exports.test.ts` · deps: T009
+- [ ] T011 [US1] @Elhassane — Performance test: 1 000 visits < 10 s (SC-002); 75 000-visit CSV and PDF complete, in `backend/tests/perf/exports.perf.ts` · deps: T009, 003:T003
+- [ ] T012 @Elhassane — Contract suite `--target=real` green · deps: T007, T009
+
+### Samer — Gestion Visiteurs
+
+- [ ] T013 [US1] @Samer — Export from the search screen wired to the mock: create, progress, cancel, download, share · deps: T005, T006, T008
+- [ ] T014 [US1] @Samer — Jest + Maestro `export` flow on the mock · deps: T013
+
+**Checkpoint CP2**: T012 green →
+
+- [ ] T015 @Samer — Supervisor app exports on the real backend; rerun T014 · deps: T012, T014
+
+---
+
+## CP3 — Feature accepted
+
+- [ ] T016 [US1] @Samer — Quickstart steps 1–6, including opening the CSV in Excel on Windows with French regional settings (SC-005) and an export from an existing search in < 30 s (SC-004); record in `specs/006-reports-exports/acceptance.md` · deps: T015 · review: all three
+- [ ] T017 [US2] @Elhassane — Quickstart step 7 (guard → 403, audit without plate values); merge to `main`, tag `v1.5.0` · deps: T010, T011, T016 · review: all three
+
+---
+
+## Dependencies & Execution Order
+
+- Needs from 003: search builder (003:T011), signing (003:T004), search screen (003:T018), dataset (003:T003); contract 1.4.0 (005:T001) for version order, mock (005:T011).
+- T002–T004 can start right after the 001 bootstrap and DB setup.
+- Critical chain: 005:T001 → T001 → T007 → T009 → T010/T011 → T012 → T015 → T016 → T017.
+
+## Task count
+
+| Owner | Tasks |
+|---|---|
+| Elhassane | 11 |
+| Aymene | 0 |
+| Samer | 6 |
+| **Total** | **17** |

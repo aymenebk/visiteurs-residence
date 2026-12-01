@@ -1,0 +1,98 @@
+---
+description: "Tasks for feature 005 — Offline mode & synchronization"
+---
+
+# Tasks: Offline Operation & Synchronization (Suivi Visiteurs)
+
+**Input**: `specs/005-offline-sync/` — plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
+
+**Tests**: included (queue state machine, verifier, replay/attribution/drift, soak test, airplane-mode
+Maestro, contract suite, quickstart).
+
+**Organization**: by checkpoint. `[USn]` = spec 005: US1 register offline, US2 automatic sync, US3
+survive restarts, US4 refused items reported, US5 recognise vehicles offline.
+
+## Format
+
+Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change** in this feature.
+
+---
+
+## Task 1 — Contract freeze
+
+- [ ] T001 @Elhassane — Freeze `contracts/sync.md`; add `packages/contract/src/quarantine.ts`, reasons `ATTRIBUTION_REJECTED` / `GUARD_INACTIVE`, `QUARANTINED_ITEM_NOT_FOUND`, permission row; CI check failing if `visits.ts` changes → contract 1.4.0 · deps: 004:T001 · review: all three
+
+## Before freeze
+
+- [ ] T002 [P] @Aymene — **Spike** on a low-end Android phone: `expo-sqlite`, `expo-file-system` (document directory), NetInfo, `expo-background-task`, `react-native-quick-crypto` scrypt timing; maintenance and compatibility report in `specs/005-offline-sync/spike-offline.md` · deps: 001:T008 · review: all three (report)
+- [ ] T003 [US1] [US3] @Aymene — SQLite schema, migrations, queue repository and state machine with unit tests (FIFO `seq`, crash between `sending` and the answer) in `apps/guard/app/offline/db/` · deps: T002
+- [ ] T004 [P] [US1] @Aymene — Offline verifier (scrypt) + offline lockout 5/15 min + 7-day limit [REC, pending team confirmation] with unit tests in `apps/guard/app/offline/auth/` · deps: T002
+- [ ] T005 [P] [US2] @Elhassane — Attribution check (`madeByGuardId` active + online session on same `deviceId` ≤ 30 days) → quarantine `ATTRIBUTION_REJECTED`/`GUARD_INACTIVE`, + tests, in `backend/src/offline/attribution.ts` · deps: 002:T013, 002:T015, 001:T028
+- [ ] T006 [P] [US2] @Elhassane — Clock-drift flag (`|receivedAt − sentAt| > 5 min` or future `capturedAt`) → review item `offline_clock_drift`, + tests, in `backend/src/offline/drift.ts` · deps: 002:T013, 003:T002
+- [ ] T007 [P] [US2] @Elhassane — Replay tests of 002 endpoints with `capturedOffline=true`: same key → one record, official time = `capturedAt`, `EXIT_BEFORE_ENTRY`, every rule violation → 202, every acceptance and refusal written to `audit_log` (FR-010), in `backend/tests/integration/offline-replay.test.ts` · deps: 002:T013, 002:T015
+- [ ] T008 [P] [US1] @Samer — `mobile-core` OfflineBanner, StatusPill in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
+- [ ] T009 [P] [US4] @Samer — Quarantined item detail screen (data, photo, reason, made by / sent by, clock offset) with fake data, opened from « À vérifier », in `apps/supervisor/app/review/quarantine/` · deps: 003:T021
+
+---
+
+## CP1 — Contract 1.4.0 frozen, mock and suite green, spike confirmed
+
+- [ ] T010 @Elhassane — Contract tests: `GET /v1/quarantined-items/{id}`, replay semantics of 002 endpoints (201/200/202) in `packages/contract/tests/sync.contract.test.ts` · deps: T001, 002:T009 · review: all three
+- [ ] T011 [P] @Elhassane — Mock extension: `__mock/network?down=true`, deterministic quarantine for `0000000.000.00`, drift on a 10-min-off `sentAt`, in `packages/contract/mock/` · deps: T001, 004:T009 · review: all three
+- [ ] T012 @Aymene — Spike sign-off for the 5 modules (or replacement recorded in `research.md`) · deps: T002 · review: all three
+
+---
+
+## CP2 — Implementation in parallel; backend conforms
+
+### Elhassane — backend
+
+- [ ] T013 [US4] @Elhassane — `GET /v1/quarantined-items/{id}` with photo links + tests in `backend/src/quarantine/` · deps: T001, 003:T012
+- [ ] T014 [US2] @Elhassane — Soak-test support: per-idempotency-key counters endpoint for tests only (disabled in production) in `backend/src/offline/test-support.ts` · deps: T007
+- [ ] T015 @Elhassane — Contract suite `--target=real` green; 002 suite still green unchanged · deps: T005, T006, T010, T013
+
+### Aymene — Suivi Visiteurs
+
+- [ ] T016 [US1] [US2] @Aymene — Offline capture path: entry/exit/call written to the queue with photo file, `capturedOffline=true`, `madeByGuardId`, in `apps/guard/app/offline/` and the 002 flows · deps: T003, T012, 002:T021, 002:T022, 002:T024
+- [ ] T017 [US2] @Aymene — Sync engine (single flight, FIFO, backoff) triggered by NetInfo, foreground, 30 s timer; on the mock with the network switch, in `apps/guard/app/offline/sync/` · deps: T011, T016
+- [ ] T018 [US2] @Aymene — Background task (best effort) using the same engine · deps: T017
+- [ ] T019 [US1] @Aymene — Offline sign-in with T004; re-authentication prompt on reconnection; delete verifier on `SESSION_REVOKED` / login failure online, in `apps/guard/app/offline/auth/` · deps: T004, T017
+- [ ] T020 [P] [US5] @Aymene — Caches (present list, vehicles, Blocs) refreshed on reconnection and every 5 min; offline recognition and « déjà présent » from cache + queue, in `apps/guard/app/offline/cache/` · deps: T003, T011
+- [ ] T021 [US1] [US3] @Aymene — Status header (offline, pending count, oldest item age), storage checks (200 MB warn / 50 MB refuse), clock warning, warning at sign-out when items are pending (spec edge case), using T008 · deps: T008, T017
+- [ ] T022 [US4] @Aymene — « Refusés » list from 202 answers, acknowledgement, in `apps/guard/app/offline/refused/` · deps: T017
+- [ ] T023 [US1] [US2] [US3] @Aymene — Jest tests + Maestro airplane-mode flows on the mock in `apps/guard/tests/`, `apps/guard/e2e/offline/` · deps: T019, T020, T021, T022
+- [ ] T024 [US2] [US3] @Aymene — Soak test script (100 items, app kills, reboot, interrupted sync) in `apps/guard/scripts/soak-offline.ts` · deps: T017, T014
+
+### Samer — Gestion Visiteurs
+
+- [ ] T025 [US4] @Samer — Quarantine detail + resolve wired to the mock + Jest/Maestro flow · deps: T009, T011
+
+**Checkpoint CP2**: T015 green →
+
+- [ ] T026 [P] @Aymene — Guard app syncing to the real backend; rerun T023 · deps: T015, T023
+- [ ] T027 [P] @Samer — Supervisor app on the real backend; rerun T025 · deps: T015, T025
+
+---
+
+## CP3 — Feature accepted
+
+- [ ] T028 [US1] [US2] [US3] [US4] [US5] @Aymene — Quickstart steps 1–5, 7, 8 on real phones; soak test on the real backend: 0 lost, 0 duplicates (SC-001, SC-002), 100 pending items synced within 1 min (SC-003); record in `specs/005-offline-sync/acceptance.md` · deps: T024, T026 · review: all three
+- [ ] T029 [US4] @Samer — Quickstart step 6 (Responsable side: detail and resolve) · deps: T027, T028 · review: all three
+- [ ] T030 @Elhassane — Merge to `main`, tag `v1.4.0` · deps: T015, T028, T029 · review: all three
+
+---
+
+## Dependencies & Execution Order
+
+- Needs from 002: entry/exit/calls services (002:T013, T015, T017) and guard flows (002:T021, T022, T024); from 003: review items (003:T002), photo links (003:T012), « À vérifier » (003:T021); contract 1.3.0 (004:T001), mock (004:T009).
+- Aymene's spike T002 and queue T003/T004 can start right after 001:T008 — well before the freeze.
+- Critical chain: 004:T001 → T001 → T010 → T015 → T026 → T028 → T029 → T030, with Aymene's chain T002 → T003 → T016 → T017 → T019/T022 → T023 → T026 running alongside.
+
+## Task count
+
+| Owner | Tasks |
+|---|---|
+| Elhassane | 10 |
+| Aymene | 15 |
+| Samer | 5 |
+| **Total** | **30** |

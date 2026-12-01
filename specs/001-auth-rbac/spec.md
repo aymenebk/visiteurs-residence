@@ -274,7 +274,8 @@ longer be used.
 ### Key Entities
 
 - **Gardien account**: identifier, password (never readable), active flag [CDC §5], count of
-  consecutive failed attempts and lock state [CDC §3.1]. At most 10 guards [CDC §10].
+  consecutive failed attempts and lock state [CDC §3.1]. At most 10 active guards [CDC §10;
+  constitution v1.1.1], enforced by feature 004.
 - **Responsable credential**: a single password, changeable by the Responsable [CDC §4.1, §5].
 - **Session**: who is signed in (role, guard identifier if Gardien), when it started, when it
   expires or ended and why (logout, inactivity, expiry, password change). [CDC §3.1, §4.1, §7]
