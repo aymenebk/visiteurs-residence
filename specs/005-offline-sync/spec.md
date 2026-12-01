@@ -210,6 +210,9 @@ inside; the "already present" warning appears.
   corrected automatically.
 - **FR-008** [Constitution Principle II, V]: The server MUST apply all rules of spec 002 (single
   plate, single open visit, Bloc 01–11, Apartment 01–42) to synced items.
+  [DECISION 2026-12-01, plate-cases OPEN-10] Exception: an item with an empty plate is an invalid
+  request, not a rule violation; the app never queues one, and the server answers 400 instead of
+  quarantining it.
 - **FR-009** [REC]: An item refused at sync MUST NOT be deleted silently; it MUST be kept with its
   photo, reported to its guard and logged. [DECISION, Q3] It MUST be presented to the
   Responsable in Gestion Visiteurs with its original data, photos and refusal reason, and kept

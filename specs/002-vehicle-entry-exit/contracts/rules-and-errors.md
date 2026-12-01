@@ -32,7 +32,9 @@ added: `normalizePlate()` and `isStandardPlate()`.
 
 1. Idempotency: known key → stored response.
 2. Validate body (Zod) and photo; Bloc 1–11, Apartment 1–42 (also DB CHECKs).
-3. `normalizePlate`; non-standard and not confirmed → `PLATE_NONSTANDARD_UNCONFIRMED`.
+3. `normalizePlate` (rules and cases: [plate-cases.md](plate-cases.md)); empty after normalization
+   → 400 `VALIDATION_FAILED` (also offline, never quarantined); non-standard and not confirmed →
+   `PLATE_NONSTANDARD_UNCONFIRMED`.
 4. Upsert vehicle by plate.
 5. Open visit exists? `closePreviousOpenVisit` → close it (`exited_at` = this entry's time, exit
    guard = current guard, no photo, `closed_on_reentry`), else `VISIT_ALREADY_OPEN`.
