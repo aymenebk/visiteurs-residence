@@ -1,0 +1,24 @@
+# Code owners — policy from specs/001-auth-rbac/plan.md (constitution: Team Ownership).
+# The last matching pattern wins.
+# Elhassane: @elhassanefek · Aymene: @aymenebk · Samer: @s1mer-ddc
+# Enable branch protection on `main` (pull request required, review from Code Owners).
+
+# Default: anything not listed below needs all three (root config, docs, scripts)
+*                       @elhassanefek @aymenebk @s1mer-ddc
+
+# Per-owner folders
+/backend/               @elhassanefek
+/apps/guard/            @aymenebk
+/apps/supervisor/       @s1mer-ddc
+
+# Shared packages
+/packages/mobile-core/  @s1mer-ddc @aymenebk
+/packages/contract/     @elhassanefek @aymenebk @s1mer-ddc
+
+# Specs, Spec Kit, CI and root files: all three
+/specs/                 @elhassanefek @aymenebk @s1mer-ddc
+/.specify/              @elhassanefek @aymenebk @s1mer-ddc
+/.github/               @elhassanefek @aymenebk @s1mer-ddc
+/package.json           @elhassanefek @aymenebk @s1mer-ddc
+/package-lock.json      @elhassanefek @aymenebk @s1mer-ddc
+/tsconfig.base.json     @elhassanefek @aymenebk @s1mer-ddc

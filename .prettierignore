@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+package-lock.json
+
+# Documentation and Spec Kit files are not code-formatted
+*.md
+specs/
+.specify/
+.claude/

@@ -30,6 +30,7 @@ paths:
       x-roles: [supervisor]
       responses:
         '200':
+          description: OK
           content:
             application/json:
               schema:
@@ -52,7 +53,7 @@ paths:
                 identifier: { type: string, pattern: '^[A-Za-z0-9._-]{1,32}$' }
                 initialPassword: { $ref: '#/components/schemas/NewPassword' }
       responses:
-        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/GuardAccount' } } } }
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/GuardAccount' } } } }
         '400': { description: 'VALIDATION_FAILED, PASSWORD_POLICY' }
         '409': { description: 'IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT' }
   /guards/{guardId}/password:

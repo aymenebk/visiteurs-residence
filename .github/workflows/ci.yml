@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Install, typecheck, lint, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck (TypeScript strict, every workspace)
+        run: npm run typecheck
+
+      - name: Lint (ESLint + Prettier)
+        run: npm run lint
+
+      - name: Lint OpenAPI contracts (specs/*/contracts)
+        run: npm run lint:openapi
+
+      - name: Test
+        run: npm test
+
+  # Added at 001:T020: contract suite against the mock; at 001:T031: against the real backend.
