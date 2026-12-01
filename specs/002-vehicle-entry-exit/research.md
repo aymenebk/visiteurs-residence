@@ -102,10 +102,13 @@ different request → `422 IDEMPOTENCY_KEY_REUSED`. Kept 30 days. Used unchanged
 
 ## D-9 Plate format normalization
 
-`normalizePlate(raw)` **[DECISION 2026-12-01, plate-cases OPEN-1/3/4]**: uppercase; trim edges; a run of
-whitespace between two non-separator characters → `.`, whitespace next to a separator removed;
-`-`, `_`, `/`, `,`, `·` → `.`; no letter/digit correction (the app may suggest one, the guard
-decides). Test cases: [contracts/plate-cases.md](contracts/plate-cases.md).
+`normalizePlate(raw)` **[DECISION 2026-12-01, plate-cases OPEN-1 to OPEN-10]**: uppercase; trim
+edges; a run of whitespace between two non-separator characters → `.`, whitespace next to a
+separator removed; `-`, `_`, `/`, `,`, `·` → `.`; runs of `.` collapsed, edge dots trimmed; digit
+groups of 12, 7+5 or 10+2 reformatted as 7.3.2 (no other regrouping); no letter/digit correction
+(the app may suggest one, the guard decides); non-Latin characters kept. Raw `plate` ≤ 32
+characters; empty after normalization → 400, online and offline. Test cases:
+[contracts/plate-cases.md](contracts/plate-cases.md).
 Standard pattern: `^[0-9]{7}\.[0-9]{3}\.[0-9]{2}$` — the CDC's `x` is a digit (CDC §10
 `xxxxxxx.xxx.xx`), **[DECISION 2026-12-01]**. Anything else is non-standard and
 needs `plateNonStandardConfirmed: true` (spec Q3).

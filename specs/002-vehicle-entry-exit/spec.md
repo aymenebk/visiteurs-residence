@@ -42,7 +42,10 @@ The CDC is silent on these points; answers are team decisions, recorded as [DECI
 - Plate normalization (plate test cases review, 2026-12-01): spaces between characters, `-`, `_`,
   `/`, `,` and `·` all count as group separators, so `1234567 123 16` is the standard plate and
   `AB 123 CD` and `AB-123-CD` are the same vehicle. Letters are never changed into digits
-  automatically: the app may suggest a correction, and the guard decides. [DECISION]
+  automatically: the app may suggest a correction, and the guard decides. Repeated or edge dots are
+  tidied, and an all-digit plate whose groups already add up to 7+3+2 (e.g. `123456712316`) gets
+  its missing dots; dots in the wrong place are never moved. Arabic characters are kept as typed
+  (non-standard). An empty plate is refused. [DECISION]
 
 ## User Scenarios & Testing *(mandatory)*
 
