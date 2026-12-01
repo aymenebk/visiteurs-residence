@@ -1,0 +1,188 @@
+openapi: 3.1.0
+info:
+  title: Suivi & Gestion Visiteurs API — Monitoring, search & history (feature 003)
+  version: 1.2.0-draft
+  description: |
+    Additive extension of contract 1.1.0. All routes supervisor-only except the photo route, which is
+    authorised by its signature. Background refreshes MUST NOT send X-User-Interaction (001 R-3).
+paths:
+  /monitoring/summary:
+    get:
+      x-roles: [supervisor]
+      parameters:
+        - { in: header, name: If-None-Match, schema: { type: string } }
+      responses:
+        '200':
+          description: Current figures; ETag header = version
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, presentCount, entriesToday, reviewOpenCount]
+                properties:
+                  version: { type: string }
+                  presentCount: { type: integer }
+                  entriesToday: { type: integer, description: In RESIDENCE_TIMEZONE }
+                  reviewOpenCount: { type: integer }
+        '304': { description: Unchanged since If-None-Match }
+  /visits/search:
+    post:
+      x-roles: [supervisor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VisitSearch' }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, items, nextCursor]
+                properties:
+                  total: { type: integer }
+                  items: { type: array, items: { $ref: '#/components/schemas/VisitWithPhotos' } }
+                  nextCursor: { type: [string, 'null'] }
+  /vehicles/{vehicleId}:
+    get:
+      x-roles: [supervisor]
+      parameters:
+        - { in: path, name: vehicleId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicleId, plate, plateNonStandard, status, visits, exitsWithoutEntry, calls]
+                properties:
+                  vehicleId: { type: string, format: uuid }
+                  plate: { type: string }
+                  plateNonStandard: { type: boolean }
+                  status: { type: string, enum: [present, exited] }
+                  visits: { type: array, items: { $ref: '#/components/schemas/VisitWithPhotos' }, description: Complete history, most recent first }
+                  exitsWithoutEntry: { type: array, items: { type: object } }
+                  calls: { type: array, items: { type: object } }
+        '404': { description: VEHICLE_NOT_FOUND }
+    delete:
+      summary: Delete the vehicle's whole history (visits, photos, events, calls)
+      x-roles: [supervisor]
+      parameters:
+        - { in: path, name: vehicleId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Deleted; files removed by the outbox worker }
+        '404': { description: VEHICLE_NOT_FOUND }
+  /visits/{visitId}:
+    delete:
+      x-roles: [supervisor]
+      parameters:
+        - { in: path, name: visitId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Deleted with its photos }
+        '404': { description: VISIT_NOT_FOUND }
+  /photos/{photoId}:
+    get:
+      summary: Photo bytes, authorised by signature (no bearer)
+      security: []
+      x-roles: [signed-url]
+      parameters:
+        - { in: path, name: photoId, required: true, schema: { type: string, format: uuid } }
+        - { in: query, name: v, required: true, schema: { type: string, enum: [thumb, full] } }
+        - { in: query, name: exp, required: true, schema: { type: integer } }
+        - { in: query, name: sig, required: true, schema: { type: string } }
+      responses:
+        '200': { description: image/jpeg, Cache-Control private max-age 600 }
+        '403': { description: SIGNATURE_INVALID or expired }
+        '404': { description: PHOTO_NOT_FOUND (also after deletion) }
+    delete:
+      x-roles: [supervisor]
+      security: [ { bearer: [] } ]
+      parameters:
+        - { in: path, name: photoId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: PHOTO_NOT_FOUND }
+  /review-items:
+    get:
+      x-roles: [supervisor]
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [open, resolved], default: open } }
+        - { in: query, name: cursor, schema: { type: string } }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ReviewItem' } }
+                  nextCursor: { type: [string, 'null'] }
+  /review-items/{id}/resolve:
+    post:
+      x-roles: [supervisor]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: [string, 'null'], maxLength: 500 }
+      responses:
+        '200': { description: Resolved (idempotent) }
+        '404': { description: REVIEW_ITEM_NOT_FOUND }
+components:
+  schemas:
+    VisitSearch:
+      type: object
+      additionalProperties: false
+      properties:
+        enteredFrom: { type: string, format: date-time }
+        enteredTo: { type: string, format: date-time }
+        exitedFrom: { type: string, format: date-time }
+        exitedTo: { type: string, format: date-time }
+        plateContains: { type: string, minLength: 2, maxLength: 32 }
+        bloc: { type: integer, minimum: 1, maximum: 11 }
+        apartment: { type: integer, minimum: 1, maximum: 42 }
+        guardId: { type: string, format: uuid, description: Entry or exit guard }
+        status: { type: string, enum: [present, exited] }
+        presentForMoreThanHours: { type: integer, minimum: 1 }
+        flags:
+          type: array
+          items: { type: string, enum: [without_photo, nonstandard_plate, closed_on_reentry, offline] }
+        cursor: { type: string }
+        limit: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    PhotoLinks:
+      type: object
+      required: [thumbUrl, fullUrl, expiresAt]
+      properties:
+        thumbUrl: { type: string }
+        fullUrl: { type: string }
+        expiresAt: { type: string, format: date-time }
+    VisitWithPhotos:
+      description: |
+        002's Visit; each Movement gains optional `photo: PhotoLinks` and `photoDeleted: boolean`
+        (additive, only filled in supervisor responses).
+      type: object
+    ReviewItem:
+      type: object
+      required: [id, type, createdAt, resolvedAt, ref]
+      properties:
+        id: { type: string, format: uuid }
+        type:
+          type: string
+          description: Open enum (002 D-8)
+          enum: [visit_without_photo, exit_without_entry, nonstandard_plate, closed_on_reentry, offline_clock_drift, sync_quarantined]
+        createdAt: { type: string, format: date-time }
+        resolvedAt: { type: [string, 'null'], format: date-time }
+        note: { type: [string, 'null'] }
+        ref:
+          type: object
+          properties:
+            visitId: { type: [string, 'null'], format: uuid }
+            vehicleId: { type: [string, 'null'], format: uuid }
+            eventId: { type: [string, 'null'], format: uuid }
+            quarantineId: { type: [string, 'null'], format: uuid }

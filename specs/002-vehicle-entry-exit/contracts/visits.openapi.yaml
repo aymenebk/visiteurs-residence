@@ -1,0 +1,238 @@
+openapi: 3.1.0
+info:
+  title: Suivi & Gestion Visiteurs API — Vehicle entry & exit (feature 002)
+  version: 1.1.0-draft
+  description: |
+    Additive extension of contract 1.0.0 (feature 001). Frozen in task 1 of feature 002.
+    Reuses 001's Problem (RFC 9457), bearer auth and X-User-Interaction header.
+    Fields capturedAt, capturedOffline, sentAt, madeByGuardId, idempotencyKey and the 202
+    response exist from the start so that feature 005 does not change this contract.
+paths:
+  /vehicles/lookup:
+    post:
+      summary: Find a vehicle by plate (plate in the body, never in the URL)
+      x-roles: [guard, supervisor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plate]
+              properties:
+                plate: { type: string, minLength: 1, maxLength: 32 }
+      responses:
+        '200':
+          description: Known vehicle
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleRecord' }
+        '404': { description: 'VEHICLE_NOT_FOUND (problem+json)' }
+  /visits/entries:
+    post:
+      summary: Register an entry
+      x-roles: [guard]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '#/components/schemas/EntryRequest' }
+                photo: { type: string, format: binary, description: 'JPEG ≤ 2 MB; absent iff data.withoutPhoto' }
+      responses:
+        '201': { description: Visit opened, content: { application/json: { schema: { $ref: '#/components/schemas/Visit' } } } }
+        '200': { description: Idempotent replay of an earlier success, content: { application/json: { schema: { $ref: '#/components/schemas/Visit' } } } }
+        '202': { $ref: '#/components/responses/Quarantined' }
+        '400': { description: 'VALIDATION_FAILED, PHOTO_REQUIRED, PHOTO_INVALID' }
+        '409':
+          description: VISIT_ALREADY_OPEN — body carries the open visit (online only)
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/ProblemRef' }
+                  - type: object
+                    properties:
+                      openVisit: { $ref: '#/components/schemas/Visit' }
+        '422': { description: 'PLATE_NONSTANDARD_UNCONFIRMED, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED' }
+  /visits/exits:
+    post:
+      summary: Register an exit (closes the open visit of the plate)
+      x-roles: [guard]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '#/components/schemas/ExitRequest' }
+                photo: { type: string, format: binary }
+      responses:
+        '200': { description: Visit closed (or idempotent replay), content: { application/json: { schema: { $ref: '#/components/schemas/Visit' } } } }
+        '201': { description: "Exit without entry recorded (recordWithoutEntry=true)", content: { application/json: { schema: { $ref: '#/components/schemas/ExitWithoutEntryEvent' } } } }
+        '202': { $ref: '#/components/responses/Quarantined' }
+        '400': { description: 'VALIDATION_FAILED, PHOTO_REQUIRED, PHOTO_INVALID' }
+        '404': { description: 'NO_OPEN_VISIT (online, recordWithoutEntry=false)' }
+        '422': { description: 'PLATE_NONSTANDARD_UNCONFIRMED, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED' }
+  /visits/present:
+    get:
+      summary: Vehicles currently inside
+      x-roles: [guard, supervisor]
+      responses:
+        '200':
+          description: Open visits, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, items]
+                properties:
+                  count: { type: integer }
+                  items: { type: array, items: { $ref: '#/components/schemas/Visit' } }
+  /blocs:
+    get:
+      summary: Blocs 01–11 with their representative (read; editing is feature 004)
+      x-roles: [guard, supervisor]
+      responses:
+        '200':
+          description: Always fresh (Cache-Control no-store) so a changed number is used at once
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Bloc' } }
+  /calls:
+    post:
+      summary: Record a call to a representative (CDC-OPT reason)
+      x-roles: [guard]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CallRequest' }
+      responses:
+        '201': { description: Recorded }
+        '200': { description: Idempotent replay }
+components:
+  schemas:
+    ProblemRef:
+      description: Problem from contract 1.0.0 (code parsed as an open enum — research D-8)
+      type: object
+    Bloc:
+      type: object
+      required: [number, representativeName, representativePhone]
+      properties:
+        number: { type: integer, minimum: 1, maximum: 11 }
+        representativeName: { type: [string, 'null'] }
+        representativePhone: { type: [string, 'null'] }
+    ItemTiming:
+      type: object
+      required: [idempotencyKey, capturedAt, capturedOffline, sentAt]
+      properties:
+        idempotencyKey: { type: string, format: uuid }
+        capturedAt: { type: string, format: date-time, description: Device clock at capture (FR-024) }
+        capturedOffline: { type: boolean, description: 'false in 002; true only for 005 replays' }
+        sentAt: { type: string, format: date-time, description: Device clock when sending (drift check, 005) }
+        madeByGuardId: { type: string, format: uuid, description: 'Offline replay only (005 rules); else absent or = session guard' }
+    EntryRequest:
+      allOf:
+        - { $ref: '#/components/schemas/ItemTiming' }
+        - type: object
+          required: [plate, bloc, apartment, plateNonStandardConfirmed, withoutPhoto, closePreviousOpenVisit]
+          properties:
+            plate: { type: string, maxLength: 32 }
+            plateNonStandardConfirmed: { type: boolean }
+            bloc: { type: integer, minimum: 1, maximum: 11 }
+            apartment: { type: integer, minimum: 1, maximum: 42 }
+            withoutPhoto: { type: boolean, description: "Flag « sans photo » (spec Q1)" }
+            closePreviousOpenVisit: { type: boolean, description: "Guard accepted to close the old visit (US4)" }
+    ExitRequest:
+      allOf:
+        - { $ref: '#/components/schemas/ItemTiming' }
+        - type: object
+          required: [plate, plateNonStandardConfirmed, withoutPhoto, recordWithoutEntry]
+          properties:
+            plate: { type: string, maxLength: 32 }
+            plateNonStandardConfirmed: { type: boolean }
+            withoutPhoto: { type: boolean }
+            recordWithoutEntry: { type: boolean, description: "Record « sortie sans entrée » if no open visit (spec Q2)" }
+    CallRequest:
+      allOf:
+        - { $ref: '#/components/schemas/ItemTiming' }
+        - type: object
+          required: [bloc]
+          properties:
+            bloc: { type: integer, minimum: 1, maximum: 11 }
+            vehicleId: { type: [string, 'null'], format: uuid }
+            reason: { type: [string, 'null'], maxLength: 200 }
+    GuardRef:
+      description: From contract 1.0.0
+      type: object
+    Visit:
+      type: object
+      required: [id, vehicleId, plate, bloc, apartment, entry, exit, closedOnReentry]
+      properties:
+        id: { type: string, format: uuid }
+        vehicleId: { type: string, format: uuid }
+        plate: { type: string }
+        plateNonStandard: { type: boolean }
+        bloc: { type: integer }
+        apartment: { type: integer }
+        entry: { $ref: '#/components/schemas/Movement' }
+        exit:
+          oneOf:
+            - { $ref: '#/components/schemas/Movement' }
+            - { type: 'null' }
+        closedOnReentry: { type: boolean }
+    Movement:
+      type: object
+      required: [at, guard, offline, withoutPhoto, hasPhoto]
+      properties:
+        at: { type: string, format: date-time }
+        guard: { $ref: '#/components/schemas/GuardRef' }
+        offline: { type: boolean }
+        withoutPhoto: { type: boolean }
+        hasPhoto: { type: boolean, description: 'Photo URLs are served by feature 003 (supervisor only)' }
+    VehicleRecord:
+      type: object
+      required: [vehicleId, plate, status, lastDestination, openVisit, history]
+      properties:
+        vehicleId: { type: string, format: uuid }
+        plate: { type: string }
+        plateNonStandard: { type: boolean }
+        status: { type: string, enum: [present, exited] }
+        lastDestination:
+          type: object
+          properties:
+            bloc: { type: integer }
+            apartment: { type: integer }
+        openVisit:
+          oneOf:
+            - { $ref: '#/components/schemas/Visit' }
+            - { type: 'null' }
+        history: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/Visit' }, description: Most recent first }
+    ExitWithoutEntryEvent:
+      type: object
+      required: [id, plate, at, guard]
+      properties:
+        id: { type: string, format: uuid }
+        plate: { type: string }
+        at: { type: string, format: date-time }
+        guard: { $ref: '#/components/schemas/GuardRef' }
+  responses:
+    Quarantined:
+      description: |
+        Only when capturedOffline=true: the item breaks a rule; it is kept with its photo for the
+        Responsable instead of being refused (spec 005 Q3).
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status, quarantineId, reason]
+            properties:
+              status: { const: quarantined }
+              quarantineId: { type: string, format: uuid }
+              reason: { type: string, description: 'Error code the online request would have received' }

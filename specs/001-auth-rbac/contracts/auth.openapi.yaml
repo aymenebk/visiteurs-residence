@@ -1,0 +1,200 @@
+openapi: 3.1.0
+info:
+  title: Suivi & Gestion Visiteurs API — Authentication (feature 001)
+  version: 1.0.0-draft
+  description: |
+    Design artifact frozen in the contract session (task 1 of feature 001).
+    Source of truth after freeze: packages/contract (Zod). CI checks that the generated
+    OpenAPI matches this file. Errors use RFC 9457 problem+json; codes in rbac-and-errors.md.
+    Requests triggered by a user action carry `X-User-Interaction: 1` (research R-3).
+servers:
+  - url: https://{host}/v1
+    variables:
+      host: { default: api.example.invalid }
+security:
+  - bearer: []
+paths:
+  /auth/guard/login:
+    post:
+      summary: Gardien sign-in (Suivi Visiteurs)
+      security: []
+      x-roles: [anonymous]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuardLoginRequest' }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/InvalidCredentials' }
+        '423':
+          description: Account temporarily locked (5 failures, 15 min)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                type: about:blank
+                title: Account temporarily locked
+                status: 423
+                code: ACCOUNT_TEMPORARILY_LOCKED
+                retryAfterSeconds: 840
+  /auth/supervisor/login:
+    post:
+      summary: Responsable sign-in (Gestion Visiteurs)
+      security: []
+      x-roles: [anonymous]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupervisorLoginRequest' }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/InvalidCredentials' }
+        '429':
+          description: Too early after repeated failures from this source
+          headers:
+            Retry-After: { schema: { type: integer } }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                type: about:blank
+                title: Login throttled
+                status: 429
+                code: LOGIN_THROTTLED
+                retryAfterSeconds: 8
+  /auth/session:
+    get:
+      summary: Current session (also used by the apps at start-up)
+      x-roles: [guard, supervisor]
+      responses:
+        '200':
+          description: Session is usable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionInfo' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/logout:
+    post:
+      summary: End the current session
+      x-roles: [guard, supervisor]
+      responses:
+        '204': { description: Session ended }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    DeviceId:
+      type: string
+      format: uuid
+      description: Random UUID created by the app at first launch, kept in secure storage.
+    GuardLoginRequest:
+      type: object
+      required: [identifier, password, deviceId]
+      additionalProperties: false
+      properties:
+        identifier: { type: string, minLength: 1, maxLength: 64 }
+        password: { type: string, minLength: 1, maxLength: 256 }
+        deviceId: { $ref: '#/components/schemas/DeviceId' }
+    SupervisorLoginRequest:
+      type: object
+      required: [password, deviceId]
+      additionalProperties: false
+      properties:
+        password: { type: string, minLength: 1, maxLength: 256 }
+        deviceId: { $ref: '#/components/schemas/DeviceId' }
+    Role:
+      type: string
+      enum: [guard, supervisor]
+    GuardRef:
+      type: object
+      required: [id, identifier]
+      properties:
+        id: { type: string, format: uuid }
+        identifier: { type: string }
+    SessionInfo:
+      type: object
+      required: [role, guard, expiresAt, idleTimeoutSeconds, mustChangePassword]
+      properties:
+        role: { $ref: '#/components/schemas/Role' }
+        guard:
+          oneOf:
+            - { $ref: '#/components/schemas/GuardRef' }
+            - { type: 'null' }
+          description: Present iff role = guard.
+        expiresAt: { type: string, format: date-time }
+        idleTimeoutSeconds:
+          type: [integer, 'null']
+          description: Supervisor only (default 900); null for guards.
+        mustChangePassword:
+          type: boolean
+          description: Always false until feature 004 (first-login change).
+    LoginResponse:
+      allOf:
+        - { $ref: '#/components/schemas/SessionInfo' }
+        - type: object
+          required: [token]
+          properties:
+            token: { type: string, description: Opaque bearer token. Never logged. }
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          enum:
+            - VALIDATION_FAILED
+            - INVALID_CREDENTIALS
+            - ACCOUNT_TEMPORARILY_LOCKED
+            - LOGIN_THROTTLED
+            - UNAUTHENTICATED
+            - SESSION_EXPIRED
+            - SESSION_REVOKED
+            - FORBIDDEN_ROLE
+            - INTERNAL_ERROR
+        detail: { type: string }
+        retryAfterSeconds: { type: integer }
+        fields:
+          type: array
+          items:
+            type: object
+            required: [path, message]
+            properties:
+              path: { type: string }
+              message: { type: string }
+  responses:
+    ValidationFailed:
+      description: Request does not match the schema
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InvalidCredentials:
+      description: Same response for wrong identifier, wrong password, unknown identifier
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            type: about:blank
+            title: Invalid credentials
+            status: 401
+            code: INVALID_CREDENTIALS
+    Unauthenticated:
+      description: Missing, unknown, expired or revoked token (code says which)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

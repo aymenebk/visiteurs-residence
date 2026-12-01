@@ -1,0 +1,141 @@
+openapi: 3.1.0
+info:
+  title: Suivi & Gestion Visiteurs API — Administration & contacts (feature 004)
+  version: 1.3.0-draft
+  description: |
+    Additive extension of contract 1.2.0. Activates mustChangePassword (already in 1.0.0's
+    SessionInfo) and adds the restricted-session behaviour (403 PASSWORD_CHANGE_REQUIRED).
+paths:
+  /auth/password:
+    post:
+      summary: Change own password (guard with mustChangePassword, or supervisor)
+      x-roles: [guard, supervisor]
+      x-allowed-when-restricted: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, maxLength: 256 }
+                newPassword: { $ref: '#/components/schemas/NewPassword' }
+      responses:
+        '204': { description: Changed; session no longer restricted; other sessions of the account ended }
+        '400': { description: 'PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED' }
+        '403': { description: 'FORBIDDEN_ROLE — guard without mustChangePassword (the CDC gives guards no self-service change)' }
+  /guards:
+    get:
+      x-roles: [supervisor]
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [activeCount, activeLimit, items]
+                properties:
+                  activeCount: { type: integer }
+                  activeLimit: { type: integer, const: 10 }
+                  items: { type: array, items: { $ref: '#/components/schemas/GuardAccount' } }
+    post:
+      x-roles: [supervisor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, initialPassword]
+              properties:
+                identifier: { type: string, pattern: '^[A-Za-z0-9._-]{1,32}$' }
+                initialPassword: { $ref: '#/components/schemas/NewPassword' }
+      responses:
+        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/GuardAccount' } } } }
+        '400': { description: 'VALIDATION_FAILED, PASSWORD_POLICY' }
+        '409': { description: 'IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT' }
+  /guards/{guardId}/password:
+    put:
+      summary: Responsable sets a new password for a guard (mustChangePassword becomes true)
+      x-roles: [supervisor]
+      parameters: [ { $ref: '#/components/parameters/GuardId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [newPassword]
+              properties:
+                newPassword: { $ref: '#/components/schemas/NewPassword' }
+      responses:
+        '204': { description: Effective immediately; guard sessions revoked; lockout cleared }
+        '400': { description: PASSWORD_POLICY }
+        '404': { description: GUARD_NOT_FOUND }
+  /guards/{guardId}/deactivate:
+    post:
+      x-roles: [supervisor]
+      parameters: [ { $ref: '#/components/parameters/GuardId' } ]
+      responses:
+        '204': { description: Deactivated (idempotent); sessions ended }
+        '404': { description: GUARD_NOT_FOUND }
+  /guards/{guardId}/reactivate:
+    post:
+      x-roles: [supervisor]
+      parameters: [ { $ref: '#/components/parameters/GuardId' } ]
+      responses:
+        '204': { description: Reactivated (idempotent) }
+        '404': { description: GUARD_NOT_FOUND }
+        '409': { description: ACTIVE_GUARD_LIMIT }
+  /guards/{guardId}/unlock:
+    post:
+      x-roles: [supervisor]
+      parameters: [ { $ref: '#/components/parameters/GuardId' } ]
+      responses:
+        '204': { description: Unlocked (idempotent; also when not locked) }
+        '404': { description: GUARD_NOT_FOUND }
+  /blocs/{number}:
+    patch:
+      x-roles: [supervisor]
+      parameters:
+        - { in: path, name: number, required: true, schema: { type: integer, minimum: 1, maximum: 11 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                representativeName: { type: [string, 'null'], maxLength: 80 }
+                representativePhone: { type: [string, 'null'], description: 'Spaces, dots, dashes removed; then ^\+?[0-9]{8,15}$' }
+      responses:
+        '200': { description: Updated Bloc (002 schema) }
+        '400': { description: 'PHONE_INVALID, VALIDATION_FAILED' }
+components:
+  parameters:
+    GuardId: { in: path, name: guardId, required: true, schema: { type: string, format: uuid } }
+  schemas:
+    NewPassword:
+      type: string
+      minLength: 8
+      maxLength: 128
+      description: At least one letter and one digit (spec 004 Q1). Same Zod rule in apps and backend.
+    GuardAccount:
+      type: object
+      required: [id, identifier, active, mustChangePassword, lock, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        identifier: { type: string }
+        active: { type: boolean }
+        mustChangePassword: { type: boolean }
+        lock:
+          type: object
+          required: [locked, lockedUntil, failedCount]
+          properties:
+            locked: { type: boolean }
+            lockedUntil: { type: [string, 'null'], format: date-time }
+            failedCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        deactivatedAt: { type: [string, 'null'], format: date-time }

@@ -183,8 +183,8 @@ longer be used.
 - **Locked account, correct password**: refused with the "temporarily blocked" message; no
   operation is possible until the lock ends (US4).
 - **Failed attempts on an unknown identifier**: same generic error as a wrong password; the
-  response MUST NOT reveal whether the identifier exists. [CDC §3.1] Whether unknown identifiers
-  are also subject to lockout is part of Q1.
+  response MUST NOT reveal whether the identifier exists. [CDC §3.1] Unknown identifiers follow
+  the same lockout rule (next edge case).
 - **Lockout message vs. identifier secrecy**: a "temporarily blocked" message reveals that the
   identifier exists. [REC] Show the blocked message for any identifier that reaches the threshold,
   existing or not, so lockout does not reveal which identifiers exist.
