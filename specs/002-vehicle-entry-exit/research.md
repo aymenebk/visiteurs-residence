@@ -98,11 +98,11 @@ different request → `422 IDEMPOTENCY_KEY_REUSED`. Kept 30 days. Used unchanged
   with a fallback; this loosens 001's `Problem.code` (non-breaking) and lets later features add codes.
 - **Additive only**: new endpoints, new optional request fields, new response fields. Removing or
   renaming anything requires a new API version (constitution Principle VI).
-- Contract package version: 001 = `1.0.0`; 002 = `1.1.0`.
+- Contract package version: 001 = `1.0.0`; later versions are numbered in merge order (constitution v1.1.2, [REC]) — the `-draft` numbers in the OpenAPI files are provisional.
 
 ## D-9 Plate format normalization
 
 `normalizePlate(raw)`: uppercase, remove spaces, map `-`, `_`, `/` and spaces between groups to `.`.
-Standard pattern: `^[0-9]{7}\.[0-9]{3}\.[0-9]{2}$` — **assumption: the CDC's `x` means a digit**
-(CDC §10 `xxxxxxx.xxx.xx`). To be confirmed at the contract freeze. Anything else is non-standard and
+Standard pattern: `^[0-9]{7}\.[0-9]{3}\.[0-9]{2}$` — the CDC's `x` is a digit (CDC §10
+`xxxxxxx.xxx.xx`), **[DECISION 2026-12-01]**. Anything else is non-standard and
 needs `plateNonStandardConfirmed: true` (spec Q3).

@@ -20,7 +20,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — Freeze `contracts/admin.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/{admin,password}.ts` (`passwordPolicy`), `allowedWhenRestricted` column in `permissions.ts`, new error codes → contract 1.3.0 · deps: 003:T001 · review: all three
+- [ ] T001 @Elhassane — **Batch 2** (with 003:T001, 005:T001) — Freeze `contracts/admin.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/{admin,password}.ts` (`passwordPolicy`), `allowedWhenRestricted` column in `permissions.ts`, new error codes → next contract minor version (merge order) · deps: 002:T001 · review: all three
 
 ## Before freeze
 
@@ -33,10 +33,10 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ---
 
-## CP1 — Contract 1.3.0 frozen, mock and suite green
+## CP1 — Contract frozen, mock and suite green
 
-- [ ] T008 @Elhassane — Contract tests for the 8 endpoints + restricted-session behaviour in `packages/contract/tests/admin.contract.test.ts` · deps: T001, 001:T018 · review: all three
-- [ ] T009 [P] @Elhassane — Mock extension: `g01`–`g09`, `gnew` (`Initial01`), 10-active limit, restricted sessions, Bloc 07 without representative, in `packages/contract/mock/` · deps: T001, 003:T009 · review: all three
+- [ ] T008 @Samer — Contract tests for the 8 endpoints + restricted-session behaviour in `packages/contract/tests/admin.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
+- [ ] T009 [P] @Samer — Mock extension: `g01`–`g09`, `gnew` (`Initial01`), 10-active limit, restricted sessions, Bloc 07 without representative, in `packages/contract/mock/` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
 - [ ] T010 @Samer — Replace the local rule copy with `passwordPolicy` from the contract in `packages/mobile-core/src/ui/` · deps: T001, T004 · review: Aymene
 
 **Checkpoint CP1**: T008 green on the mock.
@@ -50,7 +50,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 - [ ] T011 [US4] @Elhassane — Restricted session at login, `POST /v1/auth/password` (guard while restricted, supervisor always; other sessions ended), route × restricted matrix test, in `backend/src/auth/password.ts`, `backend/tests/integration/restricted.test.ts` · deps: T001, T002, 001:T024, 001:T028
 - [ ] T012 [US1] @Elhassane — `PUT /v1/guards/{id}/password` (must-change, lock cleared, sessions revoked) + tests in `backend/src/admin/guards.ts` · deps: T001, T002, 001:T028
 - [ ] T013 [US3] @Elhassane — `GET /v1/guards` with lock state + `POST /v1/guards/{id}/unlock` + tests · deps: T001, T002, 001:T024
-- [ ] T014 [US5] @Elhassane — `POST /v1/guards`, deactivate (sessions ended), reactivate, `ACTIVE_GUARD_LIMIT`/`IDENTIFIER_TAKEN` mapping + tests · deps: T001, T002, T012
+- [ ] T014 [US5] @Elhassane — `POST /v1/guards` (identifier 1–32 of letters, digits, `.` `_` `-`, [DECISION 2026-12-01]), deactivate (sessions ended), reactivate, `ACTIVE_GUARD_LIMIT`/`IDENTIFIER_TAKEN` mapping + tests · deps: T001, T002, T012
 - [ ] T015 [US2] @Elhassane — `PATCH /v1/blocs/{number}` with phone normalization + tests in `backend/src/admin/blocs.ts` · deps: T001, 002:T017
 - [ ] T016 @Elhassane — Audit of all admin actions; test that no entry contains a password or phone value · deps: T011, T012, T013, T014, T015
 - [ ] T017 @Elhassane — Contract suite `--target=real` green; RBAC test covers rows and `allowedWhenRestricted` · deps: T008, T011, T012, T013, T014, T015
@@ -78,20 +78,20 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 - [ ] T026 [P] [US1] [US2] [US5] @Aymene — Quickstart steps 1, 2, 5 on the guard phone (guard side of §9-6) · deps: T024 · review: all three
 - [ ] T027 [P] [US1] [US2] [US3] [US4] [US5] @Samer — Quickstart steps 1–6 and 8 on the supervisor phone; record in `specs/004-account-admin-contacts/acceptance.md` · deps: T025 · review: all three
-- [ ] T028 @Elhassane — Quickstart step 7: run the CLI procedure on the server; merge to `main`, tag `v1.3.0` · deps: T003, T016, T026, T027 · review: all three
+- [ ] T028 @Elhassane — Quickstart step 7: run the CLI procedure on the server; merge to `main`, tag the contract version (merge order) · deps: T003, T016, T026, T027 · review: all three
 
 ---
 
 ## Dependencies & Execution Order
 
-- Needs from 001: sessions + revocation (001:T028), guard login (001:T024), app scaffolds; from 002: `blocs` table (002:T002) and `GET /blocs` (002:T017), call screen (002:T024); contract 1.2.0 (003:T001), mock (003:T009).
-- Critical chain: 003:T001 → T001 → T008 → T012 → T014 → T017 → T025 → T027 → T028.
+- Needs from 001: sessions + revocation (001:T028), guard login (001:T024), app scaffolds; from 002: `blocs` table (002:T002) and `GET /blocs` (002:T017), call screen (002:T024); contract batch 1 (002:T001), 002's mock (002:T010).
+- Critical chain: 002:T001 → T001 (batch 2) → T008 (Samer) → T012 → T014 → T017 → T025 → T027 → T028.
 
 ## Task count
 
 | Owner | Tasks |
 |---|---|
-| Elhassane | 13 |
+| Elhassane | 11 |
 | Aymene | 6 |
-| Samer | 9 |
+| Samer | 11 |
 | **Total** | **28** |

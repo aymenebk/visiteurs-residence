@@ -7,7 +7,7 @@ Typst binary and fonts. Contract: [contracts/](contracts/).
 
 | Command | Proves |
 |---|---|
-| `npm run test:contract -- --target=mock` / `--target=real` | 1.5.0 |
+| `npm run test:contract -- --target=mock` / `--target=real` | this feature's contract |
 | `npm test -w backend -- exports` | rows = search results for a filter matrix (SC-001); BOM, `;`, quoting, formula guard; no plate values in audit; files purged after expiry; queue limit; cancel |
 | `npm run perf:exports -w backend` | 1 000-visit export ready < 10 s (SC-002); 75 000-visit CSV and PDF complete |
 | `npm run e2e -w apps/supervisor -- export` | export from a search, progress, share sheet |

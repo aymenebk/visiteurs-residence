@@ -27,8 +27,11 @@ recommendation · **[DECISION]** fixed team decision. The whole feature is **[CD
 
 - Q1 (TODO(OFFLINE_TIMESTAMP)): Where does the time of an offline entry/exit come from? → A: The
   device clock at the moment of capture, recorded as the entry/exit time and flagged "hors
-  ligne". The server also records when it received the item and flags a large gap between the
-  two. Applies back to spec 002 (FR-024); constitution v1.1.1 points here. [DECISION]
+  ligne". The server also records when it received the item. Applies back to spec 002 (FR-024);
+  constitution v1.1.1 points here. [DECISION] *Amended 2026-12-01 (analysis follow-up)*: a wrong
+  device clock is detected by comparing the device clock **at send time** with the server clock
+  (difference > 5 min), not capture time with receipt time, which differ normally after an
+  outage. [DECISION]
 - Q2: Can a guard sign in while offline, and what if the session expires offline? → A: Only a
   guard who has already signed in on this device can sign in offline. The password is checked
   only against a protected, non-reversible form stored on the device; the readable password is
@@ -37,6 +40,10 @@ recommendation · **[DECISION]** fixed team decision. The whole feature is **[CD
 - Q3: Who resolves an item refused at sync? → A: The Responsable, in Gestion Visiteurs; the guard
   who made it is informed. A refused item is never silently dropped: it is kept with its original
   data, photos and refusal reason until the Responsable resolves it. [DECISION]
+- Offline limits (analysis follow-up, 2026-12-01): offline sign-in is refused when the guard's last
+  online sign-in on this device is older than **7 days**; an offline item is attributed to the
+  guard who made it only if that guard is active and had an online session on the same device
+  within the last **30 days**, otherwise it is quarantined. [DECISION]
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -175,9 +182,9 @@ inside; the "already present" warning appears.
 - **Conflicting items from two guard devices** (same plate, both offline): resolved at sync by the
   server rules; the second conflicting item is refused and reported (US4).
 - **Device clock wrong**: offline times come from the device (Q1), so a wrong clock gives a
-  wrong time. The server detects a large gap between capture time and receipt time and flags the
-  item for the Responsable; the time is not changed automatically. [DECISION, Q1] Threshold for
-  "large gap": set in the plan. [REC]
+  wrong time. The server compares the device clock at send time with its own clock; a difference
+  over 5 minutes flags the item for the Responsable; the time is not changed automatically.
+  [DECISION 2026-12-01] A long outage alone does not flag anything.
 - **App uninstalled or data cleared with pending items**: items are lost; the app warns that items
   are pending when the guard signs out. [REC]
 - **Network flapping**: sync resumes where it stopped without duplicates (US2).
@@ -197,7 +204,10 @@ inside; the "already present" warning appears.
 - **FR-006** [CDC §3.7]: Each synced item MUST keep the identifier of the guard who made it.
 - **FR-007** [DECISION, Q1]: The entry/exit time of an offline item MUST be the device clock at
   capture, never typed by the guard (CDC §3.7), and MUST be flagged "hors ligne". The server MUST
-  also record its receipt time and flag items where the two differ by more than a set threshold.
+  also record its receipt time. [DECISION 2026-12-01] The server MUST flag an item for the
+  Responsable when the device clock at send time differs from the server clock by more than
+  5 minutes, or when the capture time is more than 5 minutes in the future; the time is never
+  corrected automatically.
 - **FR-008** [Constitution Principle II, V]: The server MUST apply all rules of spec 002 (single
   plate, single open visit, Bloc 01–11, Apartment 01–42) to synced items.
 - **FR-009** [REC]: An item refused at sync MUST NOT be deleted silently; it MUST be kept with its
@@ -210,7 +220,11 @@ inside; the "already present" warning appears.
 - **FR-012** [DECISION, Q2]: Offline sign-in MUST be possible only for a guard who has already
   signed in on this device. The password MUST be checked against a protected, non-reversible form
   kept on the device; the readable password MUST NOT be stored. The 5-attempt lockout of spec 001
-  MUST also apply offline.
+  MUST also apply offline. Offline sign-in MUST be refused when the guard's last online sign-in on
+  this device is older than 7 days. [DECISION 2026-12-01]
+- **FR-014** [DECISION 2026-12-01]: A synced item MUST be attributed to the guard who made it only
+  if that guard is active and had an online session on the same device within the last 30 days;
+  otherwise it MUST be quarantined (FR-009), never attributed to another guard.
 - **FR-013** [CDC §6]: Once synced, items MUST appear in Gestion Visiteurs like any online item.
 
 ### Key Entities

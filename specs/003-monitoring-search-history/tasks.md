@@ -22,7 +22,7 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — Freeze `contracts/monitoring.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/{monitoring,search,review}.ts`, optional `Movement.photo` / `photoDeleted`, `signed-url` role marker, new error codes, permission rows → contract 1.2.0 · deps: 002:T001 · review: all three
+- [ ] T001 @Elhassane — **Batch 2** (with 004:T001, 005:T001; does not wait for 002's backend) — Freeze `contracts/monitoring.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/{monitoring,search,review}.ts`, optional `Movement.photo` / `photoDeleted`, `signed-url` role marker, new error codes, permission rows → next contract minor version (merge order) · deps: 002:T001 · review: all three
 
 ## Before freeze
 
@@ -35,10 +35,10 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 
 ---
 
-## CP1 — Contract 1.2.0 frozen, mock and suite green
+## CP1 — Contract frozen, mock and suite green
 
-- [ ] T008 @Elhassane — Contract tests for the 9 endpoints (304 on unchanged version, search paging, signature 403, deleted photo 404, guard token never gets photo links) in `packages/contract/tests/monitoring.contract.test.ts` · deps: T001, 001:T018 · review: all three
-- [ ] T009 [P] @Elhassane — Mock extension: 60-day history, review items of every type incl. `sync_quarantined` and `offline_clock_drift`, a vehicle present 30 h, sample photos, version counter driven by the mock's guard endpoints, in `packages/contract/mock/` · deps: T001, 002:T010 · review: all three
+- [ ] T008 @Samer — Contract tests for the 9 endpoints (304 on unchanged version, search paging, signature 403, deleted photo 404, guard token never gets photo links) in `packages/contract/tests/monitoring.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
+- [ ] T009 [P] @Samer — Mock extension: 60-day history, review items of every type incl. `sync_quarantined` and `offline_clock_drift`, a vehicle present 30 h, sample photos, version counter driven by the mock's guard endpoints, in `packages/contract/mock/` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
 
 **Checkpoint CP1**: T008 green on the mock → Samer wires screens to the mock.
 
@@ -74,21 +74,22 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 ## CP3 — Feature accepted
 
 - [ ] T024 [US1] [US2] [US3] [US4] @Samer — Quickstart steps 1–7 with a real guard phone feeding data (needs 002 accepted); record in `specs/003-monitoring-search-history/acceptance.md` · deps: T023, 002:T029 · review: all three
-- [ ] T025 @Elhassane — Verify outbox empties and files are removed on the server; merge to `main`, tag `v1.2.0` · deps: T015, T016, T024 · review: all three
+- [ ] T025 @Elhassane — Verify outbox empties and files are removed on the server; merge to `main`, tag the contract version (merge order) · deps: T015, T016, T024 · review: all three
 
 ---
 
 ## Dependencies & Execution Order
 
-- Needs from 002: tables (002:T002), PhotoStore (002:T003), mock (002:T010), contract 1.1.0 (002:T001); CP3 needs 002 accepted (002:T029).
+- Needs from 002: tables (002:T002), PhotoStore (002:T003), mock (002:T010), contract (002:T001); CP3 needs 002 accepted (002:T029).
 - T011's search builder is reused by 006 (006:T009).
-- Critical chain: 002:T001 → T001 → T008 → (T011, T012 → T013) → T016 → T023 → T024 → T025.
+- The guard-device side of the deletion decision (items gone at the next cache refresh, ≤ 5 min online) is implemented by 005:T020; before 005, the guard app has no cache and always reads live data.
+- Critical chain: 002:T001 → T001 (batch 2) → T008 (Samer) → (T011, T012 → T013) → T016 → T023 → T024 → T025.
 
 ## Task count
 
 | Owner | Tasks |
 |---|---|
-| Elhassane | 14 |
+| Elhassane | 12 |
 | Aymene | 0 |
-| Samer | 11 |
+| Samer | 13 |
 | **Total** | **25** |

@@ -21,22 +21,22 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — Freeze `contracts/exports.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/exports.ts`, `EXPORT_NOT_FOUND`, `EXPORT_QUEUE_FULL`, permission rows, CSV/PDF format notes in `packages/contract/README.md` → contract 1.5.0 · deps: 005:T001 · review: all three
+- [ ] T001 @Elhassane — **Batch 3** (needs 003's `VisitSearch` only; not 005's freeze) — Freeze `contracts/exports.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/exports.ts`, `EXPORT_NOT_FOUND`, `EXPORT_QUEUE_FULL`, permission rows, CSV/PDF format notes in `packages/contract/README.md` → next contract minor version (merge order) · deps: 003:T001 · review: all three
 
 ## Before freeze
 
-- [ ] T002 [P] [US1] @Elhassane — CSV writer: UTF-8 BOM, `;`, CRLF, quoting, formula guard, 2 header lines + column header; byte-level tests, in `backend/src/exports/csv.ts`, `backend/tests/unit/csv.test.ts` · deps: 001:T002
+- [ ] T002 [P] [US1] @Elhassane — CSV writer [DECISION 2026-12-01]: UTF-8 BOM, `;`, no `sep=` line, CRLF, quoting, formula guard, 2 header lines + column header; byte-level tests, in `backend/src/exports/csv.ts`, `backend/tests/unit/csv.test.ts` · deps: 001:T002
 - [ ] T003 [P] [US1] @Elhassane — Typst template `visits.typ`, Noto Sans + Noto Naskh Arabic, Typst binary in `backend/Dockerfile`; render 75 000 fake rows, in `backend/src/exports/templates/` · deps: 001:T002
-- [ ] T004 [P] [US1] @Elhassane — `export_jobs` table, worker (`FOR UPDATE SKIP LOCKED`, concurrency 1, max 3 queued), cancel, 1-hour purge, in `backend/src/exports/jobs.ts` + tests · deps: 001:T004
+- [ ] T004 [P] [US1] @Elhassane — `export_jobs` table, worker (`FOR UPDATE SKIP LOCKED`, concurrency 1, max 3 queued), cancel, 1-hour purge ([REC] FR-011, revisit with TODO(LEGAL_BASIS)), in `backend/src/exports/jobs.ts` + tests · deps: 001:T004
 - [ ] T005 [P] [US1] @Samer — Export UI with fake jobs: format choice, progress, cancel, recent exports, Excel-settings help text, in `apps/supervisor/app/exports/` · deps: 003:T018
 - [ ] T006 [P] [US1] @Samer — Download with `expo-file-system` + share sheet with `expo-sharing` using a fixture file · deps: 001:T009
 
 ---
 
-## CP1 — Contract 1.5.0 frozen, mock and suite green
+## CP1 — Contract frozen, mock and suite green
 
-- [ ] T007 @Elhassane — Contract tests: create (202), poll, queue full (409), cancel/delete, signed download (403 on bad signature), guard → 403, in `packages/contract/tests/exports.contract.test.ts` · deps: T001, 003:T008 · review: all three
-- [ ] T008 [P] @Elhassane — Mock extension: jobs finishing in ~3 s with progress, fixture CSV (accents + Arabic) and 3-page PDF, `EXPORT_QUEUE_FULL` on a 4th job, in `packages/contract/mock/` · deps: T001, 005:T011 · review: all three
+- [ ] T007 @Samer — Contract tests: create (202), poll, queue full (409), cancel/delete, signed download (403 on bad signature), guard → 403, in `packages/contract/tests/exports.contract.test.ts` · deps: T001, 003:T008 · review: Elhassane (+ all three, `packages/contract`)
+- [ ] T008 [P] @Samer — Mock extension: jobs finishing in ~3 s with progress, fixture CSV (accents + Arabic) and 3-page PDF, `EXPORT_QUEUE_FULL` on a 4th job, in `packages/contract/mock/` · deps: T001, 003:T009 · review: Elhassane (+ all three, `packages/contract`)
 
 ---
 
@@ -63,21 +63,21 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 ## CP3 — Feature accepted
 
 - [ ] T016 [US1] @Samer — Quickstart steps 1–6, including opening the CSV in Excel on Windows with French regional settings (SC-005) and an export from an existing search in < 30 s (SC-004); record in `specs/006-reports-exports/acceptance.md` · deps: T015 · review: all three
-- [ ] T017 [US2] @Elhassane — Quickstart step 7 (guard → 403, audit without plate values); merge to `main`, tag `v1.5.0` · deps: T010, T011, T016 · review: all three
+- [ ] T017 [US2] @Elhassane — Quickstart step 7 (guard → 403, audit without plate values); merge to `main`, tag the contract version (merge order) · deps: T010, T011, T016 · review: all three
 
 ---
 
 ## Dependencies & Execution Order
 
-- Needs from 003: search builder (003:T011), signing (003:T004), search screen (003:T018), dataset (003:T003); contract 1.4.0 (005:T001) for version order, mock (005:T011).
+- Needs from 003: search builder (003:T011), signing (003:T004), search screen (003:T018), dataset (003:T003); contract schemas (003:T001), 003's mock (003:T009).
 - T002–T004 can start right after the 001 bootstrap and DB setup.
-- Critical chain: 005:T001 → T001 → T007 → T009 → T010/T011 → T012 → T015 → T016 → T017.
+- Critical chain: 003:T001 → T001 (batch 3) → T007 (Samer) → T009 → T010/T011 → T012 → T015 → T016 → T017.
 
 ## Task count
 
 | Owner | Tasks |
 |---|---|
-| Elhassane | 11 |
+| Elhassane | 9 |
 | Aymene | 0 |
-| Samer | 6 |
+| Samer | 8 |
 | **Total** | **17** |

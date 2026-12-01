@@ -49,7 +49,7 @@ No NEEDS CLARIFICATION remain.
 | III. Responsable only | ✅ | permission rows; RBAC test |
 | IV. Personal data limited; every action logged | ✅ | signed 10-min URLs; files purged after 1 h; audit without plate values (D-5); TODO(LEGAL_BASIS) still open |
 | IV. Retention rules (CDC §10) unaffected | ✅ | exports are copies; deleting visits does not touch already-downloaded files (documented in the export screen) |
-| VI. Additive contract, stable codes, contract tests | ✅ | 1.5.0 |
+| VI. Additive contract, stable codes, contract tests | ✅ | this feature's contract |
 | VII. French; (Arabic optional) | ✅ | French headers; Arabic data rendered correctly |
 | Open decisions compared (≥ 2 options) | ✅ | D-1 PDF (4 options), D-2 job vs synchronous, D-3 separator |
 | Minimal dependencies | ✅ | Typst binary, `expo-sharing` |
@@ -96,8 +96,10 @@ low-end phone checks).
 
 ### Step 1 — Contract freeze
 
-Review `exports.openapi.yaml` and `changes.md`; Elhassane writes Zod schemas and the mock
-extension; PR approved by all three → 1.5.0.
+**Batch 3 (006)** — needs only 003's frozen `VisitSearch` schema, not 005's freeze (constitution
+v1.1.2 [REC]). Review `exports.openapi.yaml` and `changes.md`; Elhassane writes Zod schemas; PR
+approved by all three; version number assigned in merge order. **Samer** then writes 006's
+contract tests and mock extension, reviewed by Elhassane.
 
 ### After the freeze
 
@@ -110,9 +112,9 @@ extension; PR approved by all three → 1.5.0.
 
 | Checkpoint | Condition | Then |
 |---|---|---|
-| **CP1** | 1.5.0 merged; suite green on mock | supervisor export UI on the mock |
+| **CP1** | contract merged; suite green on mock | supervisor export UI on the mock |
 | **CP2** | suite green on real; CSV byte tests and perf test green | UI switches to real |
-| **CP3** | quickstart steps 1–7, including opening the CSV in Excel with French settings | merge to `main`, tag 1.5.0 |
+| **CP3** | quickstart steps 1–7, including opening the CSV in Excel with French settings | merge to `main`, tag the contract version (merge order) |
 
 ## Complexity Tracking
 

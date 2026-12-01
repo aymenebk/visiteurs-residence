@@ -6,7 +6,7 @@ Setup as in [001 quickstart](../001-auth-rbac/quickstart.md). Contract: [contrac
 
 | Command | Proves |
 |---|---|
-| `npm run test:contract -- --target=mock` / `--target=real` | 1.4.0, and 002's endpoints unchanged |
+| `npm run test:contract -- --target=mock` / `--target=real` | this feature's contract, and 002's endpoints unchanged |
 | `npm test -w backend -- offline` | replay with same key → one record; attribution rules; drift flag at 5 min; quarantine reasons; exit before entry |
 | `npm test -w apps/guard -- queue` | FIFO, state machine, crash between "sending" and the answer → no duplicate |
 | `npm run e2e -w apps/guard -- offline` (Maestro, airplane mode) | offline entries/exits, indicator, reconnection sync |

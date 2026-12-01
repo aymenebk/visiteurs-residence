@@ -1,4 +1,16 @@
 <!--
+Sync Impact Report — Amendment 1.1.2 (2026-12-01)
+==================================================
+Version change: 1.1.1 → 1.1.2 (PATCH)
+Modified:
+- Principle II: plate characters are digits only (`x` = digit) [DECISION, spec 002].
+- Team Ownership & Collaboration [REC]: contract versions numbered in merge order; contracts
+  frozen in batches (001+002, then 003+004+005, then 006), a batch's freeze not waiting for the
+  previous batch's backend; per-feature contract tests and mock extensions owned by the app owners
+  (Aymene 002, 005; Samer 003, 004, 006), reviewed by Elhassane; Elhassane keeps 001's.
+Still open: TODO(TIME_CORRECTION), TODO(LEGAL_BASIS).
+
+--- Previous report (1.1.1) ---
 Sync Impact Report — Amendment 1.1.1 (2026-12-01)
 ==================================================
 Version change: 1.1.0 → 1.1.1 (PATCH, as requested by the team)
@@ -113,7 +125,8 @@ Deferred items / TODOs:
   and apartment.
 - [CDC §3.7] Each visit has an entry date/time and an exit date/time; exit is empty while the
   vehicle is present. A vehicle is "present" iff it has an open visit.
-- [CDC §10] Domain limits: plate format `xxxxxxx.xxx.xx`; blocs **01–11**; apartments **01–42**;
+- [CDC §10] Domain limits: plate format `xxxxxxx.xxx.xx`, where `x` is a digit [DECISION
+  2026-12-01]; blocs **01–11**; apartments **01–42**;
   at most **10** active guards. Bloc, apartment and guard-count violations MUST be rejected
   server-side. [DECISION, spec 002 Q3] A plate that does not match the format is accepted only
   after an explicit confirmation by the guard, and the visit is flagged as non-standard plate.
@@ -292,6 +305,14 @@ Deferred items / TODOs:
 - The API contract (Principle VI) MUST be agreed by all three developers **before** mobile work
   that depends on it starts; later changes to it need the same agreement.
 - [REC] Changes are merged through pull requests reviewed by a developer other than the author.
+- [REC 2026-12-01] Contract versions are numbered in merge order (next minor version at each
+  merge), not fixed in advance.
+- [REC 2026-12-01] Contracts are frozen in batches: 001 + 002 first, then 003 + 004 + 005, then
+  006. A batch's freeze does not wait for the previous batch's backend implementation.
+- [REC 2026-12-01] Per-feature contract tests and mock extensions in `packages/contract` are
+  written by the app owner of the feature — Aymene for 002 and 005, Samer for 003, 004 and 006 —
+  and reviewed by Elhassane (plus the usual agreement of all three for `packages/contract`).
+  Elhassane keeps 001's mock and contract tests and writes the Zod schemas of every freeze.
 
 ## Spec-Driven Development Workflow
 
@@ -317,4 +338,4 @@ Deferred items / TODOs:
 - Compliance is checked at every plan's Constitution Check and at each pull-request review.
   CDC §9 criteria are re-verified before every APK delivery.
 
-**Version**: 1.1.1 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.1.2 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01

@@ -1,4 +1,4 @@
-# Contract notes: 005 (1.3.0 → 1.4.0, additive; 002 unchanged)
+# Contract notes: 005 (additive; version number assigned in merge order; 002 unchanged)
 
 ## 002 endpoints reused exactly as frozen
 

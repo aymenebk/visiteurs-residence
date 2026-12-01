@@ -40,10 +40,10 @@ duplicated (SC-001, SC-002); photos never in the cache directory.
 
 **Scale/Scope**: outages of hours to days; ≤ a few hundred pending items per phone.
 
-No NEEDS CLARIFICATION remain. **Spec amendment proposed** (not applied by this plan): FR-007 and the
-« Device clock wrong » edge case should say the server flags items when the device clock **at send
-time** differs from the server clock by more than the threshold, not when capture and receipt
-differ (research D-3).
+No NEEDS CLARIFICATION remain. Spec FR-007 and the « Device clock wrong » edge case were amended on
+2026-12-01 [DECISION] to match research D-3 (device clock at send time vs server clock, 5 min). The
+7-day offline sign-in limit (FR-012) and the 30-day guard–device window (FR-014) are [DECISION]s of
+the same date.
 
 ## Constitution Check
 
@@ -57,14 +57,13 @@ differ (research D-3).
 | II. Guard attribution preserved; times not typed | ✅ | `madeByGuardId` + D-5; device time only |
 | III. Passwords never stored readable; lockout 5 / 15 min | ✅ | scrypt verifier; offline lockout (D-4) |
 | IV. Every sync / acceptance / refusal logged | ✅ | 002 audit actions + `item.quarantined`, `sync.attribution_rejected` |
-| VI. Contract additive; 002 unchanged | ✅ | 1.4.0 adds one endpoint; sync.md |
+| VI. Contract additive; 002 unchanged | ✅ | this feature's contract adds one endpoint; sync.md |
 | VII. Offline status and pending items visible | ✅ | header indicator, « Refusés » list |
 | Open decisions compared (≥ 2 options) | ✅ | D-1 storage, D-2 sync runner, D-3 threshold, D-4 verifier |
 | Native modules checked | ✅ with condition | spike before CP1 |
 | Minimal dependencies | ✅ | 5 new, each required by a spec requirement |
 
-**Post-design re-check**: ✅. The 7-day offline sign-in limit is a [REC] beyond the spec, listed for
-team approval in Complexity Tracking.
+**Post-design re-check**: ✅. The 7-day and 30-day limits are now spec requirements (FR-012, FR-014).
 
 ## Project Structure
 
@@ -110,9 +109,11 @@ apps/supervisor/app/review/    # (Samer) quarantined item detail + resolve
 
 ### Step 1 — Contract freeze
 
-Review `sync.md` (one endpoint, reasons, mock switches); Elhassane writes the Zod schema and mock
-extension; PR approved by all three → 1.4.0. 002's schemas are not edited (CI fails if
-`visits.ts` changes in this feature).
+**Batch 2 (003 + 004 + 005)** — frozen with 003 and 004 (constitution v1.1.2 [REC]). Review
+`sync.md` (one endpoint, reasons, mock switches); Elhassane writes the Zod schema; PR approved by
+all three; version number assigned in merge order. 002's schemas are not edited (CI fails if
+`visits.ts` changes in this feature). **Aymene** then writes 005's contract tests and mock
+extension, reviewed by Elhassane.
 
 ### After the freeze
 
@@ -125,13 +126,13 @@ extension; PR approved by all three → 1.4.0. 002's schemas are not edited (CI 
 
 | Checkpoint | Condition | Then |
 |---|---|---|
-| **CP1** | 1.4.0 merged; suite green on mock; spike confirms the 5 modules | guard app builds offline mode on the mock |
+| **CP1** | contract merged; suite green on mock; spike confirms the 5 modules | guard app builds offline mode on the mock |
 | **CP2** | suite green on real; replay and attribution tests green | guard app syncs to the real backend |
-| **CP3** | quickstart steps 1–8 on real phones; soak test: 0 lost, 0 duplicates | merge to `main`, tag 1.4.0 |
+| **CP3** | quickstart steps 1–8 on real phones; soak test: 0 lost, 0 duplicates | merge to `main`, tag the contract version (merge order) |
 
 ## Complexity Tracking
 
 | Addition | Why needed | Simpler alternative rejected because |
 |---|---|---|
 | Background task in addition to foreground sync | Sync must start when the network returns even if the app is not on screen | Foreground only would leave items pending until a guard opens the app |
-| [REC] Offline sign-in refused after 7 days without an online login on that phone | A deactivated guard could otherwise keep using a phone that never reconnects | No limit — **team to confirm**; it is not in the spec |
+| Offline sign-in refused after 7 days without an online login on that phone ([DECISION] 2026-12-01, FR-012) | A deactivated guard could otherwise keep using a phone that never reconnects | No limit — rejected by the team decision |

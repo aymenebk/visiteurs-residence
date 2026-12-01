@@ -27,6 +27,10 @@ recommendation · **[DECISION]** fixed team decision. The whole feature is **[CD
   accents and Arabic text displayed correctly; encoding details are decided in the plan.
   [DECISION]
 - Q2: Do plate photos go into exports? → A: No, exports contain data only. [DECISION]
+- CSV layout (analysis follow-up, 2026-12-01): `;` as separator, UTF-8 with BOM, targeting Excel
+  with French regional settings; no `sep=` line. [DECISION]
+- Export file retention (analysis follow-up, 2026-12-01): export files are deleted from the server
+  one hour after they are produced. [REC] To revisit when TODO(LEGAL_BASIS) is resolved.
 
 **Scope note**: the CDC describes **one** export: the results of a search. It describes no other
 report (no periodic, statistical or per-guard report), so none is specified here.
@@ -99,7 +103,11 @@ Exports contain personal data (plates, possibly photos), so only the Responsable
   exit date/time, guard and status.
 - **FR-004** [DECISION, Q1]: Exports MUST be available as PDF and as CSV.
 - **FR-010** [DECISION, Q1]: A CSV export MUST open correctly in Excel: French accents and Arabic
-  text displayed without corruption, each value in its own column.
+  text displayed without corruption, each value in its own column. [DECISION 2026-12-01] The CSV
+  uses `;` as separator and UTF-8 with BOM, assuming Excel with French regional settings, and has
+  no `sep=` line.
+- **FR-011** [REC 2026-12-01]: Export files MUST be deleted from the server one hour after they are
+  produced; to revisit when TODO(LEGAL_BASIS) is resolved.
 - **FR-005** [DECISION, Q2]: Exports MUST NOT contain plate photos.
 - **FR-006** [CDC §2, §7]: Only the Responsable MUST be able to export.
 - **FR-007** [CDC §6]: Each export MUST be logged with who, when and which filters.

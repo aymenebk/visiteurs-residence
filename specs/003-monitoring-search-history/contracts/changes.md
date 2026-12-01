@@ -1,4 +1,4 @@
-# Contract notes: 003 (1.1.0 → 1.2.0, additive)
+# Contract notes: 003 (additive; version number assigned in merge order)
 
 ## Endpoints added
 

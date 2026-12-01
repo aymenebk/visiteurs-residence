@@ -21,7 +21,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — Freeze session on `contracts/visits.openapi.yaml` and `contracts/rules-and-errors.md` (confirm D-9: `x` = digit); then add `packages/contract/src/{plates,visits,blocs,calls}.ts`, open-enum parsing for response enums and `Problem.code` (D-8), new error codes, permission rows, regenerate `openapi.json` → contract 1.1.0 · deps: 001:T001, T007 · review: all three
+- [ ] T001 @Elhassane — **Batch 1** (same session as 001:T001) — Freeze `contracts/visits.openapi.yaml` and `contracts/rules-and-errors.md`; then add `packages/contract/src/{plates,visits,blocs,calls}.ts`, open-enum parsing for response enums and `Problem.code` (D-8), new error codes, permission rows, regenerate `openapi.json` → next contract minor version (merge order) · deps: 001:T001, T007 · review: all three
 
 ## Before freeze (independent of the contract)
 
@@ -35,10 +35,10 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ---
 
-## CP1 — Contract 1.1.0 frozen, mock and suite green, spike confirmed
+## CP1 — Contract frozen, mock and suite green, spike confirmed
 
-- [ ] T009 @Elhassane — Contract tests for the 6 endpoints (entry 201/200 replay/409/422, exit 200/201/404, quarantined 202 when `capturedOffline=true`, `/blocs` no-store, permission rows) in `packages/contract/tests/visits.contract.test.ts` · deps: T001, 001:T018 · review: all three
-- [ ] T010 [P] @Elhassane — Mock extension: seeded plates `1234567.123.16` (known) and `7654321.456.16` (present), all rules of rules-and-errors.md, in `packages/contract/mock/` · deps: T001, 001:T019 · review: all three
+- [ ] T009 @Aymene — Contract tests for the 6 endpoints (entry 201/200 replay/409/422, exit 200/201/404, quarantined 202 when `capturedOffline=true`, `/blocs` no-store, permission rows) in `packages/contract/tests/visits.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
+- [ ] T010 [P] @Aymene — Mock extension: seeded plates `1234567.123.16` (known) and `7654321.456.16` (present), all rules of rules-and-errors.md, in `packages/contract/mock/` · deps: T001, 001:T019 · review: Elhassane (+ all three, `packages/contract`)
 - [ ] T011 @Aymene — Spike sign-off: D-1/D-2 confirmed or D-1 reopened (team decision recorded in `research.md`) · deps: T005 · review: all three
 
 **Checkpoint CP1**: T009 green on the mock, T011 signed off → guard app builds all flows on the mock.
@@ -81,7 +81,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 ## CP3 — Feature accepted
 
 - [ ] T029 [US1] [US2] [US3] [US4] [US5] [US6] @Aymene — Quickstart manual steps 1–10 on a real phone (CDC §9 criteria 1–4, SC-001, SC-002); record in `specs/002-vehicle-entry-exit/acceptance.md` · deps: T028 · review: all three
-- [ ] T030 @Elhassane — Verify no plate in `audit_log` and photo files named by UUID on real data; merge to `main`, tag contract `v1.1.0` · deps: T018, T029 · review: all three
+- [ ] T030 @Elhassane — Verify no plate in `audit_log` and photo files named by UUID on real data; merge to `main`, tag the contract version (merge order) · deps: T018, T029 · review: all three
 
 ---
 
@@ -90,13 +90,13 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 - Needs from 001: contract package (001:T001), mock and suite infrastructure (001:T018, 001:T019), DB setup (001:T004), Fastify app + RBAC + sessions (001:T021/T022/T028), guard app scaffold (001:T008), `mobile-core` UI (001:T012).
 - T001 waits for the plate cases T007 (input to `normalizePlate`).
 - Backend tests (T012, T014) before services (T013, T015).
-- Critical chain: 001:T001 → T001 → T009 → T012 → T013 → T015 → T018 → T028 → T029 → T030.
+- Critical chain: 001:T001 → T001 (batch 1, same session) → T009 (Aymene) → T012 → T013 → T015 → T018 → T028 → T029 → T030.
 
 ## Task count
 
 | Owner | Tasks |
 |---|---|
-| Elhassane | 14 |
-| Aymene | 14 |
+| Elhassane | 12 |
+| Aymene | 16 |
 | Samer | 2 |
 | **Total** | **30** |

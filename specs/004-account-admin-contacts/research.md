@@ -69,7 +69,7 @@ app dials `tel:` with the stored value.
   screen opens, so the next call uses the new number. (Offline cache in 005 may be stale while
   offline; 005 refreshes it at every reconnection.)
 
-## D-7 Guard identifiers [REC]
+## D-7 Guard identifiers [DECISION 2026-12-01]
 
 1–32 characters, letters, digits, `.`, `_`, `-`; stored lower-case; unique; never renamed (spec
 FR-004). The CDC gives no format; this keeps identifiers easy to type on a phone.

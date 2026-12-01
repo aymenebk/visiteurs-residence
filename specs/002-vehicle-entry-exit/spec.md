@@ -36,6 +36,9 @@ The CDC is silent on these points; answers are team decisions, recorded as [DECI
 - Related, from spec 005 Q1: for offline operation, every entry and exit MUST be able to carry
   the time it was captured on the device, so the contract for this feature is frozen with that
   information from the start. [DECISION]
+- Plate characters (analysis follow-up, 2026-12-01): in `XXXXXXX.XXX.XX`, every `X` is a digit
+  (7 digits, 3 digits, 2 digits). Anything else is a non-standard plate and keeps the explicit
+  confirmation rule of Q3. [DECISION]
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -232,7 +235,8 @@ current representative number of the visited Bloc.
   editable field; manual correction MUST always be possible, including typing the whole number.
 - **FR-003** [CDC §3.3]: No lookup or record MUST happen until the guard validates the plate
   number.
-- **FR-004** [CDC §6, §10]: Plate reading MUST target the format `XXXXXXX.XXX.XX`. A plate that
+- **FR-004** [CDC §6, §10]: Plate reading MUST target the format `XXXXXXX.XXX.XX`, where every `X`
+  is a digit [DECISION 2026-12-01]. A plate that
   does not match MUST be accepted only after the guard explicitly confirms it, and the visit MUST
   be flagged as non-standard plate. [DECISION, Q3]
 - **FR-005** [CDC §7] [DECISION]: Plate reading and display of the vehicle's information MUST take

@@ -6,7 +6,7 @@ Setup as in [001 quickstart](../001-auth-rbac/quickstart.md). Contract: [contrac
 
 | Command | Proves |
 |---|---|
-| `npm run test:contract -- --target=mock` / `--target=real` | mock and backend match contract 1.3.0 |
+| `npm run test:contract -- --target=mock` / `--target=real` | mock and backend match this feature's contract |
 | `npm test -w backend -- admin` | limit under 5 parallel creations at 8 active → exactly 2 succeed; reactivation at 10 → 409; restricted session matrix; reset revokes sessions; audit has no passwords (SC-005) |
 | `npm test -w packages/contract -- password` | policy accepts/refuses the documented cases |
 | `npm run e2e -w apps/guard -- first-login` | new guard must set a password before reaching Home |

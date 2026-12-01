@@ -1,6 +1,6 @@
 # Contract notes: 002 server rules, new error codes, permissions
 
-## Endpoints and schemas added (contract 1.0.0 → 1.1.0, additive only)
+## Endpoints and schemas added (additive only; version number assigned in merge order)
 
 | Endpoint | Roles | New schemas |
 |---|---|---|

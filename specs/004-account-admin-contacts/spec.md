@@ -33,6 +33,8 @@ The CDC is silent on these points; answers are team decisions, recorded as [DECI
   (CDC §8). [DECISION]
 - Correction (same session): the 10-guard limit counts **active** accounts only; deactivated
   accounts do not count. [DECISION]
+- Guard identifier format (analysis follow-up, 2026-12-01): 1 to 32 characters among letters,
+  digits, `.`, `_` and `-`; stored in lower case; unique; never changed. [DECISION]
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -177,7 +179,8 @@ history still shows the guard.
   before the 15-minute lock ends; unlocking resets the failed-attempt count.
 - **FR-004** [CDC-OPT §4.6]: The Responsable MAY create guard accounts (identifier + initial
   password) and deactivate/reactivate them. Identifiers MUST be unique and MUST NOT be changed
-  after creation. [REC: not changed, so history stays attributable]
+  after creation. [REC: not changed, so history stays attributable] Identifiers MUST have 1 to 32
+  characters among letters, digits, `.`, `_`, `-`, compared without case. [DECISION 2026-12-01]
 - **FR-005** [CDC §10] [DECISION]: No more than 10 guard accounts MUST be active at the same time;
   deactivated accounts do not count. Creation and reactivation beyond the limit MUST be refused.
 - **FR-006** [DECISION, Q2]: A guard signing in with an initial password MUST set a new password

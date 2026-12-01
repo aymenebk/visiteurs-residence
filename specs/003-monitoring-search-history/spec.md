@@ -29,6 +29,9 @@ recommendation · **[DECISION]** fixed team decision.
   constitution. [DECISION, provisional]
 - Q3: What does the activity log keep about a deleted item? → A: Its type, its internal
   reference, who deleted it and when — but not the plate. [DECISION]
+- Deletion and guard devices (analysis follow-up, 2026-12-01): deleted items are removed from all
+  views. On guard devices they disappear at the next cache refresh: within 5 minutes at most while
+  the device is online; a device that is offline applies it as soon as it reconnects. [DECISION]
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -121,7 +124,9 @@ logged; attempt the same as a guard and check it is refused (spec 001).
 1. **Given** a visit or photo, **When** the Responsable chooses delete, **Then** a confirmation is
    requested before anything is removed. [REC]
 2. **Given** the Responsable confirms, **Then** the item is removed from all views and searches in
-   both apps, and the deletion is logged with who, what and when. [CDC §10, §6]
+   both apps — on guard devices at the next cache refresh, within 5 minutes while online, at
+   reconnection when offline [DECISION 2026-12-01] — and the deletion is logged with who, what and
+   when. [CDC §10, §6]
 3. **Given** a Gardien session, **When** a deletion is requested, **Then** it is refused (spec 001
    FR-014). [CDC §2, §9 criterion 7]
 4. **Given** no deletion is made, **Then** photos and history are kept indefinitely. [CDC §10]

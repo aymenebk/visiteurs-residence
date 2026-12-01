@@ -42,8 +42,8 @@ contract changes additive only (D-8).
 
 **Scale/Scope**: ~200 passages/day, ≤ 10 guards, 6 endpoints.
 
-No NEEDS CLARIFICATION remain. One assumption to confirm at the freeze: the CDC's `x` in
-`xxxxxxx.xxx.xx` is a digit (D-9).
+No NEEDS CLARIFICATION remain. Plate characters are digits (`x` = digit), confirmed as a
+[DECISION] on 2026-12-01 (D-9, spec Clarifications).
 
 ## Constitution Check
 
@@ -58,7 +58,7 @@ No NEEDS CLARIFICATION remain. One assumption to confirm at the freeze: the CDC'
 | IV. Photo kept per entry/exit; every action logged; [REC] DB constraints, UTC, migrations | ✅ | `photos`, audit actions, CHECKs, Drizzle migrations |
 | IV. Personal data access limited | ✅ | no plates in URLs/logs (D-5); photo files named by UUID |
 | V. Offline must not break Principle II | ✅ | capture time, idempotency, 202 quarantine defined now (D-7) |
-| VI. Documented, additive contract, stable codes, contract tests | ✅ | contract 1.1.0, D-8 conventions, suite on mock and real |
+| VI. Documented, additive contract, stable codes, contract tests | ✅ | the extended contract, D-8 conventions, suite on mock and real |
 | VII. Big Entrée/Sortie buttons, framing guide, OCR with manual correction, ≤ 2 s, French, dark mode | ✅ | guard screens on `mobile-core` |
 | VIII. CDC §9 criteria 1–4 mapped | ✅ | quickstart steps 1–4 |
 | Open decisions: ≥ 2 options with C1–C7 | ✅ | research D-1 OCR, D-2 camera, D-3 storage |
@@ -76,7 +76,7 @@ rule that 005 must not change this contract (Complexity Tracking).
 specs/002-vehicle-entry-exit/
 ├── plan.md  research.md  data-model.md  quickstart.md
 └── contracts/
-    ├── visits.openapi.yaml      # frozen in task 1 → contract 1.1.0
+    ├── visits.openapi.yaml      # frozen in task 1 → next contract minor version (merge order)
     └── rules-and-errors.md      # server rules, error codes, permissions, mock data
 ```
 
@@ -126,9 +126,11 @@ apps/guard/app/                # (Aymene)
 
 ### Step 1 — Contract freeze (all three)
 
-Review `contracts/visits.openapi.yaml` and `rules-and-errors.md`, confirm the plate-format
-assumption (D-9), then Elhassane writes the Zod schemas, `plates.ts`, permissions and the mock
-extension. Freeze = PR to `packages/contract` approved by all three; contract version 1.1.0.
+**Batch 1 (001 + 002)** — frozen together with 001's contract, without waiting for 001's backend
+(constitution v1.1.2 [REC]). Review `contracts/visits.openapi.yaml` and `rules-and-errors.md`; Elhassane
+writes the Zod schemas, `plates.ts` and permissions. Freeze = PR to `packages/contract` approved by all
+three; version number assigned in merge order. **Aymene** then writes 002's contract tests and mock
+extension, reviewed by Elhassane.
 
 ### After the freeze (in parallel)
 
@@ -142,9 +144,9 @@ extension. Freeze = PR to `packages/contract` approved by all three; contract ve
 
 | Checkpoint | Condition | Then |
 |---|---|---|
-| **CP1** | contract 1.1.0 merged; suite green on mock; spike confirms D-1/D-2 | guard app builds all flows on the mock |
+| **CP1** | contract merged; suite green on mock; spike confirms D-1/D-2 | guard app builds all flows on the mock |
 | **CP2** | suite green on real backend for the 6 endpoints; concurrency test green | guard app switches to `--api=real` |
-| **CP3** | quickstart manual steps 1–10 pass on a real phone against the real backend | merge to `main`, tag contract 1.1.0 |
+| **CP3** | quickstart manual steps 1–10 pass on a real phone against the real backend | merge to `main`, tag the contract version (merge order) |
 
 ## Complexity Tracking
 

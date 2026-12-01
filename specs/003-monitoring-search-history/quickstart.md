@@ -6,7 +6,7 @@ Setup as in [001 quickstart](../001-auth-rbac/quickstart.md). Contract: [contrac
 
 | Command | Proves |
 |---|---|
-| `npm run test:contract -- --target=mock` / `--target=real` | mock and backend match contract 1.2.0 |
+| `npm run test:contract -- --target=mock` / `--target=real` | mock and backend match this feature's contract |
 | `npm test -w backend -- monitoring search` | filter matrix (SC-005), keyset paging stable while inserting, `304` when unchanged |
 | `npm test -w backend -- deletion` | each scope removes rows, review items, idempotency records; outbox empties; files gone; audit entry has no plate (SC-006) |
 | `npm test -w backend -- photos` | expired/forged signature → 403; deleted photo → 404; guard token never receives links |

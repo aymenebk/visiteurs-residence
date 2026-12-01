@@ -48,8 +48,8 @@ Plan: flag `offline_clock_drift` when `|serverReceivedAt − sentAt| > 5 min`, o
 is in the future by more than 5 min. Threshold compared: 2 min (false alarms with slow mobile
 networks and minor clock skew), **5 min** (catches wrong time zone or manually set clocks, rare false
 alarms), 10 min (misses wrong clocks that still matter for "who was inside at 22:00"). The time is
-never corrected automatically (spec). **A spec amendment is proposed** (see plan) so the spec
-matches this rule.
+never corrected automatically (spec). The spec was amended accordingly (FR-007, edge case
+« Device clock wrong »), **[DECISION 2026-12-01]**.
 
 The guard app also warns locally when, while online, its clock differs from the server's `Date`
 header by > 5 min [REC].
@@ -67,8 +67,9 @@ password (random salt) and stores `{guardId, identifier, salt, verifier, params}
 `expo-secure-store`. Offline login checks against it; the readable password is never stored.
 **Lockout offline**: per-identifier counter in secure storage, 5 failures → 15 min (001 values).
 The verifier is deleted when the server later reports the guard's password changed or account
-deactivated. [REC] Offline sign-in refused if the guard's last online login on this phone is older
-than **7 days** (limits use of a deactivated account on a phone that stays offline).
+deactivated. **[DECISION 2026-12-01]** Offline sign-in refused if the guard's last online login on
+this phone is older than **7 days** (limits use of a deactivated account on a phone that stays
+offline; spec FR-012).
 
 ## D-5 Attribution at sync (`madeByGuardId`, defined in 002)
 
@@ -76,7 +77,8 @@ Sync needs a **server** session. If the guard went offline during an online sess
 reused. If the guard signed in offline, the app asks for the password once online ("Connexion
 rétablie — confirmez votre mot de passe pour envoyer N éléments") and logs in normally; nothing is
 kept in memory meanwhile. Items carry `madeByGuardId`; the server accepts it when that guard is
-active and had an online session on the same `deviceId` in the last 30 days. Otherwise the item is
+active and had an online session on the same `deviceId` in the last 30 days (**[DECISION
+2026-12-01]**, spec FR-014). Otherwise the item is
 **quarantined** with reason `ATTRIBUTION_REJECTED` or `GUARD_INACTIVE` (same `202` as 002, never a
 silent loss).
 
@@ -84,8 +86,10 @@ silent loss).
 
 Cached in SQLite: the present list (`GET /visits/present`), vehicles looked up recently, Bloc
 contacts (`GET /blocs`, so the guard can still phone a representative), plus the effect of the
-device's own queued items. Refreshed at each reconnection and every 5 min while online. Shown with
-« données du HH:MM » when offline.
+device's own queued items. Refreshed at each reconnection and every 5 min while online; each
+refresh **replaces** the snapshots (vehicles not returned by the server are dropped), so items
+deleted by the Responsable disappear within 5 min online or at reconnection (spec 003 decision of
+2026-12-01). Shown with « données du HH:MM » when offline.
 
 ## D-7 Storage limits
 

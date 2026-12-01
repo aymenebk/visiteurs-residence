@@ -38,12 +38,13 @@ large exports.
 table `export_jobs` claimed with `FOR UPDATE SKIP LOCKED` (compared with `pg-boss`: a dependency for
 one job type; and Redis-based queues: a new service, C7 −). Concurrency 1; at most 3 queued jobs.
 Files are deleted **1 hour** after completion or as soon as the Responsable deletes the job
-(exports contain personal data, TODO(LEGAL_BASIS)).
+(exports contain personal data) — **[REC 2026-12-01]**, spec FR-011, to revisit when
+TODO(LEGAL_BASIS) is resolved.
 
 The data query reuses 003's search builder with the same filters, read in one REPEATABLE READ
 transaction so the export is a consistent snapshot of what the search matched.
 
-## D-3 CSV that opens correctly in Excel (spec Q1)
+## D-3 CSV that opens correctly in Excel (spec Q1) — `;`, UTF-8 BOM, French-locale Excel, no `sep=` line: [DECISION 2026-12-01]
 
 - **UTF-8 with BOM** (`EF BB BF`): Excel then reads French accents and Arabic correctly
   (decision from the clarification; encoding details settled here).

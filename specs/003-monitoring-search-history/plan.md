@@ -51,7 +51,7 @@ the CDC does not name the country), `PHOTO_URL_SECRET`, `PHOTO_URL_TTL_SECONDS=6
 | III. Auto-logout on inactivity still holds | ✅ | polling without `X-User-Interaction` (D-1) |
 | IV. Photos viewable by the Responsable; retained until deleted by the Responsable; every action logged | ✅ | signed URLs; no automatic purge; audit entries |
 | IV. Personal data access limited | ✅ | signed URLs expire in 10 min; deletion removes plates everywhere incl. idempotency records (D-4) |
-| VI. Additive contract, stable codes, contract tests | ✅ | 1.2.0; changes.md |
+| VI. Additive contract, stable codes, contract tests | ✅ | additive contract; changes.md |
 | VII. Dashboard, combinable search incl. duration > N h, present list, 2 s | ✅ | D-1, D-2 |
 | VIII. §9 criterion 5 | ✅ | quickstart 1–2 |
 | Open decisions compared (≥ 2 options, C1–C7) | ✅ | D-1 updates, D-2 indexing/paging, D-3 photo serving |
@@ -108,8 +108,11 @@ Aymene has no guard-app work in 003; his track carries 005's preparatory work an
 
 ### Step 1 — Contract freeze
 
-Review `monitoring.openapi.yaml` and `changes.md`; Elhassane writes the Zod schemas and the mock
-extension. PR to `packages/contract` approved by all three → contract 1.2.0.
+**Batch 2 (003 + 004 + 005)** — frozen together, after batch 1's freeze but without waiting for
+002's backend (constitution v1.1.2 [REC]). Review `monitoring.openapi.yaml` and `changes.md`;
+Elhassane writes the Zod schemas; PR to `packages/contract` approved by all three; version number
+assigned in merge order. **Samer** then writes 003's contract tests and mock extension, reviewed by
+Elhassane.
 
 ### After the freeze
 
@@ -122,9 +125,9 @@ extension. PR to `packages/contract` approved by all three → contract 1.2.0.
 
 | Checkpoint | Condition | Then |
 |---|---|---|
-| **CP1** | contract 1.2.0 merged; suite green on mock | supervisor app built on the mock |
+| **CP1** | contract merged; suite green on mock | supervisor app built on the mock |
 | **CP2** | suite green on real backend; perf test ≤ 2 s; deletion tests green | supervisor app switches to real |
-| **CP3** | quickstart manual steps 1–7 pass with a real guard phone feeding data | merge to `main`, tag 1.2.0 |
+| **CP3** | quickstart manual steps 1–7 pass with a real guard phone feeding data | merge to `main`, tag the contract version (merge order) |
 
 ## Complexity Tracking
 

@@ -49,7 +49,7 @@ No NEEDS CLARIFICATION remain.
 | III. Responsable can change own password; hashed passwords | ✅ | `POST /auth/password`; Argon2id |
 | III. Strict separation; UI hiding is not a control | ✅ | permission rows; restricted session enforced server-side (D-2) |
 | IV. Every action logged; no secrets in logs | ✅ | audit actions in data-model.md |
-| VI. Additive contract, stable codes, contract tests | ✅ | 1.3.0; changes.md |
+| VI. Additive contract, stable codes, contract tests | ✅ | additive contract; changes.md |
 | VII. French, large controls, dark mode | ✅ | admin screens on `mobile-core` |
 | VIII. §9 criteria 6 and 7 | ✅ | quickstart 1, 2, 8 |
 | Open decisions compared (≥ 2 options) | ✅ | D-1 limit, D-2 enforcement, D-3 rules, D-4 reset, D-5 phone |
@@ -99,9 +99,11 @@ because both apps need it.
 
 ### Step 1 — Contract freeze
 
-Review `admin.openapi.yaml` and `changes.md`; Elhassane writes Zod schemas, `passwordPolicy`, the
-permission column and the mock extension; PR approved by all three → 1.3.0. Samer then replaces his
-local rule copy by `passwordPolicy` from the contract.
+**Batch 2 (003 + 004 + 005)** — frozen with 003 and 005 (constitution v1.1.2 [REC]). Review
+`admin.openapi.yaml` and `changes.md`; Elhassane writes Zod schemas, `passwordPolicy` and the
+permission column; PR approved by all three; version number assigned in merge order. **Samer**
+then writes 004's contract tests and mock extension (reviewed by Elhassane) and replaces his local
+rule copy by `passwordPolicy` from the contract.
 
 ### After the freeze
 
@@ -114,9 +116,9 @@ local rule copy by `passwordPolicy` from the contract.
 
 | Checkpoint | Condition | Then |
 |---|---|---|
-| **CP1** | 1.3.0 merged; suite green on mock | both apps build on the mock |
+| **CP1** | contract merged; suite green on mock | both apps build on the mock |
 | **CP2** | suite green on real; limit concurrency test green | apps switch to real |
-| **CP3** | quickstart steps 1–8 pass on real phones; CLI procedure run once on the server | merge to `main`, tag 1.3.0 |
+| **CP3** | quickstart steps 1–8 pass on real phones; CLI procedure run once on the server | merge to `main`, tag the contract version (merge order) |
 
 ## Complexity Tracking
 

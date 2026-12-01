@@ -7,7 +7,7 @@ accounts). Contract: [contracts/](contracts/) · Data model: [data-model.md](dat
 
 | Command | Proves |
 |---|---|
-| `npm run test:contract -- --target=mock` / `--target=real` | mock and backend match contract 1.1.0 |
+| `npm run test:contract -- --target=mock` / `--target=real` | mock and backend match this feature's contract |
 | `npm test -w backend -- visits` | rules of [rules-and-errors.md](contracts/rules-and-errors.md); concurrent entries → one open visit (SC-005); idempotent replay; no plate in `audit_log` |
 | `npm test -w packages/contract -- plate` | `normalizePlate` / `isStandardPlate` cases |
 | `npm run ocr:bench -w apps/guard` | read rate on the plate photo set, day and night (SC-003 ≥ 80 %) |
