@@ -1,0 +1,7 @@
+# Machine-local files — never commit.
+
+# Spec Kit: pointer to the current feature (per checkout)
+.specify/feature.json
+
+# Claude Code: personal settings and permissions
+.claude/settings.local.json
