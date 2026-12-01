@@ -124,12 +124,22 @@ describe.skipIf(!hasTestDatabase)("001 schema", () => {
   });
 
   describe("audit_log", () => {
-    it("is append-only: UPDATE and DELETE are rejected", async () => {
+    it("is append-only: UPDATE, DELETE and TRUNCATE are rejected", async () => {
       await q(
         sql`INSERT INTO audit_log (actor_role, action, outcome) VALUES ('anonymous', 'auth.login', 'failure')`,
       );
-      await expect(q(sql`UPDATE audit_log SET action = 'x'`)).rejects.toThrow(/append-only/);
-      await expect(q(sql`DELETE FROM audit_log`)).rejects.toThrow(/append-only/);
+      // Drizzle wraps the PostgreSQL error ("Failed query: …"); the trigger's message is the cause.
+      const rejectsAppendOnly = async (query: ReturnType<typeof sql>) => {
+        const error: unknown = await q(query).then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+        const cause = error instanceof Error ? error.cause : undefined;
+        expect(cause instanceof Error ? cause.message : String(error)).toMatch(/append-only/);
+      };
+      await rejectsAppendOnly(sql`UPDATE audit_log SET action = 'x'`);
+      await rejectsAppendOnly(sql`DELETE FROM audit_log`);
+      await rejectsAppendOnly(sql`TRUNCATE audit_log`);
     });
 
     it("fills occurred_at by default", async () => {
