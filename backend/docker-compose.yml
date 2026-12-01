@@ -1,0 +1,22 @@
+# Local development database (001:T003). Start with: npm run db:up -w backend
+# Production deployment is defined later (plan 001 research: Docker Compose + reverse proxy).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: visiteurs
+      POSTGRES_PASSWORD: visiteurs
+      POSTGRES_DB: visiteurs
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U visiteurs -d visiteurs"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
