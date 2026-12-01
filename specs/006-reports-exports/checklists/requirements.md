@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,5 +32,5 @@
 ## Notes
 
 - Validation pass 1 (2026-12-01): all items pass except the open clarifications.
-- Validation pass 2 (2026-12-01): Q2 answered ([DECISION]). Still open: Q1 formats (no answer given). The CDC describes no report other than the export of search results.
+- Validation pass 2 (2026-12-01): Q2 answered ([DECISION]). Validation pass 3 (2026-12-01): Q1 answered ([DECISION]); all items pass. The CDC describes no report other than the export of search results.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

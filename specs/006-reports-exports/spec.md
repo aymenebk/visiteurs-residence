@@ -23,7 +23,9 @@ recommendation · **[DECISION]** fixed team decision. The whole feature is **[CD
 
 ### Session 2026-12-01
 
-- Q1: Which export formats? → **Open — no answer yet.**
+- Q1: Which export formats? → A: PDF and CSV. The CSV MUST open correctly in Excel, with French
+  accents and Arabic text displayed correctly; encoding details are decided in the plan.
+  [DECISION]
 - Q2: Do plate photos go into exports? → A: No, exports contain data only. [DECISION]
 
 **Scope note**: the CDC describes **one** export: the results of a search. It describes no other
@@ -47,8 +49,12 @@ with the on-screen results.
    a file is produced containing exactly those results, with the same columns as the result list:
    plate, Bloc, Apartment, entry date/time, exit date/time, guard, status. [CDC §4.3, §4.7]
 2. **Given** the export, **Then** it states the filters used and when it was produced. [REC]
-3. **Given** the formats offered: [NEEDS CLARIFICATION: Q1 — the CDC says "PDF ou Excel/CSV"]
-4. **Given** the export is produced, **Then** it is logged with who, when and which filters.
+3. **Given** an export, **When** the Responsable chooses the format, **Then** PDF and CSV are
+   offered. [DECISION, Q1; CDC §4.7 "PDF ou Excel/CSV"]
+4. **Given** a CSV export containing French accents and Arabic text, **When** it is opened in
+   Excel, **Then** every character is displayed correctly and each value is in its own column.
+   [DECISION, Q1]
+5. **Given** the export is produced, **Then** it is logged with who, when and which filters.
    [CDC §6]
 
 ---
@@ -91,7 +97,9 @@ Exports contain personal data (plates, possibly photos), so only the Responsable
   all of them, not only the page displayed.
 - **FR-003** [CDC §4.3]: Each exported line MUST show plate, Bloc, Apartment, entry date/time,
   exit date/time, guard and status.
-- **FR-004**: Formats: [NEEDS CLARIFICATION: Q1]
+- **FR-004** [DECISION, Q1]: Exports MUST be available as PDF and as CSV.
+- **FR-010** [DECISION, Q1]: A CSV export MUST open correctly in Excel: French accents and Arabic
+  text displayed without corruption, each value in its own column.
 - **FR-005** [DECISION, Q2]: Exports MUST NOT contain plate photos.
 - **FR-006** [CDC §2, §7]: Only the Responsable MUST be able to export.
 - **FR-007** [CDC §6]: Each export MUST be logged with who, when and which filters.
@@ -112,6 +120,8 @@ Exports contain personal data (plates, possibly photos), so only the Responsable
 - **SC-003**: 0 exports possible from a guard session; 100% of exports logged.
 - **SC-004**: The Responsable produces an export from an existing search in under 30 seconds in
   90% of trials.
+- **SC-005**: 100% of CSV exports in the test set (French accents, Arabic text) open in Excel
+  with no corrupted characters and correct columns.
 
 ## Assumptions
 

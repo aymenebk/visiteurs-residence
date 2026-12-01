@@ -34,7 +34,9 @@ recommendation · **[DECISION]** fixed team decision. The whole feature is **[CD
   only against a protected, non-reversible form stored on the device; the readable password is
   never stored. The 5-attempt lockout of spec 001 also applies offline. An expired session
   requires this offline sign-in. [DECISION]
-- Q3: Who resolves an item refused at sync? → **Open — no answer yet.**
+- Q3: Who resolves an item refused at sync? → A: The Responsable, in Gestion Visiteurs; the guard
+  who made it is informed. A refused item is never silently dropped: it is kept with its original
+  data, photos and refusal reason until the Responsable resolves it. [DECISION]
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -129,7 +131,10 @@ online; sync A and confirm the conflict is reported and logged, and the visit is
    visit, invalid Bloc/Apartment), **Then** the server refuses to apply it as is, and the item
    and its photo are kept. [Constitution Principle V]
 2. **Given** a refused item, **Then** the guard who made it is informed and the event is logged.
-   [CDC §6] Who resolves it and how: [NEEDS CLARIFICATION: Q3]
+   [CDC §6]
+3. **Given** a refused item, **Then** it appears in Gestion Visiteurs for the Responsable with its
+   original data, photos and refusal reason, and stays there until the Responsable marks it
+   resolved. [DECISION, Q3]
 
 ---
 
@@ -196,7 +201,9 @@ inside; the "already present" warning appears.
 - **FR-008** [Constitution Principle II, V]: The server MUST apply all rules of spec 002 (single
   plate, single open visit, Bloc 01–11, Apartment 01–42) to synced items.
 - **FR-009** [REC]: An item refused at sync MUST NOT be deleted silently; it MUST be kept with its
-  photo, reported to its guard and logged. Resolution: [NEEDS CLARIFICATION: Q3]
+  photo, reported to its guard and logged. [DECISION, Q3] It MUST be presented to the
+  Responsable in Gestion Visiteurs with its original data, photos and refusal reason, and kept
+  until the Responsable resolves it; the resolution is logged.
 - **FR-010** [CDC §6]: Every sync, acceptance and refusal MUST be logged with who, what and when.
 - **FR-011** [REC]: Offline, the app MUST use the vehicle information it already holds for
   recognition and the "already present" warning, and MUST show that it may be out of date.
@@ -209,7 +216,7 @@ inside; the "already present" warning appears.
 ### Key Entities
 
 - **Pending item**: an entry or exit made offline: plate, Bloc, Apartment, guard, photo, capture
-  time (per Q1), sync status (pending / synced / refused) and refusal reason.
+  time (per Q1), sync status (pending / synced / refused / resolved) and refusal reason.
 - **Local vehicle information**: what the device knows about plates and open visits, with the time
   it was last updated.
 
