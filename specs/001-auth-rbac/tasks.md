@@ -41,7 +41,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 - [ ] T005 [P] @Elhassane — Argon2id hashing with a fixed dummy hash for unknown identifiers (R-1, R-6) in `backend/src/auth/hashing.ts`; random token generation and SHA-256 hashing in `backend/src/auth/tokens.ts`, with unit tests in `backend/tests/unit/` · deps: T002
 - [ ] T006 [P] @Elhassane — Audit writer (never passwords or tokens) in `backend/src/audit/audit.ts` + unit test · deps: T004
 - [ ] T007 @Elhassane — Seed script with the quickstart accounts (`g01`, `g02` at 4 failures, `glocked`, supervisor) in `backend/src/db/seed.ts` · deps: T004, T005
-- [ ] T008 [P] @Aymene — Scaffold Expo app (development build, TypeScript strict extending the base, React Navigation, `--api=mock|real` config) in `apps/guard/` · deps: T002
+- [X] T008 [P] @Aymene — Scaffold Expo app (development build, TypeScript strict extending the base, React Navigation, `--api=mock|real` config) in `apps/guard/` · deps: T002
 - [ ] T009 [P] @Samer — Scaffold Expo app (same setup) in `apps/supervisor/` · deps: T002
 - [ ] T010 @Samer — Create `packages/mobile-core/` with theme (light/dark, large touch targets ≥ 48 dp) in `packages/mobile-core/src/theme/` · deps: T002 · review: Aymene
 - [ ] T011 [P] @Samer — i18n: French default, Arabic RTL-ready, placeholder error-code → message map in `packages/mobile-core/src/i18n/` · deps: T010 · review: Aymene
