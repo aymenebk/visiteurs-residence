@@ -42,15 +42,15 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 - [ ] T006 [P] @Elhassane — Audit writer (never passwords or tokens) in `backend/src/audit/audit.ts` + unit test · deps: T004
 - [ ] T007 @Elhassane — Seed script with the quickstart accounts (`g01`, `g02` at 4 failures, `glocked`, supervisor) in `backend/src/db/seed.ts` · deps: T004, T005
 - [ ] T008 [P] @Aymene — Scaffold Expo app (development build, TypeScript strict extending the base, React Navigation, `--api=mock|real` config) in `apps/guard/` · deps: T002
-- [ ] T009 [P] @Samer — Scaffold Expo app (same setup) in `apps/supervisor/` · deps: T002
-- [ ] T010 @Samer — Create `packages/mobile-core/` with theme (light/dark, large touch targets ≥ 48 dp) in `packages/mobile-core/src/theme/` · deps: T002 · review: Aymene
-- [ ] T011 [P] @Samer — i18n: French default, Arabic RTL-ready, placeholder error-code → message map in `packages/mobile-core/src/i18n/` · deps: T010 · review: Aymene
-- [ ] T012 [P] @Samer — UI primitives Button, TextField, PasswordField, ErrorBanner, LogoutButton in `packages/mobile-core/src/ui/` · deps: T010 · review: Aymene
-- [ ] T013 [P] @Samer — Session store: `expo-secure-store` token, `deviceId` (UUID on first launch), API base URL from `--api`, global 401 handler hook in `packages/mobile-core/src/session/` · deps: T010 · review: Aymene
-- [ ] T014 [P] [US5] @Samer — Idle timer driven by user touches in `packages/mobile-core/src/idle/` · deps: T010 · review: Aymene
+- [X] T009 [P] @Samer — Scaffold Expo app (same setup) in `apps/supervisor/` · deps: T002
+- [X] T010 @Samer — Create `packages/mobile-core/` with theme (light/dark, large touch targets ≥ 48 dp) in `packages/mobile-core/src/theme/` · deps: T002 · review: Aymene
+- [X] T011 [P] @Samer — i18n: French default, Arabic RTL-ready, placeholder error-code → message map in `packages/mobile-core/src/i18n/` · deps: T010 · review: Aymene
+- [X] T012 [P] @Samer — UI primitives Button, TextField, PasswordField, ErrorBanner, LogoutButton in `packages/mobile-core/src/ui/` · deps: T010 · review: Aymene
+- [X] T013 [P] @Samer — Session store: `expo-secure-store` token, `deviceId` (UUID on first launch), API base URL from `--api`, global 401 handler hook in `packages/mobile-core/src/session/` · deps: T010 · review: Aymene
+- [X] T014 [P] [US5] @Samer — Idle timer driven by user touches in `packages/mobile-core/src/idle/` · deps: T010 · review: Aymene
 - [ ] T015 [P] [US1] @Aymene — Login screen layout (identifier, password, large button, no API yet) in `apps/guard/app/login/` · deps: T008, T012
 - [ ] T016 [P] [US5] @Aymene — Home with large Entrée / Sortie placeholders and a header with LogoutButton on every screen in `apps/guard/app/(home)/` · deps: T008, T012
-- [ ] T017 [P] [US3] @Samer — Login screen layout (password only) and Dashboard placeholder in `apps/supervisor/app/login/` and `apps/supervisor/app/(home)/` · deps: T009, T012
+- [X] T017 [P] [US3] @Samer — Login screen layout (password only) and Dashboard placeholder in `apps/supervisor/app/login/` and `apps/supervisor/app/(home)/` · deps: T009, T012
 
 > Aymene's camera/OCR spike, listed as day-one work in plan 001, is tracked as **002:T005**.
 

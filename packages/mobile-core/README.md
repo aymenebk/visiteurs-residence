@@ -1,0 +1,92 @@
+# @visiteurs/mobile-core
+
+Shared mobile code for the two Android apps (Suivi Visiteurs in `apps/guard`, Gestion Visiteurs in
+`apps/supervisor`): theme, French i18n, UI primitives, session storage and an idle timer.
+
+- **Owner**: Samer. **Required reviewer**: Aymene (see `.github/CODEOWNERS`).
+- Imported by the two apps only; the backend never imports it (platform-neutral code lives in
+  `packages/contract`).
+- Source is consumed as TypeScript (`"main": "src/index.ts"`), no build step.
+
+## Setup
+
+From the repository root:
+
+```bash
+npm install                 # installs all workspaces
+npm run typecheck -w @visiteurs/mobile-core
+npm test -w @visiteurs/mobile-core
+```
+
+Tests use Jest with the `jest-expo` preset and React Native Testing Library.
+
+`react`, `react-native`, `expo-secure-store` and `expo-crypto` are peer dependencies. Both apps must
+use the same Expo SDK (58) and the same React version (19.3.0): two copies of React in the
+workspace break hooks.
+
+## Usage
+
+```tsx
+import { ThemeProvider, Button, t } from "@visiteurs/mobile-core";
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <Button label={t("auth.login")} onPress={() => {}} />
+    </ThemeProvider>
+  );
+}
+```
+
+Everything is exported from the package root (`src/index.ts`).
+
+## Theme (`src/theme`)
+
+- `ThemeProvider` follows the system light/dark setting; `scheme="light" | "dark"` forces one.
+- `useTheme()` returns `{ scheme, colors, spacing, fontSizes, radii, minTouchTarget }`.
+- `createTheme(scheme)`, `resolveScheme(systemValue)` (anything but `"dark"` gives light).
+- Tokens: `lightColors`, `darkColors`, `spacing`, `fontSizes`, `radii`, `MIN_TOUCH_TARGET` (48 dp).
+- Text, buttons and error banners keep a contrast ratio of at least 4.5:1 in both schemes (tested).
+
+## i18n (`src/i18n`)
+
+- French is the default; Arabic (`ar`) exists as an empty, partial catalogue and falls back to French
+  key by key. `isRtl(locale)` is true for Arabic. No layout mirroring is implemented yet.
+- `t(key, params?, locale?)` looks up a `MessageKey` and replaces `{name}` placeholders.
+- `errorMessage(code, params?, locale?)` maps a server error `code` to a French message and never
+  shows server text; unknown codes give a generic message.
+- The error-code map is a **placeholder** based on `specs/001-auth-rbac/contracts/rbac-and-errors.md`.
+  The final map built from `packages/contract` is task 001:T036.
+
+## UI primitives (`src/ui`)
+
+| Component | Notes |
+|---|---|
+| `Button` | `variant`: `primary` (default), `secondary`, `danger`; `disabled`; at least 48 dp high |
+| `TextField` | Labelled input; `secureTextEntry`, `editable`, `returnKeyType`, `onSubmitEditing` |
+| `PasswordField` | `TextField` hidden by default, with a show/hide button (`<testID>-toggle`) |
+| `ErrorBanner` | Takes an already translated `message`; renders nothing when empty; announced as an alert |
+| `LogoutButton` | French "Se déconnecter" button, `testID="logout-button"` |
+
+## Session (`src/session`)
+
+- `SessionStore(storage, generateId)`: `load()` (call once at startup; reads the token and creates the
+  `deviceId` on first launch), `getToken()`, `getDeviceId()`, `setToken()`, `clear()`.
+- `onUnauthorized(listener)` registers the global session-ended handler (returns an unsubscribe).
+  The API layer calls `handleError(code)` on authenticated errors: for `UNAUTHENTICATED`,
+  `SESSION_EXPIRED` and `SESSION_REVOKED` it clears the token and notifies listeners; other codes are
+  ignored.
+- `createSessionStore()` builds the production store (Android Keystore through `expo-secure-store`,
+  `expo-crypto` UUID). `createMemoryStorage()` is the in-memory store used in tests.
+- `resolveApiConfig(env)` returns `{ mode, baseUrl }` from `EXPO_PUBLIC_API` (`mock` by default or
+  `real`), `EXPO_PUBLIC_API_URL` (required for `real`) and `EXPO_PUBLIC_MOCK_URL`. The default mock URL
+  `http://10.0.2.2:4010` is a placeholder until the contract mock fixes its port.
+- Nothing here calls the API yet: the typed client arrives with the contract (001:T001).
+
+## Idle timer (`src/idle`)
+
+- `IdleTimer({ timeoutMs, onIdle })`: `start()`, `touch()` (restarts only if running), `stop()`,
+  `setTimeoutMs()`. `onIdle` fires once.
+- `IdleGuard`: wraps the signed-in UI and calls `touch()` on every user touch (capture phase).
+  `timeoutSeconds` is meant to come from `idleTimeoutSeconds` in the login response; the timer is off
+  while it is `undefined`. Background requests must not reset it.
