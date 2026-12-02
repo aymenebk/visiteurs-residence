@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Gestion Visiteurs",
+    "slug": "gestion-visiteurs",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "platforms": ["android"],
+    "android": {
+      "package": "dz.residence.gestionvisiteurs"
+    },
+    "plugins": ["expo-secure-store", "expo-status-bar"]
+  }
+}

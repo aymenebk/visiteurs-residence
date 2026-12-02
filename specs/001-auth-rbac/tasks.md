@@ -36,11 +36,11 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 **Purpose**: everything that can start on day one, right after the bootstrap.
 
 - [X] T002 @Elhassane — Bootstrap the monorepo: root `package.json` (npm workspaces: `backend`, `apps/*`, `packages/*`), `tsconfig.base.json` with `"strict": true`, ESLint + Prettier config, empty `backend/` and `packages/contract/`, `.github/CODEOWNERS` (policy of plan.md, real GitHub usernames), `.github/workflows/ci.yml` (install, typecheck, lint, test) · deps: — · review: all three
-- [ ] T003 [P] @Elhassane — Docker Compose PostgreSQL 17 in `docker-compose.yml`; Drizzle + drizzle-kit setup in `backend/src/db/` · deps: T002 · review: all three (root file)
-- [ ] T004 @Elhassane — Migrations for `guards`, `supervisor`, `sessions`, `guard_login_attempts`, `supervisor_login_throttle`, `audit_log` with append-only trigger, per data-model.md, in `backend/src/db/schema.ts` and `backend/src/db/migrations/` · deps: T003
-- [ ] T005 [P] @Elhassane — Argon2id hashing with a fixed dummy hash for unknown identifiers (R-1, R-6) in `backend/src/auth/hashing.ts`; random token generation and SHA-256 hashing in `backend/src/auth/tokens.ts`, with unit tests in `backend/tests/unit/` · deps: T002
-- [ ] T006 [P] @Elhassane — Audit writer (never passwords or tokens) in `backend/src/audit/audit.ts` + unit test · deps: T004
-- [ ] T007 @Elhassane — Seed script with the quickstart accounts (`g01`, `g02` at 4 failures, `glocked`, supervisor) in `backend/src/db/seed.ts` · deps: T004, T005
+- [X] T003 [P] @Elhassane — Docker Compose PostgreSQL 17 in `docker-compose.yml`; Drizzle + drizzle-kit setup in `backend/src/db/` · deps: T002 · review: all three (root file)
+- [X] T004 @Elhassane — Migrations for `guards`, `supervisor`, `sessions`, `guard_login_attempts`, `supervisor_login_throttle`, `audit_log` with append-only trigger, per data-model.md, in `backend/src/db/schema.ts` and `backend/src/db/migrations/` · deps: T003
+- [X] T005 [P] @Elhassane — Argon2id hashing with a fixed dummy hash for unknown identifiers (R-1, R-6) in `backend/src/auth/hashing.ts`; random token generation and SHA-256 hashing in `backend/src/auth/tokens.ts`, with unit tests in `backend/tests/unit/` · deps: T002
+- [X] T006 [P] @Elhassane — Audit writer (never passwords or tokens) in `backend/src/audit/audit.ts` + unit test · deps: T004
+- [X] T007 @Elhassane — Seed script with the quickstart accounts (`g01`, `g02` at 4 failures, `glocked`, supervisor) in `backend/src/db/seed.ts` · deps: T004, T005
 - [X] T008 [P] @Aymene — Scaffold Expo app (development build, TypeScript strict extending the base, React Navigation, `--api=mock|real` config) in `apps/guard/` · deps: T002
 - [ ] T009 [P] @Samer — Scaffold Expo app (same setup) in `apps/supervisor/` · deps: T002
 - [ ] T010 @Samer — Create `packages/mobile-core/` with theme (light/dark, large touch targets ≥ 48 dp) in `packages/mobile-core/src/theme/` · deps: T002 · review: Aymene
