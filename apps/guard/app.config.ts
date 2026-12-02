@@ -16,7 +16,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: "com.visiteursresidence.guard",
   },
-  plugins: ["expo-router"],
+  plugins: [
+    "expo-router",
+    [
+      "expo-camera",
+      {
+        cameraPermission: "Suivi Visiteurs utilise l'appareil photo pour lire les plaques.",
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        barcodeScannerEnabled: false,
+      },
+    ],
+  ],
   experiments: {
     typedRoutes: true,
   },
