@@ -39,4 +39,58 @@ jobs:
       - name: Contract suite against the mock (001:T020)
         run: npm run test:contract -- --target=mock
 
-  # Added at 001:T031: the contract suite against the real backend (PostgreSQL service).
+  backend:
+    name: Backend on PostgreSQL + contract suite against it
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: visiteurs
+          POSTGRES_PASSWORD: visiteurs
+          POSTGRES_DB: visiteurs
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U visiteurs -d visiteurs"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://visiteurs:visiteurs@localhost:5432/visiteurs
+      TEST_DATABASE_URL: postgres://visiteurs:visiteurs@localhost:5432/visiteurs_test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Create the test database
+        run: psql "$DATABASE_URL" -c "CREATE DATABASE visiteurs_test"
+
+      - name: Backend tests, including the database tests
+        run: npm test -w backend
+
+      - name: Migrate and seed the database
+        run: npm run db:migrate -w backend && npm run db:seed -w backend
+
+      - name: Start the backend
+        run: npm run start -w backend > backend.log 2>&1 &
+
+      - name: Wait for the backend
+        run: |
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null http://localhost:3000/v1/auth/session && exit 0
+            sleep 1
+          done
+          cat backend.log
+          exit 1
+
+      - name: Contract suite against the real backend (001:T031)
+        run: npm run test:contract -- --target=real --base-url=http://localhost:3000
+
+      - name: Backend log
+        if: failure()
+        run: cat backend.log
