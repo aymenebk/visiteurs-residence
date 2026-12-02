@@ -93,7 +93,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 ### Samer — Gestion Visiteurs and mobile-core
 
-- [ ] T036 @Samer — Final error-code → French message map from `errors.ts` in `packages/mobile-core/src/i18n/errors.ts` · deps: T001, T011 · review: Aymene
+- [X] T036 @Samer — Final error-code → French message map from `errors.ts` in `packages/mobile-core/src/i18n/errors.ts` · deps: T001, T011 · review: Aymene
 - [ ] T037 [US3] @Samer — Wire supervisor login; map `INVALID_CREDENTIALS`, `LOGIN_THROTTLED` (countdown) and network unreachable (spec edge case) to French messages, in `apps/supervisor/app/login/` · deps: T001, T013, T017, T019, T036
 - [ ] T038 [US5] @Samer — Manual logout; idle logout using `idleTimeoutSeconds` + `mobile-core` idle timer; send `X-User-Interaction` only on user actions, in `apps/supervisor/app/(home)/` · deps: T014, T037
 - [ ] T039 [P] [US3] @Samer — Jest + RNTL tests in `apps/supervisor/tests/` · deps: T037
