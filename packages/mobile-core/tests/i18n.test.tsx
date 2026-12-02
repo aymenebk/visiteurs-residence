@@ -3,6 +3,7 @@ import {
   coreCatalogs,
   coreT,
   createTranslator,
+  ERROR_MESSAGE_KEYS,
   errorMessage,
   fr,
   I18nProvider,
@@ -111,6 +112,25 @@ describe("errorMessage", () => {
     expect(errorMessage("LOGIN_THROTTLED", { seconds: 8 })).toBe(
       "Trop de tentatives. Réessayez dans 8 secondes.",
     );
+  });
+
+  it("has a specific French message for every contract error code", () => {
+    for (const [code, key] of Object.entries(ERROR_MESSAGE_KEYS)) {
+      expect(key).toBe(`error.${code}`);
+      expect(fr[key]).toBeTruthy();
+      expect(errorMessage(code)).toBe(fr[key]);
+      expect(errorMessage(code)).not.toBe(fr["error.generic"]);
+    }
+  });
+
+  it("maps the 002 codes to guard-facing messages", () => {
+    expect(errorMessage("VISIT_ALREADY_OPEN")).toBe("Ce véhicule a déjà une visite en cours.");
+    expect(errorMessage("PHOTO_INVALID")).toBe("Photo invalide (JPEG, 2 Mo maximum).");
+  });
+
+  it("does not treat inherited object keys as error codes", () => {
+    expect(errorMessage("constructor")).toBe(fr["error.generic"]);
+    expect(errorMessage("toString")).toBe(fr["error.generic"]);
   });
 
   it("never exposes unknown server codes", () => {

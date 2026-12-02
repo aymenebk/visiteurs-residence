@@ -21,6 +21,16 @@ export const fr = {
   "error.SESSION_REVOKED": "Session terminée. Veuillez vous reconnecter.",
   "error.FORBIDDEN_ROLE": "Accès refusé.",
   "error.INTERNAL_ERROR": "Erreur du serveur. Réessayez.",
+  "error.VEHICLE_NOT_FOUND": "Véhicule inconnu.",
+  "error.VISIT_ALREADY_OPEN": "Ce véhicule a déjà une visite en cours.",
+  "error.NO_OPEN_VISIT": "Aucune visite en cours pour ce véhicule.",
+  "error.PLATE_NONSTANDARD_UNCONFIRMED": "Plaque non standard. Confirmez la plaque pour continuer.",
+  "error.PHOTO_REQUIRED": "Une photo est requise.",
+  "error.PHOTO_INVALID": "Photo invalide (JPEG, 2 Mo maximum).",
+  "error.IDEMPOTENCY_KEY_REUSED": "Cette opération a déjà été enregistrée avec d'autres données.",
+  "error.ATTRIBUTION_REJECTED":
+    "Opération refusée : elle doit être enregistrée par le gardien connecté.",
+  "error.EXIT_BEFORE_ENTRY": "L'heure de sortie est antérieure à l'entrée.",
   "error.NETWORK_UNREACHABLE": "Serveur injoignable. Vérifiez la connexion.",
 } as const;
 
