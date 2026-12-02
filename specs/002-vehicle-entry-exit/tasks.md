@@ -25,9 +25,9 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ## Before freeze (independent of the contract)
 
-- [ ] T002 [P] @Elhassane — Migrations: `blocs` (+ seed 01–11), `vehicles`, `photos`, `visits` with CHECKs and partial unique index `visits_one_open_per_vehicle`, `exit_without_entry_events`, `calls` (with timing columns), `idempotency_records`, `quarantined_items`, in `backend/src/db/` · deps: 001:T004
-- [ ] T003 [P] @Elhassane — `PhotoStore` interface + local-disk implementation (UUID names, sharded paths, ≤ 2 MB JPEG check) and orphan sweeper in `backend/src/photos/` + unit tests · deps: 001:T002
-- [ ] T004 [P] @Elhassane — Idempotency module (store and replay in the caller's transaction; `IDEMPOTENCY_KEY_REUSED`) in `backend/src/idempotency/` + tests · deps: T002
+- [X] T002 [P] @Elhassane — Migrations: `blocs` (+ seed 01–11), `vehicles`, `photos`, `visits` with CHECKs and partial unique index `visits_one_open_per_vehicle`, `exit_without_entry_events`, `calls` (with timing columns), `idempotency_records`, `quarantined_items`, in `backend/src/db/` · deps: 001:T004
+- [X] T003 [P] @Elhassane — `PhotoStore` interface + local-disk implementation (UUID names, sharded paths, ≤ 2 MB JPEG check) and orphan sweeper in `backend/src/photos/` + unit tests · deps: 001:T002
+- [X] T004 [P] @Elhassane — Idempotency module (store and replay in the caller's transaction; `IDEMPOTENCY_KEY_REUSED`) in `backend/src/idempotency/` + tests · deps: T002
 - [ ] T005 [P] [US1] @Aymene — **Camera/OCR spike**: expo-camera + `@react-native-ml-kit/text-recognition` on ≥ 30 plate photos (day/night), read rate, timings, module maintenance and Android compatibility; report in `specs/002-vehicle-entry-exit/spike-ocr.md`; spike code in `apps/guard/spikes/ocr/` · deps: 001:T008 · review: all three (report)
 - [ ] T006 [P] [US1] @Aymene — Capture screen: framing guide, torch, compression to 1600 px / q 0.7 / no EXIF, camera-permission denied path, in `apps/guard/app/capture/` · deps: 001:T008, T005
 - [X] T007 [P] @Aymene — Plate test cases (standard, spaces, dashes, OCR confusions, foreign plates) for `normalizePlate` in `specs/002-vehicle-entry-exit/contracts/plate-cases.md` · deps: — · review: all three

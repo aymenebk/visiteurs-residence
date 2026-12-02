@@ -17,6 +17,7 @@ export const testConfig: Config = {
   supervisorSessionTtlSeconds: 12 * 3600,
   guardLockoutThreshold: 5,
   guardLockoutSeconds: 15 * 60,
+  photoDir: "./data/test-photos",
 };
 
 export interface TestApp {
