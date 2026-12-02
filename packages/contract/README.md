@@ -35,6 +35,36 @@ try {
   background refreshes must not keep the Responsable's session alive.
 - Photos: a `Blob`, or React Native's `{ uri, name, type: "image/jpeg" }`.
 
+## Mock server (develop the apps before the backend exists)
+
+```bash
+npm run mock          # http://localhost:4010/v1 — point the apps at it with --api=mock
+```
+
+Same contract and rules as the backend (lockout, throttling, sessions, idle logout), in memory.
+Scenario accounts: `g01` / `Gardien01` (normal), `g02` / `Gardien02` (4 failures: the next wrong
+password locks it), `glocked` (locked 15 min), Responsable `Responsable01` (idle timeout shortened to
+60 s). Mock-only controls, never in the real backend:
+
+| Request | Effect |
+|---|---|
+| `POST /v1/__mock/reset` | back to the scenarios above |
+| `POST /v1/__mock/clock?advance=N` | move the mock clock N seconds forward (lock end, idle logout, expiry) |
+| `POST /v1/__mock/revoke?guard=g01` | end g01's sessions, as a password change would |
+
+Feature modules live in `mock/` (`auth.ts` for 001); 002's routes are added in `mock/visits.ts`
+(002:T010).
+
+## Contract suites (same tests against the mock and the backend)
+
+```bash
+npm run test:contract -- --target=mock                                   # in-process mock (CI)
+npm run test:contract -- --target=real --base-url=http://localhost:3000  # after db:migrate + db:seed
+```
+
+Tests that need the mock's clock or revoke controls are skipped with `--target=real`; the backend
+covers those cases in its own integration tests.
+
 ## Conventions
 
 - **Response enums are open** (`Problem.code`, `role`, `status`…): unknown values must be handled as

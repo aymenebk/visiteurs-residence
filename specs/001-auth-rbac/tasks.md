@@ -60,9 +60,9 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 ## CP1 — Contract frozen, mock and contract suite green
 
-- [ ] T018 @Elhassane — Contract test suite for the 4 endpoints (schemas, identical `INVALID_CREDENTIALS` for the 3 failure cases, `ACCOUNT_TEMPORARILY_LOCKED` after 5 failures, `LOGIN_THROTTLED` + `Retry-After`, `SESSION_EXPIRED`/`SESSION_REVOKED`, logout) runnable with `--target=mock|real` in `packages/contract/tests/auth.contract.test.ts` · deps: T001 · review: all three
-- [ ] T019 [P] @Elhassane — Stateful mock with the quickstart scenarios (`g01`, `g02`, `glocked`, supervisor idle 60 s, `POST /v1/__mock/revoke`) in `packages/contract/mock/` · deps: T001 · review: all three
-- [ ] T020 @Elhassane — CI job running the suite against the mock on every PR in `.github/workflows/ci.yml` · deps: T018, T019 · review: all three
+- [X] T018 @Elhassane — Contract test suite for the 4 endpoints (schemas, identical `INVALID_CREDENTIALS` for the 3 failure cases, `ACCOUNT_TEMPORARILY_LOCKED` after 5 failures, `LOGIN_THROTTLED` + `Retry-After`, `SESSION_EXPIRED`/`SESSION_REVOKED`, logout) runnable with `--target=mock|real` in `packages/contract/tests/auth.contract.test.ts` · deps: T001 · review: all three
+- [X] T019 [P] @Elhassane — Stateful mock with the quickstart scenarios (`g01`, `g02`, `glocked`, supervisor idle 60 s, `POST /v1/__mock/revoke`) in `packages/contract/mock/` · deps: T001 · review: all three
+- [X] T020 @Elhassane — CI job running the suite against the mock on every PR in `.github/workflows/ci.yml` · deps: T018, T019 · review: all three
 
 **Checkpoint CP1**: contract 1.0.0 merged; `npm run test:contract -- --target=mock` green → both apps develop against the mock.
 

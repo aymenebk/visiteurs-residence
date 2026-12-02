@@ -36,4 +36,7 @@ jobs:
       - name: Test
         run: npm test
 
-  # Added at 001:T020: contract suite against the mock; at 001:T031: against the real backend.
+      - name: Contract suite against the mock (001:T020)
+        run: npm run test:contract -- --target=mock
+
+  # Added at 001:T031: the contract suite against the real backend (PostgreSQL service).

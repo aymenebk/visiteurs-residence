@@ -5,5 +5,5 @@
     "moduleResolution": "Bundler",
     "noEmit": true
   },
-  "include": ["src", "tests", "mock", "scripts"]
+  "include": ["src", "tests", "mock", "scripts", "vitest.config.ts", "vitest.contract.config.ts"]
 }
