@@ -1,6 +1,6 @@
-import { DEFAULT_MOCK_URL, resolveApiConfig } from "../src/session/config";
+import { DEFAULT_MOCK_URL, readApiEnv, resolveApiConfig } from "../src/session/config";
 import { SessionStore } from "../src/session/SessionStore";
-import { createMemoryStorage } from "../src/session/storage";
+import { createMemoryStorage } from "../src/testing";
 
 function newStore(initial: Record<string, string> = {}) {
   let n = 0;
@@ -79,11 +79,20 @@ describe("SessionStore", () => {
 });
 
 describe("resolveApiConfig", () => {
-  it("defaults to the mock", () => {
-    expect(resolveApiConfig({})).toEqual({ mode: "mock", baseUrl: DEFAULT_MOCK_URL });
+  it("uses the mock URL, defaulting to the emulator host alias", () => {
+    expect(resolveApiConfig({ EXPO_PUBLIC_API: "mock" })).toEqual({
+      mode: "mock",
+      baseUrl: DEFAULT_MOCK_URL,
+    });
+    expect(
+      resolveApiConfig({
+        EXPO_PUBLIC_API: "mock",
+        EXPO_PUBLIC_MOCK_URL: "http://192.168.1.20:4010/",
+      }),
+    ).toEqual({ mode: "mock", baseUrl: "http://192.168.1.20:4010" });
   });
 
-  it("uses the real URL with --api=real and strips trailing slashes", () => {
+  it("uses the real URL and strips trailing slashes", () => {
     expect(
       resolveApiConfig({
         EXPO_PUBLIC_API: "real",
@@ -92,8 +101,28 @@ describe("resolveApiConfig", () => {
     ).toEqual({ mode: "real", baseUrl: "https://api.example.com" });
   });
 
-  it("rejects real mode without URL and unknown modes", () => {
-    expect(() => resolveApiConfig({ EXPO_PUBLIC_API: "real" })).toThrow();
-    expect(() => resolveApiConfig({ EXPO_PUBLIC_API: "staging" })).toThrow();
+  it("refuses to guess: a missing or unknown mode is an error, never the mock", () => {
+    expect(() => resolveApiConfig({})).toThrow(/EXPO_PUBLIC_API/);
+    expect(() => resolveApiConfig({ EXPO_PUBLIC_API: "staging" })).toThrow(/staging/);
+  });
+
+  it("requires a URL in real mode", () => {
+    expect(() => resolveApiConfig({ EXPO_PUBLIC_API: "real" })).toThrow(/EXPO_PUBLIC_API_URL/);
+  });
+
+  it("reads the variables through static process.env accesses", () => {
+    const before = { ...process.env };
+    process.env.EXPO_PUBLIC_API = "real";
+    process.env.EXPO_PUBLIC_API_URL = "https://api.example.com";
+    try {
+      expect(readApiEnv()).toEqual({
+        EXPO_PUBLIC_API: "real",
+        EXPO_PUBLIC_API_URL: "https://api.example.com",
+        EXPO_PUBLIC_MOCK_URL: undefined,
+      });
+      expect(resolveApiConfig().baseUrl).toBe("https://api.example.com");
+    } finally {
+      process.env = before;
+    }
   });
 });

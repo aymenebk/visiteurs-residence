@@ -1,5 +1,6 @@
 import { ScrollView, Text, View } from "react-native";
-import { LogoutButton, t, useTheme } from "@visiteurs/mobile-core";
+import { LogoutButton, useTheme } from "@visiteurs/mobile-core";
+import { useT } from "../i18n";
 
 export interface DashboardScreenProps {
   /** Logout handler; the real logout is wired in 001:T038. */
@@ -9,6 +10,7 @@ export interface DashboardScreenProps {
 /** Placeholder Gestion Visiteurs dashboard (the real one is feature 003, CDC §4.2). */
 export function DashboardScreen({ onLogout }: DashboardScreenProps) {
   const theme = useTheme();
+  const t = useT();
   return (
     <ScrollView
       testID="supervisor-dashboard"
