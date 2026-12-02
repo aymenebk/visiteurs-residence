@@ -1,19 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Redirect } from "expo-router";
 
-import { readApiEnv, resolveApiConfig } from "../src/config";
-
-// Temporary placeholder until the Login (T015) and Home (T016) screens exist.
+// Start on the login screen. Once the session exists (T032), a signed-in guard goes to /home.
 export default function Index() {
-  const { mode } = resolveApiConfig(readApiEnv());
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Suivi Visiteurs</Text>
-      <Text testID="api-mode">API : {mode}</Text>
-    </View>
-  );
+  return <Redirect href="/login" />;
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
-  title: { fontSize: 24, fontWeight: "600" },
-});
