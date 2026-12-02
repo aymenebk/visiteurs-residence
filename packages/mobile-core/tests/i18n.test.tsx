@@ -57,17 +57,15 @@ describe("app-provided catalogues", () => {
   });
 
   it("lets an app override a core message without touching mobile-core", () => {
-    const tr = createTranslator(
-      mergeCatalogs(coreCatalogs, { fr: { "auth.logout": "Quitter" } }),
-    );
+    const tr = createTranslator(mergeCatalogs(coreCatalogs, { fr: { "auth.logout": "Quitter" } }));
     expect(tr("auth.logout")).toBe("Quitter");
     expect(fr["auth.logout"]).toBe("Se déconnecter");
   });
 
   it("does not require the core catalogue to know app keys", () => {
-    expect(Object.keys(fr).some((key) => key.startsWith("guard.") || key.startsWith("supervisor."))).toBe(
-      false,
-    );
+    expect(
+      Object.keys(fr).some((key) => key.startsWith("guard.") || key.startsWith("supervisor.")),
+    ).toBe(false);
   });
 });
 

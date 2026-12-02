@@ -85,7 +85,10 @@ describe("resolveApiConfig", () => {
       baseUrl: DEFAULT_MOCK_URL,
     });
     expect(
-      resolveApiConfig({ EXPO_PUBLIC_API: "mock", EXPO_PUBLIC_MOCK_URL: "http://192.168.1.20:4010/" }),
+      resolveApiConfig({
+        EXPO_PUBLIC_API: "mock",
+        EXPO_PUBLIC_MOCK_URL: "http://192.168.1.20:4010/",
+      }),
     ).toEqual({ mode: "mock", baseUrl: "http://192.168.1.20:4010" });
   });
 
