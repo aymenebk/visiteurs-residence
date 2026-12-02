@@ -35,8 +35,8 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 
 ## CP1 — Contract frozen, mock and suite green
 
-- [ ] T007 @Samer — Contract tests: create (202), poll, queue full (409), cancel/delete, signed download (403 on bad signature), guard → 403, in `packages/contract/tests/exports.contract.test.ts` · deps: T001, 003:T008 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T008 [P] @Samer — Mock extension: jobs finishing in ~3 s with progress, fixture CSV (accents + Arabic) and 3-page PDF, `EXPORT_QUEUE_FULL` on a 4th job, in `packages/contract/mock/` · deps: T001, 003:T009 · review: Elhassane (+ all three, `packages/contract`)
+- [ ] T007 @Samer — Contract tests: create (202), poll, queue full (409), cancel/delete, signed download (403 on bad signature), guard → 403, in `packages/contract/tests/contract/exports.contract.test.ts` · deps: T001, 003:T008 · review: Elhassane (+ all three, `packages/contract`)
+- [ ] T008 [P] @Samer — Mock extension: jobs finishing in ~3 s with progress, fixture CSV (accents + Arabic) and 3-page PDF, `EXPORT_QUEUE_FULL` on a 4th job, in `packages/contract/mock/exports.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 003:T009 · review: Elhassane (+ all three, `packages/contract`)
 
 ---
 

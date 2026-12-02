@@ -37,8 +37,8 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 ## CP1 — Contract frozen, mock and suite green, spike confirmed
 
-- [ ] T010 @Aymene — Contract tests: `GET /v1/quarantined-items/{id}`, replay semantics of 002 endpoints (201/200/202) in `packages/contract/tests/sync.contract.test.ts` · deps: T001, 002:T009 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T011 [P] @Aymene — Mock extension: `__mock/network?down=true`, deterministic quarantine for `0000000.000.00`, drift on a 10-min-off `sentAt`, in `packages/contract/mock/` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
+- [ ] T010 @Aymene — Contract tests: `GET /v1/quarantined-items/{id}`, replay semantics of 002 endpoints (201/200/202) in `packages/contract/tests/contract/sync.contract.test.ts` · deps: T001, 002:T009 · review: Elhassane (+ all three, `packages/contract`)
+- [ ] T011 [P] @Aymene — Mock extension: `__mock/network?down=true`, deterministic quarantine for `0000000.000.00`, drift on a 10-min-off `sentAt`, in `packages/contract/mock/sync.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
 - [ ] T012 @Aymene — Spike sign-off for the 5 modules (or replacement recorded in `research.md`) · deps: T002 · review: all three
 
 ---

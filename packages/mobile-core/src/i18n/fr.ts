@@ -1,4 +1,7 @@
-/** French (default language, CDC §7). Keys are shared by every locale. */
+/**
+ * Core French messages (default language, CDC §7): only what `mobile-core` components and the
+ * shared error-code map need. Each app adds its own screen texts with `mergeCatalogs`.
+ */
 export const fr = {
   "common.loading": "Chargement…",
   "auth.identifier": "Identifiant",
@@ -7,9 +10,6 @@ export const fr = {
   "auth.hidePassword": "Masquer le mot de passe",
   "auth.login": "Se connecter",
   "auth.logout": "Se déconnecter",
-  "supervisor.login.title": "Gestion Visiteurs",
-  "supervisor.dashboard.title": "Tableau de bord",
-  "supervisor.dashboard.placeholder": "Le tableau de bord sera disponible prochainement.",
   "error.generic": "Une erreur est survenue.",
   "error.VALIDATION_FAILED": "Données invalides.",
   "error.INVALID_CREDENTIALS": "Identifiant ou mot de passe incorrect.",
@@ -24,4 +24,7 @@ export const fr = {
   "error.NETWORK_UNREACHABLE": "Serveur injoignable. Vérifiez la connexion.",
 } as const;
 
-export type MessageKey = keyof typeof fr;
+export type CoreMessageKey = keyof typeof fr;
+
+/** @deprecated Use `CoreMessageKey`. Kept so existing imports keep compiling. */
+export type MessageKey = CoreMessageKey;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ScrollView, Text } from "react-native";
-import { Button, ErrorBanner, PasswordField, t, useTheme } from "@visiteurs/mobile-core";
+import { Button, ErrorBanner, PasswordField, useTheme } from "@visiteurs/mobile-core";
+import { useT } from "../i18n";
 
 export interface LoginScreenProps {
   /** Already-translated error to display (wired to the API in 001:T037). */
@@ -13,6 +14,7 @@ export interface LoginScreenProps {
 /** Responsable sign-in: password only, no identifier (CDC §4.1). Layout only for now. */
 export function LoginScreen({ errorMessage, onSubmit, disabled }: LoginScreenProps) {
   const theme = useTheme();
+  const t = useT();
   const [password, setPassword] = useState("");
 
   return (

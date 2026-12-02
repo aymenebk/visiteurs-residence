@@ -1,8 +1,8 @@
-import { t, type Locale } from "./i18n";
-import type { MessageKey } from "./fr";
+import { coreT, type MessageParams, type Translator } from "./i18n";
+import type { CoreMessageKey } from "./fr";
 
 /**
- * PLACEHOLDER (001:T011). Error code → French message, from rbac-and-errors.md.
+ * PLACEHOLDER (001:T011). Error code → message, from rbac-and-errors.md.
  * The final map built from `packages/contract` errors.ts is task 001:T036.
  */
 const KNOWN_CODES = [
@@ -24,12 +24,15 @@ function isKnownCode(code: string): code is ErrorCode {
   return (KNOWN_CODES as readonly string[]).includes(code);
 }
 
-/** The apps never display server text (research R-7); unknown codes get a generic message. */
+/**
+ * The apps never display server text (research R-7); unknown codes get a generic message.
+ * Pass the app's translator to use its locale or overrides; defaults to core French.
+ */
 export function errorMessage(
   code: string,
-  params: Record<string, string | number> = {},
-  locale?: Locale,
+  params: MessageParams = {},
+  translate: Translator<CoreMessageKey> = coreT,
 ): string {
-  const key: MessageKey = isKnownCode(code) ? `error.${code}` : "error.generic";
-  return t(key, params, locale);
+  const key: CoreMessageKey = isKnownCode(code) ? `error.${code}` : "error.generic";
+  return translate(key, params);
 }
