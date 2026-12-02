@@ -10,6 +10,7 @@
     "test": "jest --passWithNoTests"
   },
   "dependencies": {
+    "@visiteurs/contract": "*",
     "@visiteurs/mobile-core": "*",
     "expo": "~58.1.0",
     "expo-crypto": "~58.0.9",
