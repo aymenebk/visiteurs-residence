@@ -16,6 +16,7 @@ security:
 paths:
   /auth/guard/login:
     post:
+      operationId: guardLogin
       summary: Gardien sign-in (Suivi Visiteurs)
       security: []
       x-roles: [anonymous]
@@ -45,6 +46,7 @@ paths:
                 retryAfterSeconds: 840
   /auth/supervisor/login:
     post:
+      operationId: supervisorLogin
       summary: Responsable sign-in (Gestion Visiteurs)
       security: []
       x-roles: [anonymous]
@@ -76,6 +78,7 @@ paths:
                 retryAfterSeconds: 8
   /auth/session:
     get:
+      operationId: getSession
       summary: Current session (also used by the apps at start-up)
       x-roles: [guard, supervisor]
       responses:
@@ -87,6 +90,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/logout:
     post:
+      operationId: logout
       summary: End the current session
       x-roles: [guard, supervisor]
       responses:

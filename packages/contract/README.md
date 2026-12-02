@@ -1,0 +1,51 @@
+# @visiteurs/contract
+
+The shared API contract (research 001 PWD-3): the single TypeScript source used by the backend and
+both apps. **Batch 1 (features 001 + 002) is frozen as version 1.0.0.** Any change needs the
+agreement of all three developers (CODEOWNERS) and must be additive.
+
+## What is in it
+
+| File | Content |
+|---|---|
+| `src/auth.ts` | 001 schemas: guard and supervisor login, `SessionInfo`, `LoginResponse` |
+| `src/visits.ts`, `src/blocs.ts`, `src/calls.ts` | 002 schemas: lookup, entry, exit, present list, Blocs, calls, `Quarantined` |
+| `src/plates.ts` | `normalizePlate`, `isStandardPlate` — tested against every row of `specs/002-vehicle-entry-exit/contracts/plate-cases.md` |
+| `src/errors.ts` | `Problem` (RFC 9457) and the error codes |
+| `src/routes.ts` | the route table: operationId, method, path, roles, request, responses |
+| `src/permissions.ts` | deny-by-default permission table derived from the routes; `isAllowed()` |
+| `src/client.ts` | typed `fetch` client: `createApiClient({ baseUrl, getToken })` |
+| `src/openapi.ts` → `openapi.json` | the generated OpenAPI 3.1 document (`npm run openapi:generate -w packages/contract`) |
+
+## Using the client (apps)
+
+```ts
+import { ApiError, NetworkError, createApiClient } from "@visiteurs/contract";
+
+const api = createApiClient({ baseUrl: "http://localhost:4010", getToken: () => session.token });
+try {
+  const result = await api.registerEntry({ data, photo }, { userInteraction: true });
+} catch (e) {
+  if (e instanceof ApiError) showMessage(e.problem.code); // French text from mobile-core
+  if (e instanceof NetworkError) showMessage(e.code); // NETWORK_UNREACHABLE
+}
+```
+
+- Pass `{ userInteraction: true }` only for requests triggered by a user action (research 001 R-3);
+  background refreshes must not keep the Responsable's session alive.
+- Photos: a `Blob`, or React Native's `{ uri, name, type: "image/jpeg" }`.
+
+## Conventions
+
+- **Response enums are open** (`Problem.code`, `role`, `status`…): unknown values must be handled as
+  a generic case, so later features can add values without breaking older apps.
+- Responses ignore unknown fields; requests are strict (unknown fields are refused).
+- Relative imports have no file extension (like `mobile-core`), for Metro and Jest. The backend
+  imports this package through `tsx`/Vitest, with `"moduleResolution": "Bundler"`.
+
+## Checks (run in CI by `npm test`)
+
+- every row of `plate-cases.md` (+ idempotence and "same vehicle" equivalences);
+- the routes match the frozen design files `specs/001-auth-rbac/contracts/auth.openapi.yaml` and
+  `specs/002-vehicle-entry-exit/contracts/visits.openapi.yaml` (paths, operationIds, roles, statuses);
+- the committed `openapi.json` is up to date.

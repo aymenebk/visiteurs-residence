@@ -21,7 +21,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — **Batch 1** (same session as 001:T001) — Freeze `contracts/visits.openapi.yaml` and `contracts/rules-and-errors.md`; then add `packages/contract/src/{plates,visits,blocs,calls}.ts`, open-enum parsing for response enums and `Problem.code` (D-8), new error codes, permission rows, regenerate `openapi.json` → next contract minor version (merge order) · deps: 001:T001, T007 · review: all three
+- [X] T001 @Elhassane — **Batch 1** (same session as 001:T001) — Freeze `contracts/visits.openapi.yaml` and `contracts/rules-and-errors.md`; then add `packages/contract/src/{plates,visits,blocs,calls}.ts`, open-enum parsing for response enums and `Problem.code` (D-8), new error codes, permission rows, regenerate `openapi.json` → next contract minor version (merge order) · deps: 001:T001, T007 · review: all three
 
 ## Before freeze (independent of the contract)
 

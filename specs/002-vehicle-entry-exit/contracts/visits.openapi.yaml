@@ -10,6 +10,7 @@ info:
 paths:
   /vehicles/lookup:
     post:
+      operationId: lookupVehicle
       summary: Find a vehicle by plate (plate in the body, never in the URL)
       x-roles: [guard, supervisor]
       requestBody:
@@ -30,6 +31,7 @@ paths:
         '404': { description: 'VEHICLE_NOT_FOUND (problem+json)' }
   /visits/entries:
     post:
+      operationId: registerEntry
       summary: Register an entry
       x-roles: [guard]
       requestBody:
@@ -60,6 +62,7 @@ paths:
         '422': { description: 'PLATE_NONSTANDARD_UNCONFIRMED, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED' }
   /visits/exits:
     post:
+      operationId: registerExit
       summary: Register an exit (closes the open visit of the plate)
       x-roles: [guard]
       requestBody:
@@ -81,6 +84,7 @@ paths:
         '422': { description: 'PLATE_NONSTANDARD_UNCONFIRMED, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED' }
   /visits/present:
     get:
+      operationId: listPresentVisits
       summary: Vehicles currently inside
       x-roles: [guard, supervisor]
       responses:
@@ -96,6 +100,7 @@ paths:
                   items: { type: array, items: { $ref: '#/components/schemas/Visit' } }
   /blocs:
     get:
+      operationId: listBlocs
       summary: Blocs 01–11 with their representative (read; editing is feature 004)
       x-roles: [guard, supervisor]
       responses:
@@ -106,6 +111,7 @@ paths:
               schema: { type: array, items: { $ref: '#/components/schemas/Bloc' } }
   /calls:
     post:
+      operationId: recordCall
       summary: Record a call to a representative (CDC-OPT reason)
       x-roles: [guard]
       requestBody:
