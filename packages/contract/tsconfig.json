@@ -5,5 +5,5 @@
     "moduleResolution": "Bundler",
     "noEmit": true
   },
-  "include": ["src", "tests", "mock"]
+  "include": ["src", "tests", "mock", "scripts"]
 }

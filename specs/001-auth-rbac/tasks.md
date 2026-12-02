@@ -29,7 +29,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — Transcribe `contracts/auth.openapi.yaml` and `contracts/rbac-and-errors.md` into `packages/contract/src/{auth,errors,permissions,client,index}.ts` (Zod schemas, error codes, permission table, typed fetch client sending `X-User-Interaction` when asked), generate `packages/contract/openapi.json`, add the CI check comparing it with the spec YAML; open the PR after the freeze session · deps: T002 · review: all three (merge = freeze, contract 1.0.0)
+- [X] T001 @Elhassane — Transcribe `contracts/auth.openapi.yaml` and `contracts/rbac-and-errors.md` into `packages/contract/src/{auth,errors,permissions,client,index}.ts` (Zod schemas, error codes, permission table, typed fetch client sending `X-User-Interaction` when asked), generate `packages/contract/openapi.json`, add the CI check comparing it with the spec YAML; open the PR after the freeze session · deps: T002 · review: all three (merge = freeze, contract 1.0.0)
 
 ## Before freeze (independent of the contract)
 
