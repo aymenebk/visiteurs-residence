@@ -15,7 +15,9 @@
     "lint": "eslint . && prettier --check .",
     "lint:openapi": "redocly lint",
     "format": "prettier --write .",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "test:contract": "npm run test:contract -w packages/contract --",
+    "mock": "npm run mock -w packages/contract"
   },
   "type": "module",
   "devDependencies": {
