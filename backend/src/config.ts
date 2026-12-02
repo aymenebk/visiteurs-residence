@@ -18,6 +18,8 @@ const EnvSchema = z.object({
   SUPERVISOR_SESSION_TTL_HOURS: intFromEnv(12), // REC
   GUARD_LOCKOUT_THRESHOLD: intFromEnv(5), // CDC §3.1
   GUARD_LOCKOUT_MINUTES: intFromEnv(15), // DECISION Q1
+  /** Photo files (research 002 D-3); back it up together with the database dump. */
+  PHOTO_DIR: z.string().min(1).default("./data/photos"),
 });
 
 export interface Config {
@@ -30,6 +32,7 @@ export interface Config {
   supervisorSessionTtlSeconds: number;
   guardLockoutThreshold: number;
   guardLockoutSeconds: number;
+  photoDir: string;
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -49,5 +52,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     supervisorSessionTtlSeconds: e.SUPERVISOR_SESSION_TTL_HOURS * 3600,
     guardLockoutThreshold: e.GUARD_LOCKOUT_THRESHOLD,
     guardLockoutSeconds: e.GUARD_LOCKOUT_MINUTES * 60,
+    photoDir: e.PHOTO_DIR,
   };
 }
