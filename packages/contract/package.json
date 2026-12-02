@@ -1,15 +1,24 @@
 {
   "name": "@visiteurs/contract",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "typecheck": "tsc --noEmit -p tsconfig.src.json && tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "test:contract": "tsx scripts/test-contract.ts",
+    "mock": "tsx mock/main.ts",
+    "openapi:generate": "tsx scripts/generate-openapi.ts"
   },
   "devDependencies": {
-    "vitest": "^5.1.2"
+    "fastify": "^5.12.8",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

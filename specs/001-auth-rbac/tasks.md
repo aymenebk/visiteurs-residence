@@ -29,7 +29,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — Transcribe `contracts/auth.openapi.yaml` and `contracts/rbac-and-errors.md` into `packages/contract/src/{auth,errors,permissions,client,index}.ts` (Zod schemas, error codes, permission table, typed fetch client sending `X-User-Interaction` when asked), generate `packages/contract/openapi.json`, add the CI check comparing it with the spec YAML; open the PR after the freeze session · deps: T002 · review: all three (merge = freeze, contract 1.0.0)
+- [X] T001 @Elhassane — Transcribe `contracts/auth.openapi.yaml` and `contracts/rbac-and-errors.md` into `packages/contract/src/{auth,errors,permissions,client,index}.ts` (Zod schemas, error codes, permission table, typed fetch client sending `X-User-Interaction` when asked), generate `packages/contract/openapi.json`, add the CI check comparing it with the spec YAML; open the PR after the freeze session · deps: T002 · review: all three (merge = freeze, contract 1.0.0)
 
 ## Before freeze (independent of the contract)
 
@@ -41,7 +41,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 - [X] T005 [P] @Elhassane — Argon2id hashing with a fixed dummy hash for unknown identifiers (R-1, R-6) in `backend/src/auth/hashing.ts`; random token generation and SHA-256 hashing in `backend/src/auth/tokens.ts`, with unit tests in `backend/tests/unit/` · deps: T002
 - [X] T006 [P] @Elhassane — Audit writer (never passwords or tokens) in `backend/src/audit/audit.ts` + unit test · deps: T004
 - [X] T007 @Elhassane — Seed script with the quickstart accounts (`g01`, `g02` at 4 failures, `glocked`, supervisor) in `backend/src/db/seed.ts` · deps: T004, T005
-- [ ] T008 [P] @Aymene — Scaffold Expo app (development build, TypeScript strict extending the base, React Navigation, `--api=mock|real` config) in `apps/guard/` · deps: T002
+- [X] T008 [P] @Aymene — Scaffold Expo app (development build, TypeScript strict extending the base, React Navigation, `--api=mock|real` config) in `apps/guard/` · deps: T002
 - [X] T009 [P] @Samer — Scaffold Expo app (same setup) in `apps/supervisor/` · deps: T002
 - [X] T010 @Samer — Create `packages/mobile-core/` with theme (light/dark, large touch targets ≥ 48 dp) in `packages/mobile-core/src/theme/` · deps: T002 · review: Aymene
 - [X] T011 [P] @Samer — i18n: French default, Arabic RTL-ready, placeholder error-code → message map in `packages/mobile-core/src/i18n/` · deps: T010 · review: Aymene
@@ -60,9 +60,9 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 ## CP1 — Contract frozen, mock and contract suite green
 
-- [ ] T018 @Elhassane — Contract test suite for the 4 endpoints (schemas, identical `INVALID_CREDENTIALS` for the 3 failure cases, `ACCOUNT_TEMPORARILY_LOCKED` after 5 failures, `LOGIN_THROTTLED` + `Retry-After`, `SESSION_EXPIRED`/`SESSION_REVOKED`, logout) runnable with `--target=mock|real` in `packages/contract/tests/auth.contract.test.ts` · deps: T001 · review: all three
-- [ ] T019 [P] @Elhassane — Stateful mock with the quickstart scenarios (`g01`, `g02`, `glocked`, supervisor idle 60 s, `POST /v1/__mock/revoke`) in `packages/contract/mock/` · deps: T001 · review: all three
-- [ ] T020 @Elhassane — CI job running the suite against the mock on every PR in `.github/workflows/ci.yml` · deps: T018, T019 · review: all three
+- [X] T018 @Elhassane — Contract test suite for the 4 endpoints (schemas, identical `INVALID_CREDENTIALS` for the 3 failure cases, `ACCOUNT_TEMPORARILY_LOCKED` after 5 failures, `LOGIN_THROTTLED` + `Retry-After`, `SESSION_EXPIRED`/`SESSION_REVOKED`, logout) runnable with `--target=mock|real` in `packages/contract/tests/auth.contract.test.ts` · deps: T001 · review: all three
+- [X] T019 [P] @Elhassane — Stateful mock with the quickstart scenarios (`g01`, `g02`, `glocked`, supervisor idle 60 s, `POST /v1/__mock/revoke`) in `packages/contract/mock/` · deps: T001 · review: all three
+- [X] T020 @Elhassane — CI job running the suite against the mock on every PR in `.github/workflows/ci.yml` · deps: T018, T019 · review: all three
 
 **Checkpoint CP1**: contract 1.0.0 merged; `npm run test:contract -- --target=mock` green → both apps develop against the mock.
 

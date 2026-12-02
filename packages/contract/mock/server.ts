@@ -1,0 +1,67 @@
+// Stateful mock server (001:T019, research 001 PWD-6). Same contract, same rules as the backend,
+// so both apps can be built before the real backend exists. Feature modules register their routes;
+// 002's are added by Aymene (002:T010).
+import Fastify, { type FastifyInstance } from "fastify";
+
+import { BASE_PATH, routeList } from "../src/routes";
+import { authenticate, registerAuthRoutes } from "./auth";
+import { sendProblem } from "./problem";
+import { MockState, type MockConfig } from "./state";
+
+export interface MockServer {
+  app: FastifyInstance;
+  state: MockState;
+}
+
+export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
+  const state = new MockState(config);
+  const app = Fastify({ logger: false });
+
+  // Deny by default, from the contract's route table (research R-8).
+  const routeByKey = new Map(routeList.map((r) => [`${r.method} ${BASE_PATH}${r.path}`, r]));
+  app.addHook("preHandler", async (request, reply) => {
+    const route = routeByKey.get(`${request.method} ${request.routeOptions.url ?? ""}`);
+    if (!route || route.roles.includes("anonymous")) return;
+    const session = authenticate(state, request, reply);
+    if (!session) return reply;
+    if (!route.roles.includes(session.role)) return sendProblem(reply, 403, "FORBIDDEN_ROLE");
+    request.mockSession = session;
+  });
+
+  // Malformed requests (e.g. invalid JSON) → 400 VALIDATION_FAILED; anything else → 500.
+  app.setErrorHandler((error: unknown, _request, reply) => {
+    const status = (error as { statusCode?: number } | null)?.statusCode ?? 500;
+    const detail = error instanceof Error ? error.message : String(error);
+    return status < 500
+      ? sendProblem(reply, 400, "VALIDATION_FAILED", { detail })
+      : sendProblem(reply, 500, "INTERNAL_ERROR");
+  });
+  app.setNotFoundHandler((_request, reply) => sendProblem(reply, 404, "NOT_FOUND"));
+
+  registerAuthRoutes(app, state);
+  registerControlRoutes(app, state);
+  return { app, state };
+}
+
+/**
+ * Mock-only test controls under /v1/__mock (never in the contract or the real backend).
+ * - POST /v1/__mock/reset            → back to the quickstart scenarios
+ * - POST /v1/__mock/clock?advance=N  → move the mock clock N seconds forward
+ * - POST /v1/__mock/revoke?guard=g01 → end g01's sessions (simulates a password change)
+ */
+function registerControlRoutes(app: FastifyInstance, state: MockState): void {
+  app.post(`${BASE_PATH}/__mock/reset`, (_request, reply) => {
+    state.reset();
+    return reply.code(204).send();
+  });
+  app.post<{ Querystring: { advance?: string } }>(`${BASE_PATH}/__mock/clock`, (request, reply) => {
+    const seconds = Number(request.query.advance ?? 0);
+    if (!Number.isFinite(seconds) || seconds < 0)
+      return sendProblem(reply, 400, "VALIDATION_FAILED");
+    state.advanceClock(seconds);
+    return reply.send({ now: new Date(state.now()).toISOString() });
+  });
+  app.post<{ Querystring: { guard?: string } }>(`${BASE_PATH}/__mock/revoke`, (request, reply) =>
+    reply.send({ revokedSessions: state.revokeGuard(request.query.guard ?? "") }),
+  );
+}

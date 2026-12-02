@@ -13,6 +13,8 @@ rules:
   info-license: off
 
 apis:
+  contract-generated:
+    root: packages/contract/openapi.json
   001-auth:
     root: specs/001-auth-rbac/contracts/auth.openapi.yaml
   002-visits:
