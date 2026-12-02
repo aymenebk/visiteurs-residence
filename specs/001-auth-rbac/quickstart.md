@@ -29,7 +29,7 @@ Seeded mock scenarios:
 ## Mode B — apps against the real backend
 
 ```bash
-docker compose up -d postgres
+npm run db:up -w backend                                      # PostgreSQL 17 in Docker
 npm run db:migrate -w backend && npm run db:seed -w backend   # same accounts as the mock
 npm run dev -w backend                                        # http://localhost:3000/v1
 npm run start -w apps/guard -- --api=real

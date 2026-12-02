@@ -1,0 +1,53 @@
+// Server configuration from the environment (specs/001-auth-rbac/data-model.md, "Configuration").
+// Timeouts are adjustable without an app release (spec 001 FR-008).
+import { z } from "zod";
+
+const intFromEnv = (fallback: number) => z.coerce.number().int().positive().default(fallback);
+
+const EnvSchema = z.object({
+  DATABASE_URL: z.string().min(1),
+  PORT: intFromEnv(3000),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  /** true behind the HTTPS reverse proxy, so request.ip is the client's address (throttling, audit). */
+  TRUST_PROXY: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  GUARD_SESSION_TTL_HOURS: intFromEnv(12), // REC
+  SUPERVISOR_IDLE_TIMEOUT_MINUTES: intFromEnv(15), // DECISION Q2
+  SUPERVISOR_SESSION_TTL_HOURS: intFromEnv(12), // REC
+  GUARD_LOCKOUT_THRESHOLD: intFromEnv(5), // CDC §3.1
+  GUARD_LOCKOUT_MINUTES: intFromEnv(15), // DECISION Q1
+});
+
+export interface Config {
+  databaseUrl: string;
+  port: number;
+  logLevel: z.infer<typeof EnvSchema>["LOG_LEVEL"];
+  trustProxy: boolean;
+  guardSessionTtlSeconds: number;
+  supervisorIdleTimeoutSeconds: number;
+  supervisorSessionTtlSeconds: number;
+  guardLockoutThreshold: number;
+  guardLockoutSeconds: number;
+}
+
+export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
+  const parsed = EnvSchema.safeParse(env);
+  if (!parsed.success) {
+    const problems = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+    throw new Error(`Invalid configuration:\n  ${problems.join("\n  ")}`);
+  }
+  const e = parsed.data;
+  return {
+    databaseUrl: e.DATABASE_URL,
+    port: e.PORT,
+    logLevel: e.LOG_LEVEL,
+    trustProxy: e.TRUST_PROXY,
+    guardSessionTtlSeconds: e.GUARD_SESSION_TTL_HOURS * 3600,
+    supervisorIdleTimeoutSeconds: e.SUPERVISOR_IDLE_TIMEOUT_MINUTES * 60,
+    supervisorSessionTtlSeconds: e.SUPERVISOR_SESSION_TTL_HOURS * 3600,
+    guardLockoutThreshold: e.GUARD_LOCKOUT_THRESHOLD,
+    guardLockoutSeconds: e.GUARD_LOCKOUT_MINUTES * 60,
+  };
+}

@@ -43,6 +43,13 @@ against. NestJS's main advantage (Guards/RBAC) matters little with exactly two r
 **Reversal condition**: if the team already masters NestJS and not Fastify, NestJS + `nestjs-zod`
 is acceptable; decide before T001 and update this entry.
 
+**Implementation note (2026-12-02, 001:T021)**: requests and responses are validated with the
+contract's Zod schemas directly in the route handlers (`backend/src/http/validate.ts`), the same
+way the mock does, instead of through `fastify-type-provider-zod`. The goal is unchanged — the
+backend cannot accept or send anything the contract does not allow — but version 7 of that
+package requires `@fastify/swagger` and `openapi-types` as mandatory peers, two dependencies we
+would not use (constitution: minimal dependencies).
+
 ### PWD-2 Database engine → **PostgreSQL 17**, accessed with **Drizzle ORM**
 
 | Criterion | PostgreSQL 17 | MySQL 8 / MariaDB | SQLite |

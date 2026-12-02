@@ -50,28 +50,33 @@ export async function seed(db: Db): Promise<void> {
         set: { passwordHash: supervisorHash, passwordChangedAt: new Date() },
       });
 
-    const attempts = [
-      { identifierKey: "g02", failedCount: 4, lockedUntil: null },
-      {
-        identifierKey: "glocked",
-        failedCount: 5,
-        lockedUntil: sql`now() + make_interval(mins => ${LOCK_MINUTES})`,
-      },
-    ];
-    for (const row of attempts) {
-      await tx
-        .insert(guardLoginAttempts)
-        .values({ ...row, lastFailedAt: sql`now()` })
-        .onConflictDoUpdate({
-          target: guardLoginAttempts.identifierKey,
-          set: {
-            failedCount: row.failedCount,
-            lockedUntil: row.lockedUntil,
-            lastFailedAt: sql`now()`,
-          },
-        });
-    }
+    await seedLoginAttempts(tx);
   });
+}
+
+/** g02 at 4 failures (the next wrong password locks it) and glocked locked for 15 minutes. */
+export async function seedLoginAttempts(db: Pick<Db, "insert">): Promise<void> {
+  const attempts = [
+    { identifierKey: "g02", failedCount: 4, lockedUntil: null },
+    {
+      identifierKey: "glocked",
+      failedCount: 5,
+      lockedUntil: sql`now() + make_interval(mins => ${LOCK_MINUTES})`,
+    },
+  ];
+  for (const row of attempts) {
+    await db
+      .insert(guardLoginAttempts)
+      .values({ ...row, lastFailedAt: sql`now()` })
+      .onConflictDoUpdate({
+        target: guardLoginAttempts.identifierKey,
+        set: {
+          failedCount: row.failedCount,
+          lockedUntil: row.lockedUntil,
+          lastFailedAt: sql`now()`,
+        },
+      });
+  }
 }
 
 // `npm run db:seed -w backend`
