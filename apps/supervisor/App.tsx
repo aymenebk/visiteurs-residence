@@ -1,8 +1,9 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import { ThemeProvider } from "@visiteurs/mobile-core";
+import { I18nProvider, ThemeProvider } from "@visiteurs/mobile-core";
 import { DashboardScreen } from "./app/(home)/DashboardScreen";
+import { translator } from "./app/i18n";
 import { LoginScreen } from "./app/login/LoginScreen";
 
 export type RootStackParamList = {
@@ -18,18 +19,20 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  */
 export default function App() {
   return (
-    <ThemeProvider>
-      <NavigationContainer>
-        <Stack.Navigator initialRouteName="Login">
-          <Stack.Screen name="Login" options={{ headerShown: false }}>
-            {() => <LoginScreen />}
-          </Stack.Screen>
-          <Stack.Screen name="Dashboard" options={{ headerShown: false }}>
-            {() => <DashboardScreen />}
-          </Stack.Screen>
-        </Stack.Navigator>
-        <StatusBar style="auto" />
-      </NavigationContainer>
-    </ThemeProvider>
+    <I18nProvider translator={translator}>
+      <ThemeProvider>
+        <NavigationContainer>
+          <Stack.Navigator initialRouteName="Login">
+            <Stack.Screen name="Login" options={{ headerShown: false }}>
+              {() => <LoginScreen />}
+            </Stack.Screen>
+            <Stack.Screen name="Dashboard" options={{ headerShown: false }}>
+              {() => <DashboardScreen />}
+            </Stack.Screen>
+          </Stack.Navigator>
+          <StatusBar style="auto" />
+        </NavigationContainer>
+      </ThemeProvider>
+    </I18nProvider>
   );
 }

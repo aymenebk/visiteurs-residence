@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { t } from "../i18n";
+import { useTranslator, type CoreMessageKey } from "../i18n";
 import { useTheme } from "../theme";
 import { Button } from "./Button";
 import { TextField, type TextFieldProps } from "./TextField";
 
 export type PasswordFieldProps = Omit<TextFieldProps, "secureTextEntry">;
 
-/** Password input hidden by default, with a toggle to reveal it. */
+/** Password input hidden by default, with a toggle to reveal it. Forwards `ref` like `TextField`. */
 export function PasswordField(props: PasswordFieldProps) {
   const theme = useTheme();
+  const t = useTranslator<CoreMessageKey>();
   const [visible, setVisible] = useState(false);
   return (
     <View style={{ gap: theme.spacing.sm }}>
