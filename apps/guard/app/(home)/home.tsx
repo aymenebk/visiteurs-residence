@@ -1,6 +1,15 @@
+import { useRouter } from "expo-router";
+
 import { HomeScreen } from "../../src/screens/HomeScreen";
 
-// Home route (001:T016). Entrée / Sortie are placeholders until feature 002 (T020, T021).
+// Home route (001:T016). Entrée / Sortie are placeholders until T020 / T022; lookup and the
+// present list come from 002:T023.
 export default function HomeRoute() {
-  return <HomeScreen />;
+  const router = useRouter();
+  return (
+    <HomeScreen
+      onLookup={() => router.push("/vehicle")}
+      onPresent={() => router.push("/present")}
+    />
+  );
 }
