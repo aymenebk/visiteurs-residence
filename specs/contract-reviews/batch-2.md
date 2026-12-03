@@ -97,4 +97,4 @@ Samer's quarantine screen shows a different French message for each.
 |---|---|
 | Elhassane | Approved, with all recommendations (2026-12-04) |
 | Aymene | |
-| Samer | |
+| Samer | Approved, with all recommendations (2026-12-04) |
