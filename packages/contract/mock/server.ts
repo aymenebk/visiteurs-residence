@@ -1,16 +1,21 @@
 // Stateful mock server (001:T019, research 001 PWD-6). Same contract, same rules as the backend,
-// so both apps can be built before the real backend exists. Feature modules register their routes;
-// 002's are added by Aymene (002:T010).
+// so both apps can be built before the real backend exists. Feature modules register their routes:
+// mock/auth.ts (001), mock/visits.ts (002).
+import multipart from "@fastify/multipart";
 import Fastify, { type FastifyInstance } from "fastify";
 
 import { BASE_PATH, routeList } from "../src/routes";
 import { authenticate, registerAuthRoutes } from "./auth";
 import { sendProblem } from "./problem";
 import { MockState, type MockConfig } from "./state";
+import { registerVisitRoutes, type VisitsData } from "./visits";
+import { PHOTO_MAX_BYTES } from "../src/visits";
 
 export interface MockServer {
   app: FastifyInstance;
   state: MockState;
+  /** 002 data (vehicles, visits, calls…), reset with the scenarios. */
+  visits: VisitsData;
 }
 
 export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
@@ -38,9 +43,13 @@ export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
   });
   app.setNotFoundHandler((_request, reply) => sendProblem(reply, 404, "NOT_FOUND"));
 
+  // Entries and exits: one JSON `data` part + one JPEG `photo` part ≤ 2 MB (same limits as backend).
+  void app.register(multipart, { limits: { fileSize: PHOTO_MAX_BYTES, files: 1, fields: 2 } });
+
   registerAuthRoutes(app, state);
+  const visits = registerVisitRoutes(app, state);
   registerControlRoutes(app, state);
-  return { app, state };
+  return { app, state, visits };
 }
 
 /**

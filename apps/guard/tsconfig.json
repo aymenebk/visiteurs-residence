@@ -4,5 +4,13 @@
     "target": "ESNext",
     "types": ["jest", "expo/types"]
   },
-  "include": ["app", "src", "tests", "app.config.ts", ".expo/types/**/*.ts"]
+  "include": [
+    "app",
+    "src",
+    "spikes",
+    "tests",
+    "app.config.ts",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
 }

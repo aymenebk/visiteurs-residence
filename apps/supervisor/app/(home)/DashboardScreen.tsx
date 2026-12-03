@@ -3,7 +3,7 @@ import { LogoutButton, useTheme } from "@visiteurs/mobile-core";
 import { useT } from "../i18n";
 
 export interface DashboardScreenProps {
-  /** Logout handler; the real logout is wired in 001:T038. */
+  /** Manual logout (wired in App, 001:T038). */
   onLogout?: () => void;
 }
 

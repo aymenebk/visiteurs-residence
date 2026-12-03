@@ -1,0 +1,30 @@
+# 001 US3 / research R-5: wrong passwords from the 4th failure on start a countdown (2 s, 4 s, 8 s…)
+# and the form is disabled until it ends. 7 quick tries always land inside it.
+appId: dz.residence.gestionvisiteurs
+name: Throttle
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- repeat:
+    times: 7
+    commands:
+      - runFlow:
+          file: subflows/login.yaml
+          env:
+            PASSWORD: wrong
+- extendedWaitUntil:
+    visible: "Trop de tentatives. Réessayez dans .* secondes."
+    timeout: 10000
+# After the countdown the right password is accepted again.
+- extendedWaitUntil:
+    notVisible: "Trop de tentatives.*"
+    timeout: 40000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: Responsable01
+- extendedWaitUntil:
+    visible:
+      id: supervisor-dashboard
+    timeout: 15000
