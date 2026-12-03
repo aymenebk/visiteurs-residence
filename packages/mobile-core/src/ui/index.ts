@@ -8,6 +8,8 @@ export * from "./FilterSheet";
 export * from "./DateRangePicker";
 export * from "./ConfirmDialog";
 export * from "./PhotoViewer";
+export * from "./OfflineBanner";
+export * from "./StatusPill";
 export * from "./BigActionButton";
 export * from "./FlagBadge";
 export * from "./NumberPicker";
