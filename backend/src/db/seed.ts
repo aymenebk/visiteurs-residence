@@ -2,11 +2,11 @@
 // Never for production: the first real Responsable password is set by the CLI of feature 004.
 import { fileURLToPath } from "node:url";
 
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { hashPassword } from "../auth/hashing.js";
 import { createDb, requireDatabaseUrl, type Db } from "./client.js";
-import { guardLoginAttempts, guards, supervisor } from "./schema.js";
+import { guardLoginAttempts, guards, supervisor, vehicles, visits } from "./schema.js";
 
 export const SEED_ACCOUNTS = {
   guards: [
@@ -51,7 +51,59 @@ export async function seed(db: Db): Promise<void> {
       });
 
     await seedLoginAttempts(tx);
+    await seedVehicles(tx);
   });
+}
+
+/**
+ * The two plates of the 002 mock (contracts/rules-and-errors.md, "Mock extension"):
+ * 1234567.123.16 known, exited, 3 past visits; 7654321.456.16 currently inside. Added once.
+ */
+export async function seedVehicles(db: Pick<Db, "insert" | "select">): Promise<void> {
+  const [g01] = await db.select({ id: guards.id }).from(guards).where(eq(guards.identifier, "g01"));
+  if (!g01) return;
+  const add = async (plate: string) => {
+    const [vehicle] = await db
+      .insert(vehicles)
+      .values({ plate, plateNonstandard: false })
+      .onConflictDoNothing()
+      .returning({ id: vehicles.id });
+    return vehicle?.id; // undefined when already seeded
+  };
+  const visit = (
+    vehicleId: string,
+    daysAgo: number,
+    bloc: number,
+    apartment: number,
+    open = false,
+  ) => ({
+    vehicleId,
+    bloc,
+    apartment,
+    entryGuardId: g01.id,
+    enteredAt: sql`now() - make_interval(days => ${daysAgo})`,
+    entryCapturedAt: sql`now() - make_interval(days => ${daysAgo})`,
+    entrySentAt: sql`now() - make_interval(days => ${daysAgo})`,
+    entryOffline: false,
+    entryWithoutPhoto: true,
+    ...(!open && {
+      exitGuardId: g01.id,
+      exitedAt: sql`now() - make_interval(days => ${daysAgo}) + interval '2 hours'`,
+      exitCapturedAt: sql`now() - make_interval(days => ${daysAgo}) + interval '2 hours'`,
+      exitSentAt: sql`now() - make_interval(days => ${daysAgo}) + interval '2 hours'`,
+      exitOffline: false,
+      exitWithoutPhoto: true,
+    }),
+  });
+
+  const known = await add("1234567.123.16");
+  if (known) {
+    await db
+      .insert(visits)
+      .values([visit(known, 30, 3, 8), visit(known, 14, 5, 12), visit(known, 2, 5, 12)]);
+  }
+  const present = await add("7654321.456.16");
+  if (present) await db.insert(visits).values(visit(present, 0, 9, 41, true));
 }
 
 /** g02 at 4 failures (the next wrong password locks it) and glocked locked for 15 minutes. */
@@ -84,7 +136,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const handle = createDb(requireDatabaseUrl());
   try {
     await seed(handle.db);
-    console.log("Seeded: g01, g02 (4 failures), glocked (locked 15 min), supervisor.");
+    console.log("Seeded: g01, g02 (4 failures), glocked (locked 15 min), supervisor, 2 plates.");
   } finally {
     await handle.close();
   }

@@ -49,12 +49,12 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ### Elhassane — backend
 
-- [ ] T012 [P] [US1] [US4] @Elhassane — Tests first: entry rules 1–9, two simultaneous entries → one open visit (SC-005), close-on-reentry, non-standard confirmation, sans photo, Bloc/Apt bounds, idempotent replay, 202 path, no plate in `audit_log`, in `backend/tests/integration/entries.test.ts` · deps: T002, T004
-- [ ] T013 [US1] [US3] [US4] @Elhassane — Entry service and `POST /v1/visits/entries` (multipart) in `backend/src/visits/entries.ts` · deps: T001, T003, T004, T012, 001:T022, 001:T028
-- [ ] T014 [P] [US2] @Elhassane — Tests first: exit rules, `NO_OPEN_VISIT`, exit without entry, exit photo, replay, in `backend/tests/integration/exits.test.ts` · deps: T002, T004
-- [ ] T015 [US2] @Elhassane — Exit service and `POST /v1/visits/exits` in `backend/src/visits/exits.ts` · deps: T013, T014
-- [ ] T016 [P] [US3] [US5] @Elhassane — `POST /v1/vehicles/lookup` and `GET /v1/visits/present` + tests in `backend/src/visits/lookup.ts`, `present.ts` · deps: T001, T002, 001:T022
-- [ ] T017 [P] [US6] @Elhassane — `GET /v1/blocs` (no-store) and `POST /v1/calls` (idempotent, timing fields) + tests in `backend/src/blocs/`, `backend/src/calls/` · deps: T001, T002, T004, 001:T022
+- [X] T012 [P] [US1] [US4] @Elhassane — Tests first: entry rules 1–9, two simultaneous entries → one open visit (SC-005), close-on-reentry, non-standard confirmation, sans photo, Bloc/Apt bounds, idempotent replay, 202 path, no plate in `audit_log`, in `backend/tests/integration/entries.test.ts` · deps: T002, T004
+- [X] T013 [US1] [US3] [US4] @Elhassane — Entry service and `POST /v1/visits/entries` (multipart) in `backend/src/visits/entries.ts` · deps: T001, T003, T004, T012, 001:T022, 001:T028
+- [X] T014 [P] [US2] @Elhassane — Tests first: exit rules, `NO_OPEN_VISIT`, exit without entry, exit photo, replay, in `backend/tests/integration/exits.test.ts` · deps: T002, T004
+- [X] T015 [US2] @Elhassane — Exit service and `POST /v1/visits/exits` in `backend/src/visits/exits.ts` · deps: T013, T014
+- [X] T016 [P] [US3] [US5] @Elhassane — `POST /v1/vehicles/lookup` and `GET /v1/visits/present` + tests in `backend/src/visits/lookup.ts`, `present.ts` · deps: T001, T002, 001:T022
+- [X] T017 [P] [US6] @Elhassane — `GET /v1/blocs` (no-store) and `POST /v1/calls` (idempotent, timing fields) + tests in `backend/src/blocs/`, `backend/src/calls/` · deps: T001, T002, T004, 001:T022
 - [ ] T018 @Elhassane — Contract suite `--target=real` green for the 6 endpoints; RBAC test (001:T029) covers the new rows · deps: T009, T013, T015, T016, T017
 
 ### Aymene — Suivi Visiteurs

@@ -52,6 +52,19 @@ Quarantined` instead of an error (consumed by 005).
 Same steps 1–4; then: open visit → close it with official time and exit photo; none →
 `recordWithoutEntry` ? exit-without-entry event (201) : `NO_OPEN_VISIT`.
 
+## Behaviours settled after the freeze (2026-12-03) [DECISION]
+
+The contract (1.0.0) left these open; the backend, the mock (002:T010) and the contract tests
+(002:T009) all follow them. No schema change.
+
+1. **Lookup of a vehicle with no visit** (created by a « sortie sans entrée »): `404
+   VEHICLE_NOT_FOUND` until it has a visit, because `VehicleRecord.lastDestination` is required.
+2. **Replay status** (same idempotency key, same request): the original answer is returned, except
+   that `201` becomes `200` for entries and calls ("idempotent replay"). An exit-without-entry replay
+   returns `201` again (the only status whose body fits); `200` and `202` are returned unchanged.
+3. **Photo sent with `withoutPhoto: true`**: `400 VALIDATION_FAILED` with `fields: [{ path: "photo" }]`
+   (the contract says the photo is absent iff `withoutPhoto`); the photo is not silently dropped.
+
 ## Permission table rows added
 
 `POST /vehicles/lookup` guard+supervisor · `POST /visits/entries` guard · `POST /visits/exits`
