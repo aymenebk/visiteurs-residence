@@ -1,0 +1,24 @@
+# 001 T033: the guard's session is revoked on the server (password changed). When the app comes
+# back to the foreground it checks the session and returns to login with the reason.
+appId: com.visiteursresidence.guard
+name: Revoked session
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      IDENTIFIER: g01
+      PASSWORD: Gardien01
+- extendedWaitUntil:
+    visible: "Connecté : g01"
+    timeout: 15000
+- runScript: scripts/revoke-g01.js
+- pressKey: Home
+- launchApp
+- extendedWaitUntil:
+    visible: "Session terminée. Veuillez vous reconnecter."
+    timeout: 15000
+- assertVisible:
+    id: identifier-input

@@ -1,0 +1,17 @@
+# Opens the app on the login screen: resets the mock and logs out if a session is still open.
+# No clearState: on a development build it would also forget the Metro server.
+appId: com.visiteursresidence.guard
+---
+- runScript: ../scripts/reset.js
+- launchApp
+- runFlow:
+    when:
+      visible:
+        id: logout-button
+    commands:
+      - tapOn:
+          id: logout-button
+- extendedWaitUntil:
+    visible:
+      id: identifier-input
+    timeout: 15000

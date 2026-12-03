@@ -1,0 +1,31 @@
+# 001 US5-1 / FR-004: logout is in the header of every signed-in screen; after logout the app
+# stays on login, even after a restart (token deleted).
+# Signed-in screens today: home. Add each new screen of app/(home)/ here as it lands (feature 002).
+appId: com.visiteursresidence.guard
+name: Logout everywhere
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      IDENTIFIER: g01
+      PASSWORD: Gardien01
+- extendedWaitUntil:
+    visible: "Connecté : g01"
+    timeout: 15000
+- tapOn:
+    id: logout-button
+- extendedWaitUntil:
+    visible:
+      id: identifier-input
+    timeout: 10000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: identifier-input
+    timeout: 15000
+- assertNotVisible:
+    id: logout-button
