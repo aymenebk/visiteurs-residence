@@ -264,6 +264,16 @@ describe.skipIf(!hasTestDatabase)("POST /v1/visits/entries", () => {
     expect(await openVisits()).toHaveLength(1);
   });
 
+  it("replays a quarantined item with the exact same body, same quarantineId (decision 2)", async () => {
+    await postEntry(t.app, token, entryData({ withoutPhoto: true }));
+    const item = entryData({ capturedOffline: true, withoutPhoto: true });
+    const first = await postEntry(t.app, token, item);
+    const retry = await postEntry(t.app, token, item);
+    expect([first.statusCode, retry.statusCode]).toEqual([202, 202]);
+    expect(retry.json()).toEqual(first.json());
+    expect(await t.handle.db.select().from(quarantinedItems)).toHaveLength(1);
+  });
+
   it("audits the entry without the plate (research 002 D-5)", async () => {
     await postEntry(t.app, token, entryData({ withoutPhoto: true }));
     const rows = await t.handle.db
