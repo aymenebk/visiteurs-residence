@@ -6,6 +6,8 @@ export * from "./LogoutButton";
 export * from "./passwordRules";
 export * from "./PasswordRulesHint";
 export * from "./PasswordChangeForm";
+export * from "./OfflineBanner";
+export * from "./StatusPill";
 export * from "./BigActionButton";
 export * from "./FlagBadge";
 export * from "./NumberPicker";
