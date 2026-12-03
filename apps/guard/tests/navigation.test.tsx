@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/unbound-method -- jest.fn() mocks checked with expect() */
-import type { ApiClient } from "@visiteurs/contract";
+import { ApiError, type ApiClient } from "@visiteurs/contract";
 import { SessionStore } from "@visiteurs/mobile-core/session";
 import { createMemoryStorage } from "@visiteurs/mobile-core/testing";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
@@ -72,5 +72,28 @@ describe("guard navigation", () => {
   it("restores a stored session at startup", async () => {
     await renderRouter(setup("t0").routes, { initialUrl: "/" });
     await waitFor(() => expect(screen).toHavePathname("/home"));
+  });
+
+  it("shows the French message when the login is refused (T032)", async () => {
+    const { routes, api } = setup(null);
+    (api.guardLogin as jest.Mock).mockRejectedValueOnce(
+      new ApiError(401, {
+        type: "about:blank",
+        title: "Unauthorized",
+        status: 401,
+        code: "INVALID_CREDENTIALS",
+      }),
+    );
+    await renderRouter(routes, { initialUrl: "/login" });
+    await waitFor(() => screen.getByTestId("identifier-input"));
+    await fireEvent.changeText(screen.getByTestId("identifier-input"), "g01");
+    await fireEvent.changeText(screen.getByTestId("password-input"), "nope");
+    await fireEvent.press(screen.getByTestId("login-button"));
+    await waitFor(() =>
+      expect(screen.getByTestId("login-error")).toHaveTextContent(
+        "Identifiant ou mot de passe incorrect.",
+      ),
+    );
+    expect(screen).toHavePathname("/login");
   });
 });
