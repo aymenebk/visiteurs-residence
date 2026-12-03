@@ -26,7 +26,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 - [ ] T002 [P] [US5] @Elhassane — Migration: `guards.deactivated_at`, identifier CHECK, `sessions.restricted`, phone CHECK, trigger `guards_active_limit` with advisory lock; concurrency test (5 parallel creations at 8 active → exactly 2) in `backend/src/db/`, `backend/tests/integration/guard-limit.test.ts` · deps: 001:T004, 002:T002
 - [ ] T003 [P] @Elhassane — CLI `admin:reset-supervisor-password` (hidden input, policy, hash, end supervisor sessions, audit `system`) in `backend/src/cli/`; procedure in `docs/operations/reset-responsable-password.md` · deps: 001:T005, 001:T028 · review: all three (docs)
-- [ ] T004 [P] [US4] @Samer — `mobile-core` PasswordChangeForm + PasswordRulesHint (temporary local rule copy) in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
+- [X] T004 [P] [US4] @Samer — `mobile-core` PasswordChangeForm + PasswordRulesHint (temporary local rule copy) in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
 - [ ] T005 [P] [US1] [US2] [US3] [US5] @Samer — Admin screens with fake data: guards list/detail and actions, contacts list/edit, in `apps/supervisor/app/admin/` · deps: 001:T009, 001:T012
 - [ ] T006 [P] @Aymene — First-login screen layout using PasswordChangeForm (fake API) in `apps/guard/app/first-login/` · deps: T004, 001:T008
 - [ ] T007 @Aymene — Route to first-login on `mustChangePassword` or `403 PASSWORD_CHANGE_REQUIRED` in `apps/guard/app/_layout.tsx` · deps: T006, 001:T033
