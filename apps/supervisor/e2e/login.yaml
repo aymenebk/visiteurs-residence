@@ -1,0 +1,23 @@
+# 001 US3: wrong password is refused with the generic message; the right one opens the dashboard.
+appId: dz.residence.gestionvisiteurs
+name: Login
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: wrong
+- assertVisible: "Identifiant ou mot de passe incorrect."
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: Responsable01
+- extendedWaitUntil:
+    visible:
+      id: supervisor-dashboard
+    timeout: 15000
+- assertVisible: "Tableau de bord"
+- assertVisible:
+    id: logout-button

@@ -18,11 +18,14 @@ export interface SupervisorLogin {
 export function useSupervisorLogin(
   login: (password: string) => Promise<LoginOutcome>,
   onSuccess: (outcome: Extract<LoginOutcome, { ok: true }>) => void,
+  /** Error code shown until the user tries again, e.g. SESSION_EXPIRED after an idle logout. */
+  notice: string | null = null,
 ): SupervisorLogin {
   const t = useT();
   const [code, setCode] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [pending, setPending] = useState(false);
+  const [attempted, setAttempted] = useState(false);
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -34,6 +37,7 @@ export function useSupervisorLogin(
     (password: string) => {
       if (pending || secondsLeft > 0) return;
       setPending(true);
+      setAttempted(true);
       setCode(null);
       void login(password)
         .then((outcome) => {
@@ -48,7 +52,8 @@ export function useSupervisorLogin(
 
   const throttled = code === "LOGIN_THROTTLED";
   // Once the countdown reaches zero the throttle message is no longer true: clear it.
-  const visibleCode = throttled && secondsLeft === 0 ? null : code;
+  const ownCode = throttled && secondsLeft === 0 ? null : code;
+  const visibleCode = ownCode ?? (attempted ? null : notice);
   return {
     errorMessage: visibleCode ? errorMessage(visibleCode, { seconds: secondsLeft }, t) : null,
     disabled: pending || secondsLeft > 0,

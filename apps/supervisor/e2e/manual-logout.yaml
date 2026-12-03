@@ -1,0 +1,29 @@
+# 001 US5: the logout button ends the session; it stays on login after a restart.
+appId: dz.residence.gestionvisiteurs
+name: Manual logout
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: Responsable01
+- extendedWaitUntil:
+    visible:
+      id: supervisor-dashboard
+    timeout: 15000
+- tapOn:
+    id: logout-button
+- extendedWaitUntil:
+    visible:
+      id: password-input
+    timeout: 10000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: password-input
+    timeout: 15000
+- assertNotVisible:
+    id: logout-button

@@ -1,0 +1,10 @@
+# Types ${PASSWORD} on the supervisor login screen and taps « Se connecter ».
+appId: dz.residence.gestionvisiteurs
+---
+- tapOn:
+    id: password-input
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-button
