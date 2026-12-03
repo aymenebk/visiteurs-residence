@@ -30,7 +30,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 - [ ] T005 [P] [US2] @Elhassane — Attribution check (`madeByGuardId` active + online session on same `deviceId` ≤ 30 days, [DECISION 2026-12-01] FR-014) → quarantine `ATTRIBUTION_REJECTED`/`GUARD_INACTIVE`, + tests, in `backend/src/offline/attribution.ts` · deps: 002:T013, 002:T015, 001:T028
 - [ ] T006 [P] [US2] @Elhassane — Clock-drift flag (`|receivedAt − sentAt| > 5 min` or future `capturedAt`) → review item `offline_clock_drift`, + tests, in `backend/src/offline/drift.ts` · deps: 002:T013, 003:T002
 - [ ] T007 [P] [US2] @Elhassane — Replay tests of 002 endpoints with `capturedOffline=true`: same key → one record, official time = `capturedAt`, `EXIT_BEFORE_ENTRY`, every rule violation → 202, every acceptance and refusal written to `audit_log` (FR-010), in `backend/tests/integration/offline-replay.test.ts` · deps: 002:T013, 002:T015
-- [ ] T008 [P] [US1] @Samer — `mobile-core` OfflineBanner, StatusPill in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
+- [X] T008 [P] [US1] @Samer — `mobile-core` OfflineBanner, StatusPill in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
 - [ ] T009 [P] [US4] @Samer — Quarantined item detail screen (data, photo, reason, made by / sent by, clock offset) with fake data, opened from « À vérifier », in `apps/supervisor/app/review/quarantine/` · deps: 003:T021
 
 ---
