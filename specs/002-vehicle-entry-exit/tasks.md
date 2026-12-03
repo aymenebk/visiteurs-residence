@@ -37,8 +37,8 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ## CP1 — Contract frozen, mock and suite green, spike confirmed
 
-- [ ] T009 @Aymene — Contract tests for the 6 endpoints (entry 201/200 replay/409/422, exit 200/201/404, quarantined 202 when `capturedOffline=true`, `/blocs` no-store, permission rows) in `packages/contract/tests/contract/visits.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T010 [P] @Aymene — Mock extension: seeded plates `1234567.123.16` (known) and `7654321.456.16` (present), all rules of rules-and-errors.md, in `packages/contract/mock/visits.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 001:T019 · review: Elhassane (+ all three, `packages/contract`)
+- [X] T009 @Aymene — Contract tests for the 6 endpoints (entry 201/200 replay/409/422, exit 200/201/404, quarantined 202 when `capturedOffline=true`, `/blocs` no-store, permission rows) in `packages/contract/tests/contract/visits.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
+- [X] T010 [P] @Aymene — Mock extension: seeded plates `1234567.123.16` (known) and `7654321.456.16` (present), all rules of rules-and-errors.md, in `packages/contract/mock/visits.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 001:T019 · review: Elhassane (+ all three, `packages/contract`)
 - [ ] T011 @Aymene — Spike sign-off: D-1/D-2 confirmed or D-1 reopened (team decision recorded in `research.md`) · deps: T005 · review: all three
 
 **Checkpoint CP1**: T009 green on the mock, T011 signed off → guard app builds all flows on the mock.
