@@ -17,5 +17,36 @@ Flows do not use `clearState` (it would forget the Metro server): they log out f
 
 On a physical phone, start the app with `EXPO_PUBLIC_MOCK_URL=http://<PC LAN IP>:4010`.
 
-T042 reruns the same flows with `--api=real` against the backend (`npm run db:migrate && npm run
-db:seed`); the mock-only `reset` step is then replaced by a fresh seed.
+## Against the real backend (T042)
+
+Backend on the computer (Docker Desktop running), from the repository root:
+
+```bash
+copy backend\.env.example backend\.env     # then add SUPERVISOR_IDLE_TIMEOUT_MINUTES=1 (see below)
+npm run db:up -w backend
+npm run db:migrate -w backend
+npm run db:seed -w backend
+npm run dev -w backend                      # http://localhost:3000
+```
+
+App (no `/v1` in the URL, the client adds it; restart Metro with `-c` after changing it):
+
+- Emulator: `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000`; real phone: `http://<PC LAN IP>:3000`
+  (allow Node on private networks in Windows Firewall).
+- PowerShell: `$env:EXPO_PUBLIC_API_URL="http://10.0.2.2:3000"; npm start -w @visiteurs/supervisor -- --api=real -c`
+
+Run the same flows, telling the helper script not to call the mock:
+
+```bash
+maestro test apps/supervisor/e2e -e API=real
+```
+
+Differences from the mock:
+
+- No reset between flows (`/v1/__mock/reset` does not exist). The supervisor password is the seed
+  one, `Responsable01`. The wrong-password counter belongs to the IP address + device, so after the
+  `throttle` flow wait for the countdown to end (it is done when the flow passes) or restart the
+  backend before running it again.
+- `idle-logout`: the real idle timeout is 15 minutes. Put `SUPERVISOR_IDLE_TIMEOUT_MINUTES=1` in
+  `backend/.env` and restart the backend; the flow waits up to 90 s. Only taps count as activity,
+  not the dashboard's automatic refreshes.
