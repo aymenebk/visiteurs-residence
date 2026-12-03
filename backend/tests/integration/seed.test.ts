@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { verifyPassword } from "../../src/auth/hashing.js";
 import type { DbHandle } from "../../src/db/client.js";
-import { guardLoginAttempts, guards, supervisor } from "../../src/db/schema.js";
+import { guardLoginAttempts, guards, supervisor, vehicles, visits } from "../../src/db/schema.js";
 import { SEED_ACCOUNTS, seed } from "../../src/db/seed.js";
 import { hasTestDatabase, openTestDb, resetTestDb } from "../helpers/db.js";
 
@@ -48,6 +48,16 @@ describe.skipIf(!hasTestDatabase)("seed", () => {
     const minutes = (locked!.lockedUntil!.getTime() - before) / 60_000;
     expect(minutes).toBeGreaterThan(14);
     expect(minutes).toBeLessThanOrEqual(15.5);
+  });
+
+  it("adds the 002 mock plates: one known with 3 past visits, one inside (rules-and-errors.md)", async () => {
+    await seed(handle.db);
+    await seed(handle.db); // added once only
+    const plates = await handle.db.select().from(vehicles);
+    expect(plates.map((v) => v.plate).sort()).toEqual(["1234567.123.16", "7654321.456.16"]);
+    const rows = await handle.db.select().from(visits);
+    expect(rows).toHaveLength(4);
+    expect(rows.filter((v) => v.exitedAt === null)).toHaveLength(1);
   });
 
   it("can run twice (idempotent)", async () => {

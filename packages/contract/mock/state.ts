@@ -72,6 +72,8 @@ export class MockState {
   guardAttempts = new Map<string, LoginAttempts>();
   supervisorThrottle = new Map<string, Throttle>();
   sessions = new Map<string, MockSession>();
+  /** Feature modules (e.g. mock/visits.ts for 002) reset their own data with the scenarios. */
+  private readonly resetHooks: (() => void)[] = [];
 
   constructor(config: Partial<MockConfig> = {}) {
     this.config = { ...DEFAULT_MOCK_CONFIG, ...config };
@@ -103,6 +105,13 @@ export class MockState {
       failedCount: this.config.guardLockoutThreshold,
       lockedUntil: this.now() + this.config.guardLockoutSeconds * 1000,
     });
+    for (const hook of this.resetHooks) hook();
+  }
+
+  /** Registers a feature module's reset and runs it once now. */
+  onReset(hook: () => void): void {
+    this.resetHooks.push(hook);
+    hook();
   }
 
   guardById(id: string): MockGuard | undefined {

@@ -17,12 +17,18 @@ export async function openTestDb(): Promise<DbHandle> {
   return handle;
 }
 
-/** Empties every application table. audit_log is append-only, so its trigger is bypassed here. */
+/**
+ * Empties every application table. audit_log is append-only, so its trigger is bypassed here.
+ * Blocs 01–11 are reference data from a migration: kept, with their representative cleared.
+ */
 export async function resetTestDb(handle: DbHandle): Promise<void> {
   await handle.db.execute(sql`
     SET session_replication_role = replica;
-    TRUNCATE audit_log, sessions, guard_login_attempts, supervisor_login_throttle, supervisor, guards
+    TRUNCATE audit_log, sessions, guard_login_attempts, supervisor_login_throttle, supervisor,
+      quarantined_items, idempotency_records, calls, exit_without_entry_events, visits, photos,
+      vehicles, guards
       RESTART IDENTITY CASCADE;
+    UPDATE blocs SET representative_name = NULL, representative_phone = NULL;
     SET session_replication_role = DEFAULT;
   `);
 }

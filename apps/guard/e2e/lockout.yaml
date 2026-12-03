@@ -1,0 +1,22 @@
+# 001 US4 / FR-005: g02 already has 4 failures; the next wrong password locks it, and then even the
+# right password is refused while it is locked.
+appId: com.visiteursresidence.guard
+name: Lockout (g02)
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      IDENTIFIER: g02
+      PASSWORD: wrong
+- assertVisible: "Accès temporairement bloqué. Réessayez plus tard ou contactez le responsable."
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      IDENTIFIER: g02
+      PASSWORD: Gardien02
+- assertVisible: "Accès temporairement bloqué. Réessayez plus tard ou contactez le responsable."
+- assertNotVisible:
+    id: logout-button
