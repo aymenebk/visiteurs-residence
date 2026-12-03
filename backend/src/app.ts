@@ -1,15 +1,23 @@
 // Fastify application (001:T021). Built from injected dependencies so tests use app.inject().
+import multipart from "@fastify/multipart";
+import { PHOTO_MAX_BYTES } from "@visiteurs/contract";
 import Fastify, { type FastifyInstance } from "fastify";
 
 import { registerAuthRoutes } from "./auth/routes.js";
+import { registerBlocRoutes } from "./blocs/routes.js";
+import { registerCallRoutes } from "./calls/routes.js";
 import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { sendProblem } from "./http/problem.js";
+import { LocalDiskPhotoStore, type PhotoStore } from "./photos/photo-store.js";
 import { registerRbac } from "./rbac/rbac.js";
+import { registerVisitRoutes } from "./visits/routes.js";
 
 export interface AppDeps {
   db: Db;
   config: Config;
+  /** Defaults to the local disk store in config.photoDir (research 002 D-3). */
+  photoStore?: PhotoStore;
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -36,8 +44,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
   app.setNotFoundHandler((_request, reply) => sendProblem(reply, 404, "NOT_FOUND"));
 
+  // Entries and exits: one JSON `data` part + one JPEG `photo` part ≤ 2 MB (research 002 D-4).
+  await app.register(multipart, { limits: { fileSize: PHOTO_MAX_BYTES, files: 1, fields: 2 } });
+
+  const photoStore = deps.photoStore ?? new LocalDiskPhotoStore(deps.config.photoDir);
   registerRbac(app, deps);
   registerAuthRoutes(app, deps);
+  registerVisitRoutes(app, { ...deps, photoStore });
+  registerBlocRoutes(app, deps);
+  registerCallRoutes(app, deps);
 
   await app.ready();
   return app;
