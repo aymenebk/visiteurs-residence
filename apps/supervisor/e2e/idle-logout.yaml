@@ -1,0 +1,24 @@
+# 001 US5 / FR-004: after idleTimeoutSeconds (60 s on the mock) without touching the screen,
+# the app returns to login with « Session expirée ».
+appId: dz.residence.gestionvisiteurs
+name: Idle logout (60 s mock)
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: Responsable01
+- extendedWaitUntil:
+    visible:
+      id: supervisor-dashboard
+    timeout: 15000
+# No interaction: wait out the idle timer.
+- extendedWaitUntil:
+    visible: "Session expirée. Veuillez vous reconnecter."
+    timeout: 90000
+- assertVisible:
+    id: password-input
+- assertNotVisible:
+    id: logout-button

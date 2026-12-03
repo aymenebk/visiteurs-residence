@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { createApiClient } from "@visiteurs/contract";
 import { SessionStore } from "@visiteurs/mobile-core/session";
 import { createMemoryStorage } from "@visiteurs/mobile-core/testing";
@@ -92,7 +92,7 @@ describe("App: login, logout and idle logout", () => {
     mockServices = makeServices();
   });
   afterEach(() => {
-    jest.useRealTimers();
+    sessionBody.idleTimeoutSeconds = 60;
   });
 
   async function signIn() {
@@ -117,18 +117,12 @@ describe("App: login, logout and idle logout", () => {
   });
 
   it("signs out after the idle timeout from the login response, with a notice", async () => {
-    jest.useFakeTimers();
+    // Real timers with a 1 s timeout: fake timers and RNTL's polling hang together here.
+    sessionBody.idleTimeoutSeconds = 1;
     await signIn();
-
-    await act(() => {
-      jest.advanceTimersByTime(59_000);
-    });
     expect(screen.getByTestId("supervisor-dashboard")).toBeOnTheScreen();
 
-    await act(() => {
-      jest.advanceTimersByTime(2_000);
-    });
-    expect(await screen.findByTestId("supervisor-login")).toBeOnTheScreen();
+    expect(await screen.findByTestId("supervisor-login", {}, { timeout: 5000 })).toBeOnTheScreen();
     expect(screen.getByText("Session expirée. Veuillez vous reconnecter.")).toBeOnTheScreen();
     expect(mockServices.session.getToken()).toBeNull();
     const logout = mockServices.calls.find((c) => c.url.endsWith("/auth/logout"));
