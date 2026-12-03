@@ -60,13 +60,15 @@ Everything is exported from the package root (`src/index.ts`).
 
 ## UI primitives (`src/ui`)
 
-| Component | Notes |
-|---|---|
-| `Button` | `variant`: `primary` (default), `secondary`, `danger`; `disabled`; at least 48 dp high |
-| `TextField` | Labelled input; `secureTextEntry`, `editable`, `returnKeyType`, `onSubmitEditing` |
-| `PasswordField` | `TextField` hidden by default, with a show/hide button (`<testID>-toggle`) |
-| `ErrorBanner` | Takes an already translated `message`; renders nothing when empty; announced as an alert |
-| `LogoutButton` | French "Se déconnecter" button, `testID="logout-button"` |
+| Component       | Notes                                                                                                                                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`        | `variant`: `primary` (default), `secondary`, `danger`; `disabled`; at least 48 dp high                                                                                                                                               |
+| `TextField`     | Labelled input; `secureTextEntry`, `editable`, `returnKeyType`, `onSubmitEditing`                                                                                                                                                    |
+| `PasswordField` | `TextField` hidden by default, with a show/hide button (`<testID>-toggle`)                                                                                                                                                           |
+| `ErrorBanner`   | Takes an already translated `message`; renders nothing when empty; announced as an alert                                                                                                                                             |
+| `LogoutButton`  | French "Se déconnecter" button, `testID="logout-button"`                                                                                                                                                                             |
+| `OfflineBanner` | Header strip: `offline`, `pendingCount`, `oldestAgeMinutes?`. Shows "Hors connexion" (danger colours), or "Synchronisation en cours" when online with items pending; nothing when online and empty. Alert, `testID="offline-banner"` |
+| `StatusPill`    | `status`: `pending`, `sending`, `synced`, `quarantined` (the 005 queue states); label in text, colour only for emphasis                                                                                                              |
 
 ## Session (`src/session`)
 
