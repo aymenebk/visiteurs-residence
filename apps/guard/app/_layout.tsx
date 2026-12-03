@@ -1,18 +1,11 @@
-import { I18nProvider, ThemeProvider } from "@visiteurs/mobile-core";
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { AppShell } from "../src/AppShell";
+import { AppSessionProvider } from "../src/session/AppSessionProvider";
 
-import { translator } from "../src/i18n";
-
-// Navigation shell: French texts and light/dark theme from packages/mobile-core.
-// Login gate and session handling are wired in 001:T032 / T033.
+// Root: guard session (T032/T033), then French texts, theme and navigation.
 export default function RootLayout() {
   return (
-    <I18nProvider translator={translator}>
-      <ThemeProvider>
-        <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false }} />
-      </ThemeProvider>
-    </I18nProvider>
+    <AppSessionProvider>
+      <AppShell />
+    </AppSessionProvider>
   );
 }

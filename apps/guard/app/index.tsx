@@ -1,6 +1,11 @@
 import { Redirect } from "expo-router";
 
-// Start on the login screen. Once the session exists (T032), a signed-in guard goes to /home.
+import { Splash } from "../src/screens/Splash";
+import { useSession } from "../src/session/SessionContext";
+
+// Start: home if a valid session is stored, login otherwise.
 export default function Index() {
-  return <Redirect href="/login" />;
+  const { status } = useSession();
+  if (status === "loading") return <Splash />;
+  return <Redirect href={status === "signedIn" ? "/home" : "/login"} />;
 }
