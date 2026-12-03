@@ -9,7 +9,15 @@ export type AuditAction =
   | "auth.throttled"
   | "auth.logout"
   | "auth.session_end"
-  | "access.denied";
+  | "access.denied"
+  // 002 (data-model.md "Audit"): ids and flags only, never a plate.
+  | "visit.entry"
+  | "visit.exit"
+  | "visit.closed_on_reentry"
+  | "visit.exit_without_entry"
+  | "vehicle.lookup"
+  | "call.started"
+  | "item.quarantined";
 
 export interface AuditEvent {
   actorRole: "guard" | "supervisor" | "anonymous";

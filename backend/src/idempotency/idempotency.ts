@@ -87,7 +87,8 @@ export async function withIdempotency(
         route: context.route,
         requestHash: context.requestHash,
         status: answer.status,
-        response: answer.response ?? null,
+        // A body-less answer (e.g. a recorded call) is stored as JSON null, not SQL NULL.
+        response: answer.response ?? sql`'null'::jsonb`,
       });
     }
     return { replay: false, ...answer };
