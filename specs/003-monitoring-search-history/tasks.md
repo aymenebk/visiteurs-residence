@@ -29,9 +29,9 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 - [ ] T002 [P] @Elhassane — Migrations: `pg_trgm` + indexes, `review_items` + triggers on 002 tables, `file_deletion_outbox`, `monitoring_version` sequence + triggers, `*_photo_deleted` columns and updated CHECKs, `idempotency_records.resource_id`, in `backend/src/db/` · deps: 002:T002
 - [ ] T003 [P] @Elhassane — 12-month dataset generator for performance tests in `backend/scripts/generate-dataset.ts` · deps: T002
 - [ ] T004 [P] [US3] @Elhassane — Signed URL module (HMAC, 10 min) and thumbnail generation with `sharp` cached in the `PhotoStore`, in `backend/src/photos/signing.ts`, `thumbnails.ts` + unit tests · deps: 002:T003
-- [ ] T005 [P] [US1] [US2] [US3] @Samer — Dashboard, present list, search and vehicle history screens with fake data in `apps/supervisor/app/` · deps: 001:T009, 001:T012
-- [ ] T006 [P] @Samer — `mobile-core`: DataTable row, FilterSheet, DateRangePicker, ConfirmDialog, PhotoViewer in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
-- [ ] T007 [P] [US1] @Samer — Polling hook: 1 s, foreground and screen-visible only, `If-None-Match`, never `X-User-Interaction`, in `apps/supervisor/app/hooks/useMonitoring.ts` · deps: 001:T009
+- [X] T005 [P] [US1] [US2] [US3] @Samer — Dashboard, present list, search and vehicle history screens with fake data in `apps/supervisor/app/` · deps: 001:T009, 001:T012
+- [X] T006 [P] @Samer — `mobile-core`: DataTable row, FilterSheet, DateRangePicker, ConfirmDialog, PhotoViewer in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
+- [X] T007 [P] [US1] @Samer — Polling hook: 1 s, foreground and screen-visible only, `If-None-Match`, never `X-User-Interaction`, in `apps/supervisor/app/hooks/useMonitoring.ts` · deps: 001:T009
 
 ---
 

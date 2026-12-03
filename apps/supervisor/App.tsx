@@ -4,17 +4,17 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
 import type { SessionInfo } from "@visiteurs/contract";
 import { I18nProvider, IdleGuard, ThemeProvider } from "@visiteurs/mobile-core";
-import { DashboardScreen } from "./app/(home)/DashboardScreen";
 import { translator } from "./app/i18n";
 import { attemptLogin, type LoginOutcome } from "./app/login/attemptLogin";
 import { LoginScreen } from "./app/login/LoginScreen";
 import { useSupervisorLogin } from "./app/login/useSupervisorLogin";
+import { SignedInStack } from "./app/navigation/SignedInStack";
 import { createServices } from "./app/services";
 import { endSession, type LogoutReason } from "./app/session/endSession";
 
 export type RootStackParamList = {
   Login: undefined;
-  Dashboard: undefined;
+  Home: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -84,13 +84,13 @@ export default function App() {
                 {() => <LoginRoute login={login} onSuccess={onSuccess} notice={notice} />}
               </Stack.Screen>
             ) : (
-              <Stack.Screen name="Dashboard" options={{ headerShown: false }}>
+              <Stack.Screen name="Home" options={{ headerShown: false }}>
                 {() => (
                   <IdleGuard
                     timeoutSeconds={session.idleTimeoutSeconds ?? undefined}
                     onIdle={() => logout("idle")}
                   >
-                    <DashboardScreen onLogout={() => logout("manual")} />
+                    <SignedInStack onLogout={() => logout("manual")} />
                   </IdleGuard>
                 )}
               </Stack.Screen>
