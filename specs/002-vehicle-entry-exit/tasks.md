@@ -31,7 +31,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 - [ ] T005 [P] [US1] @Aymene — **Camera/OCR spike**: expo-camera + `@react-native-ml-kit/text-recognition` on ≥ 30 plate photos (day/night), read rate, timings, module maintenance and Android compatibility; report in `specs/002-vehicle-entry-exit/spike-ocr.md`; spike code in `apps/guard/spikes/ocr/` · deps: 001:T008 · review: all three (report)
 - [ ] T006 [P] [US1] @Aymene — Capture screen: framing guide, torch, compression to 1600 px / q 0.7 / no EXIF, camera-permission denied path, in `apps/guard/app/capture/` · deps: 001:T008, T005
 - [X] T007 [P] @Aymene — Plate test cases (standard, spaces, dashes, OCR confusions, foreign plates) for `normalizePlate` in `specs/002-vehicle-entry-exit/contracts/plate-cases.md` · deps: — · review: all three
-- [ ] T008 [P] @Samer — `mobile-core` components PlateField, BlocPicker (01–11), ApartmentPicker (01–42), BigActionButton, FlagBadge, CallButton in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
+- [X] T008 [P] @Samer — `mobile-core` components PlateField, BlocPicker (01–11), ApartmentPicker (01–42), BigActionButton, FlagBadge, CallButton in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
 
 ---
 
