@@ -3,3 +3,8 @@ export * from "./TextField";
 export * from "./PasswordField";
 export * from "./ErrorBanner";
 export * from "./LogoutButton";
+export * from "./DataTableRow";
+export * from "./FilterSheet";
+export * from "./DateRangePicker";
+export * from "./ConfirmDialog";
+export * from "./PhotoViewer";

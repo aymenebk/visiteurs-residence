@@ -60,13 +60,18 @@ Everything is exported from the package root (`src/index.ts`).
 
 ## UI primitives (`src/ui`)
 
-| Component | Notes |
-|---|---|
-| `Button` | `variant`: `primary` (default), `secondary`, `danger`; `disabled`; at least 48 dp high |
-| `TextField` | Labelled input; `secureTextEntry`, `editable`, `returnKeyType`, `onSubmitEditing` |
-| `PasswordField` | `TextField` hidden by default, with a show/hide button (`<testID>-toggle`) |
-| `ErrorBanner` | Takes an already translated `message`; renders nothing when empty; announced as an alert |
-| `LogoutButton` | French "Se déconnecter" button, `testID="logout-button"` |
+| Component         | Notes                                                                                                                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`          | `variant`: `primary` (default), `secondary`, `danger`; `disabled`; at least 48 dp high                                                                                                                                                 |
+| `TextField`       | Labelled input; `secureTextEntry`, `editable`, `returnKeyType`, `onSubmitEditing`                                                                                                                                                      |
+| `PasswordField`   | `TextField` hidden by default, with a show/hide button (`<testID>-toggle`)                                                                                                                                                             |
+| `ErrorBanner`     | Takes an already translated `message`; renders nothing when empty; announced as an alert                                                                                                                                               |
+| `LogoutButton`    | French "Se déconnecter" button, `testID="logout-button"`                                                                                                                                                                               |
+| `DataTableRow`    | List/search row: `title`, `details` (`label : value` lines), `badges`, optional `onPress`                                                                                                                                              |
+| `FilterSheet`     | Bottom-sheet modal around the filter fields: « Appliquer », « Réinitialiser », « Fermer » (`<testID>-apply/-reset/-close`)                                                                                                             |
+| `DateRangePicker` | Two typed `JJ/MM/AAAA` fields (no native picker); `onChange({ from, to })` with `to` at the end of its day, `null` for an empty/invalid field; shows an error for a bad date or an end before the start. `parseDate(text)` is exported |
+| `ConfirmDialog`   | Modal yes/no for deletions: `title`, `message`, `confirmLabel`, `destructive`, `onConfirm`, `onCancel`                                                                                                                                 |
+| `PhotoViewer`     | Full-screen modal: `uri` (signed `fullUrl`) or `missing="deleted"` / `"none"` (« Photo supprimée » / « Sans photo »)                                                                                                                   |
 
 ## Session (`src/session`)
 
