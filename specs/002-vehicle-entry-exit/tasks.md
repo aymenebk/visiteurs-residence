@@ -31,7 +31,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 - [ ] T005 [P] [US1] @Aymene — **Camera/OCR spike**: expo-camera + `@react-native-ml-kit/text-recognition` on ≥ 30 plate photos (day/night), read rate, timings, module maintenance and Android compatibility; report in `specs/002-vehicle-entry-exit/spike-ocr.md`; spike code in `apps/guard/spikes/ocr/` · deps: 001:T008 · review: all three (report)
 - [ ] T006 [P] [US1] @Aymene — Capture screen: framing guide, torch, compression to 1600 px / q 0.7 / no EXIF, camera-permission denied path, in `apps/guard/app/capture/` · deps: 001:T008, T005
 - [X] T007 [P] @Aymene — Plate test cases (standard, spaces, dashes, OCR confusions, foreign plates) for `normalizePlate` in `specs/002-vehicle-entry-exit/contracts/plate-cases.md` · deps: — · review: all three
-- [ ] T008 [P] @Samer — `mobile-core` components PlateField, BlocPicker (01–11), ApartmentPicker (01–42), BigActionButton, FlagBadge, CallButton in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
+- [X] T008 [P] @Samer — `mobile-core` components PlateField, BlocPicker (01–11), ApartmentPicker (01–42), BigActionButton, FlagBadge, CallButton in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
 
 ---
 
@@ -55,7 +55,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 - [X] T015 [US2] @Elhassane — Exit service and `POST /v1/visits/exits` in `backend/src/visits/exits.ts` · deps: T013, T014
 - [X] T016 [P] [US3] [US5] @Elhassane — `POST /v1/vehicles/lookup` and `GET /v1/visits/present` + tests in `backend/src/visits/lookup.ts`, `present.ts` · deps: T001, T002, 001:T022
 - [X] T017 [P] [US6] @Elhassane — `GET /v1/blocs` (no-store) and `POST /v1/calls` (idempotent, timing fields) + tests in `backend/src/blocs/`, `backend/src/calls/` · deps: T001, T002, T004, 001:T022
-- [ ] T018 @Elhassane — Contract suite `--target=real` green for the 6 endpoints; RBAC test (001:T029) covers the new rows · deps: T009, T013, T015, T016, T017
+- [X] T018 @Elhassane — Contract suite `--target=real` green for the 6 endpoints; RBAC test (001:T029) covers the new rows · deps: T009, T013, T015, T016, T017
 
 ### Aymene — Suivi Visiteurs
 
