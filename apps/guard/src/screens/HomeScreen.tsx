@@ -6,15 +6,19 @@ import { useT } from "../i18n";
 export interface HomeScreenProps {
   /** Start an entry (feature 002, T020); placeholder for now. */
   onEntry?: () => void;
-  /** Start an exit (feature 002, T021); placeholder for now. */
+  /** Start an exit (feature 002, T022); placeholder for now. */
   onExit?: () => void;
+  /** Look up a vehicle (002:T023). */
+  onLookup?: () => void;
+  /** Vehicles present (002:T023). */
+  onPresent?: () => void;
 }
 
 /**
  * Guard home (T016): the two main actions as very large buttons, usable with one hand at the gate
  * (CDC §7). The header with logout comes from the (home) layout.
  */
-export function HomeScreen({ onEntry, onExit }: HomeScreenProps) {
+export function HomeScreen({ onEntry, onExit, onLookup, onPresent }: HomeScreenProps) {
   const theme = useTheme();
   const t = useT();
   return (
@@ -40,6 +44,18 @@ export function HomeScreen({ onEntry, onExit }: HomeScreenProps) {
         onPress={() => onExit?.()}
         style={styles.action}
         testID="home-exit"
+      />
+      <Button
+        label={t("guard.home.lookup")}
+        variant="secondary"
+        onPress={() => onLookup?.()}
+        testID="home-lookup"
+      />
+      <Button
+        label={t("guard.home.present")}
+        variant="secondary"
+        onPress={() => onPresent?.()}
+        testID="home-present"
       />
       <Text
         style={{
