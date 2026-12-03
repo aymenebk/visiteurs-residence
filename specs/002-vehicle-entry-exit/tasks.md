@@ -55,7 +55,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 - [X] T015 [US2] @Elhassane — Exit service and `POST /v1/visits/exits` in `backend/src/visits/exits.ts` · deps: T013, T014
 - [X] T016 [P] [US3] [US5] @Elhassane — `POST /v1/vehicles/lookup` and `GET /v1/visits/present` + tests in `backend/src/visits/lookup.ts`, `present.ts` · deps: T001, T002, 001:T022
 - [X] T017 [P] [US6] @Elhassane — `GET /v1/blocs` (no-store) and `POST /v1/calls` (idempotent, timing fields) + tests in `backend/src/blocs/`, `backend/src/calls/` · deps: T001, T002, T004, 001:T022
-- [ ] T018 @Elhassane — Contract suite `--target=real` green for the 6 endpoints; RBAC test (001:T029) covers the new rows · deps: T009, T013, T015, T016, T017
+- [X] T018 @Elhassane — Contract suite `--target=real` green for the 6 endpoints; RBAC test (001:T029) covers the new rows · deps: T009, T013, T015, T016, T017
 
 ### Aymene — Suivi Visiteurs
 
