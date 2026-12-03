@@ -13,6 +13,7 @@
     "openapi:generate": "tsx scripts/generate-openapi.ts"
   },
   "devDependencies": {
+    "@fastify/multipart": "^10.1.9",
     "fastify": "^5.12.8",
     "tsx": "^4.23.15",
     "vitest": "^5.1.2",
