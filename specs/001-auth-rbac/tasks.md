@@ -48,8 +48,8 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 - [X] T012 [P] @Samer — UI primitives Button, TextField, PasswordField, ErrorBanner, LogoutButton in `packages/mobile-core/src/ui/` · deps: T010 · review: Aymene
 - [X] T013 [P] @Samer — Session store: `expo-secure-store` token, `deviceId` (UUID on first launch), API base URL from `--api`, global 401 handler hook in `packages/mobile-core/src/session/` · deps: T010 · review: Aymene
 - [X] T014 [P] [US5] @Samer — Idle timer driven by user touches in `packages/mobile-core/src/idle/` · deps: T010 · review: Aymene
-- [ ] T015 [P] [US1] @Aymene — Login screen layout (identifier, password, large button, no API yet) in `apps/guard/app/login/` · deps: T008, T012
-- [ ] T016 [P] [US5] @Aymene — Home with large Entrée / Sortie placeholders and a header with LogoutButton on every screen in `apps/guard/app/(home)/` · deps: T008, T012
+- [X] T015 [P] [US1] @Aymene — Login screen layout (identifier, password, large button, no API yet) in `apps/guard/app/login/` · deps: T008, T012
+- [X] T016 [P] [US5] @Aymene — Home with large Entrée / Sortie placeholders and a header with LogoutButton on every screen in `apps/guard/app/(home)/` · deps: T008, T012
 - [X] T017 [P] [US3] @Samer — Login screen layout (password only) and Dashboard placeholder in `apps/supervisor/app/login/` and `apps/supervisor/app/(home)/` · deps: T009, T012
 
 > Aymene's camera/OCR spike, listed as day-one work in plan 001, is tracked as **002:T005**.
@@ -86,15 +86,15 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 ### Aymene — Suivi Visiteurs
 
-- [ ] T032 [US1] [US4] @Aymene — Wire login to the typed client against the mock; map `INVALID_CREDENTIALS`, `ACCOUNT_TEMPORARILY_LOCKED`, network unreachable to French messages, in `apps/guard/app/login/` · deps: T001, T013, T015, T019
-- [ ] T033 [US5] @Aymene — Logout from every screen; on `SESSION_EXPIRED`/`SESSION_REVOKED` return to login without recording anything, in `apps/guard/app/(home)/` and `apps/guard/app/_layout.tsx` · deps: T016, T032
-- [ ] T034 [P] [US1] @Aymene — Jest + RNTL tests for login and error mapping in `apps/guard/tests/` · deps: T032
+- [X] T032 [US1] [US4] @Aymene — Wire login to the typed client against the mock; map `INVALID_CREDENTIALS`, `ACCOUNT_TEMPORARILY_LOCKED`, network unreachable to French messages, in `apps/guard/app/login/` · deps: T001, T013, T015, T019
+- [X] T033 [US5] @Aymene — Logout from every screen; on `SESSION_EXPIRED`/`SESSION_REVOKED` return to login without recording anything, in `apps/guard/app/(home)/` and `apps/guard/app/_layout.tsx` · deps: T016, T032
+- [X] T034 [P] [US1] @Aymene — Jest + RNTL tests for login and error mapping in `apps/guard/tests/` · deps: T032
 - [ ] T035 [US1] [US4] [US5] @Aymene — Maestro flows on the mock: login, lockout (`g02`), `logout-everywhere`, revoked session, in `apps/guard/e2e/` · deps: T033
 
 ### Samer — Gestion Visiteurs and mobile-core
 
-- [ ] T036 @Samer — Final error-code → French message map from `errors.ts` in `packages/mobile-core/src/i18n/errors.ts` · deps: T001, T011 · review: Aymene
-- [ ] T037 [US3] @Samer — Wire supervisor login; map `INVALID_CREDENTIALS`, `LOGIN_THROTTLED` (countdown) and network unreachable (spec edge case) to French messages, in `apps/supervisor/app/login/` · deps: T001, T013, T017, T019, T036
+- [X] T036 @Samer — Final error-code → French message map from `errors.ts` in `packages/mobile-core/src/i18n/errors.ts` · deps: T001, T011 · review: Aymene
+- [X] T037 [US3] @Samer — Wire supervisor login; map `INVALID_CREDENTIALS`, `LOGIN_THROTTLED` (countdown) and network unreachable (spec edge case) to French messages, in `apps/supervisor/app/login/` · deps: T001, T013, T017, T019, T036
 - [ ] T038 [US5] @Samer — Manual logout; idle logout using `idleTimeoutSeconds` + `mobile-core` idle timer; send `X-User-Interaction` only on user actions, in `apps/supervisor/app/(home)/` · deps: T014, T037
 - [ ] T039 [P] [US3] @Samer — Jest + RNTL tests in `apps/supervisor/tests/` · deps: T037
 - [ ] T040 [US3] [US5] @Samer — Maestro flows on the mock: login, throttle, idle logout (60 s mock), in `apps/supervisor/e2e/` · deps: T038

@@ -1,14 +1,11 @@
-import { ThemeProvider } from "@visiteurs/mobile-core";
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { AppShell } from "../src/AppShell";
+import { AppSessionProvider } from "../src/session/AppSessionProvider";
 
-// Navigation shell. Theme (light/dark from the system) from packages/mobile-core; header with
-// logout (T016) and login gate (T015) come later.
+// Root: guard session (T032/T033), then French texts, theme and navigation.
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
-    </ThemeProvider>
+    <AppSessionProvider>
+      <AppShell />
+    </AppSessionProvider>
   );
 }

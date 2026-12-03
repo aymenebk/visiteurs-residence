@@ -6,7 +6,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 
-import { CaptureScreen, type CapturedPhoto } from "../../src/capture/CaptureScreen";
+import { CaptureScreen, type CapturedPhoto } from "../../../src/capture/CaptureScreen";
 
 export default function CaptureRoute() {
   const theme = useTheme();

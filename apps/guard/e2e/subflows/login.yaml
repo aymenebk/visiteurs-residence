@@ -1,0 +1,14 @@
+# Types ${IDENTIFIER} / ${PASSWORD} on the login screen and taps « Se connecter ».
+appId: com.visiteursresidence.guard
+---
+- tapOn:
+    id: identifier-input
+- eraseText
+- inputText: ${IDENTIFIER}
+- tapOn:
+    id: password-input
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-button

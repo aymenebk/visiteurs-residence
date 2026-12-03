@@ -14,5 +14,17 @@ Guard Android app. Owner: Aymene. Expo SDK 58, development builds, expo-router (
 URL can be overridden with `EXPO_PUBLIC_MOCK_URL`. Read them with `resolveApiConfig(readApiEnv())` from
 `src/config.ts` (same variables as `@visiteurs/mobile-core`; the local copy goes once it is merged).
 
-Requires Android SDK + JDK for local builds. Screens built on `packages/mobile-core` (Login T015,
-Home T016) are not part of the scaffold.
+Requires Android SDK + JDK for local builds.
+
+## Screens and routes (expo-router)
+
+| Route | File | Screen |
+|---|---|---|
+| `/` | `app/index.tsx` | redirects to `/login` |
+| `/login` | `app/login/index.tsx` | `src/screens/LoginScreen.tsx`: identifier + password (T015; API in T032) |
+| `/home` | `app/(home)/home.tsx` | `src/screens/HomeScreen.tsx`: large Entrée / Sortie (T016; flows in 002) |
+
+Every signed-in screen goes in `app/(home)/`: its layout adds `GuardHeader` (signed-in guard +
+logout, FR-004) on all of them. Texts are French, from `src/i18n.ts` merged with `mobile-core`'s
+catalogue; theme (light/dark) from `mobile-core`. Screen components live in `src/`, not `app/`,
+because expo-router turns every file in `app/` into a route.
