@@ -3,6 +3,11 @@ import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
 } from "@react-navigation/native-stack";
+import { BlocEditScreen } from "../admin/blocs/BlocEditScreen";
+import { BlocsListScreen } from "../admin/blocs/BlocsListScreen";
+import { CreateGuardScreen } from "../admin/guards/CreateGuardScreen";
+import { GuardDetailScreen } from "../admin/guards/GuardDetailScreen";
+import { GuardsListScreen } from "../admin/guards/GuardsListScreen";
 import { DashboardScreen } from "../(home)/DashboardScreen";
 import { PresentListScreen } from "../(home)/PresentListScreen";
 import { useMonitoringSource } from "../fake/MonitoringSourceContext";
@@ -16,6 +21,11 @@ export type SignedInParamList = {
   Present: undefined;
   Search: undefined;
   Vehicle: { vehicleId: string };
+  Guards: undefined;
+  GuardDetail: { guardId: string };
+  CreateGuard: undefined;
+  Blocs: undefined;
+  BlocEdit: { number: number };
 };
 
 const Stack = createNativeStackNavigator<SignedInParamList>();
@@ -39,6 +49,8 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
           <DashboardRoute
             onOpenPresent={() => navigation.navigate("Present")}
             onOpenSearch={() => navigation.navigate("Search")}
+            onOpenGuards={() => navigation.navigate("Guards")}
+            onOpenBlocs={() => navigation.navigate("Blocs")}
             onLogout={onLogout}
           />
         )}
@@ -62,6 +74,34 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
           <VehicleHistoryScreen vehicleId={route.params.vehicleId} />
         )}
       </Stack.Screen>
+      <Stack.Screen name="Guards" options={{ title: t("admin.guards.title") }}>
+        {({ navigation }: ScreenProps<"Guards">) => (
+          <GuardsListScreen
+            focused={navigation.isFocused()}
+            onOpenGuard={(guardId) => navigation.navigate("GuardDetail", { guardId })}
+            onCreate={() => navigation.navigate("CreateGuard")}
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name="GuardDetail" options={{ title: t("admin.guards.title") }}>
+        {({ route }: ScreenProps<"GuardDetail">) => (
+          <GuardDetailScreen guardId={route.params.guardId} />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name="CreateGuard" options={{ title: t("admin.create.title") }}>
+        {() => <CreateGuardScreen />}
+      </Stack.Screen>
+      <Stack.Screen name="Blocs" options={{ title: t("admin.blocs.title") }}>
+        {({ navigation }: ScreenProps<"Blocs">) => (
+          <BlocsListScreen
+            focused={navigation.isFocused()}
+            onOpenBloc={(number) => navigation.navigate("BlocEdit", { number })}
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name="BlocEdit" options={{ title: t("admin.blocs.title") }}>
+        {({ route }: ScreenProps<"BlocEdit">) => <BlocEditScreen number={route.params.number} />}
+      </Stack.Screen>
     </Stack.Navigator>
   );
 }
@@ -69,6 +109,8 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
 function DashboardRoute(props: {
   onOpenPresent: () => void;
   onOpenSearch: () => void;
+  onOpenGuards: () => void;
+  onOpenBlocs: () => void;
   onLogout: () => void;
 }) {
   const source = useMonitoringSource();

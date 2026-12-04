@@ -17,6 +17,8 @@ export interface PasswordChangeFormProps {
   errorMessage?: string | null;
   /** Disables the form while the request is running. */
   submitting?: boolean;
+  /** Already-translated button label; default « Changer le mot de passe ». */
+  submitLabel?: string;
   testID?: string;
 }
 
@@ -29,6 +31,7 @@ export function PasswordChangeForm({
   onSubmit,
   errorMessage = null,
   submitting = false,
+  submitLabel,
   testID = "password-change",
 }: PasswordChangeFormProps) {
   const theme = useTheme();
@@ -74,7 +77,7 @@ export function PasswordChangeForm({
         testID={`${testID}-mismatch`}
       />
       <Button
-        label={t("password.change")}
+        label={submitLabel ?? t("password.change")}
         disabled={!canSubmit}
         onPress={() =>
           onSubmit(
