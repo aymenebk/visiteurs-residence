@@ -34,6 +34,13 @@ Not on a phone yet: `tsc`, ESLint, Prettier, Jest (26 tests: resize, plate extra
 permission paths) and a Metro Android bundle (`expo export`) pass. The resolved Android permissions
 are `CAMERA` (+ Expo defaults), no `RECORD_AUDIO`.
 
+**Plate rule used by the spike (2026-12-04)**: a candidate counts as a plate when its serial
+number has **5 to 7 digits** (`^[0-9]{5,7}\.[0-9]{3}\.[0-9]{2}$`), as on real Algerian plates
+(`00229.109.31`), and it may be found inside a line with other text around it, bounded by a
+separator (never by a letter). The contract's `isStandardPlate` still requires exactly 7 digits
+(spec 002 Q3, CDC §10). All measured attempts use this rule; the first attempt taken with the
+7-digit rule was cleared.
+
 How the harness measures one attempt:
 
 - `captureMs`: shutter press → camera file ready; `compressMs`: resize + re-encode;

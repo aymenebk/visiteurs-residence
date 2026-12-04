@@ -43,6 +43,23 @@ describe("extractPlateCandidate", () => {
     expect(extractPlateCandidate(ocr(["I234567 123 16"]))?.standard).toBe(false);
   });
 
+  it("accepts a serial number of 5 to 7 digits (spike rule)", () => {
+    expect(extractPlateCandidate(ocr(["00229 109 31"]))).toEqual({
+      plate: "00229.109.31",
+      standard: true,
+    });
+    expect(extractPlateCandidate(ocr(["123456-123-16"]))?.standard).toBe(true);
+    expect(extractPlateCandidate(ocr(["1234 123 16"]))?.standard).toBe(false);
+    expect(extractPlateCandidate(ocr(["12345678 123 16"]))?.standard).toBe(false);
+  });
+
+  it("finds the plate inside a line with other text", () => {
+    expect(extractPlateCandidate(ocr(["2W0 00229 109 31"]))).toEqual({
+      plate: "00229.109.31",
+      standard: true,
+    });
+  });
+
   it("returns null when no digit was read", () => {
     expect(extractPlateCandidate(ocr(["STOP"]))).toBeNull();
     expect(extractPlateCandidate(ocr())).toBeNull();
