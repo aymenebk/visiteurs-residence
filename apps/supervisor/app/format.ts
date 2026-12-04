@@ -18,3 +18,15 @@ export function formatDuration(iso: string, now: number = Date.now()): string {
 export function formatSpan(fromIso: string, toIso: string): string {
   return formatDuration(fromIso, Date.parse(toIso));
 }
+
+/** ISO instant → `HH:mm` in the phone's local time. */
+export function formatTime(iso: string): string {
+  const d = new Date(iso);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** ISO instant → `JJ/MM/AAAA`. */
+export function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}

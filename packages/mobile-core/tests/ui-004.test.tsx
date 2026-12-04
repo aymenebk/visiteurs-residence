@@ -83,4 +83,10 @@ describe("PasswordChangeForm", () => {
     await fireEvent.press(screen.getByTestId("password-change-submit"));
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it("uses a custom button label", async () => {
+    await render(<PasswordChangeForm onSubmit={jest.fn()} submitLabel="Créer le gardien" />);
+    expect(screen.getByText("Créer le gardien")).toBeOnTheScreen();
+    expect(screen.queryByText("Changer le mot de passe")).toBeNull();
+  });
 });
