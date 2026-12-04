@@ -1,0 +1,33 @@
+import type { PhotoUpload } from "@visiteurs/contract";
+import type { ReactNode } from "react";
+
+import { useEntryFlow } from "../../entry/useEntryFlow";
+import { EntryDetailsStep } from "./EntryDetailsStep";
+import { EntryDoneStep } from "./EntryDoneStep";
+import { EntryPlateStep } from "./EntryPlateStep";
+
+export interface EntryFlowScreenProps {
+  /** Camera step (the route passes the capture screen; tests pass a stub). */
+  renderCapture: (handlers: {
+    onPhoto: (photo: PhotoUpload) => void;
+    onNoPhoto: () => void;
+  }) => ReactNode;
+  onHome: () => void;
+  /** Idempotency key generator, for tests. */
+  newKey?: () => string;
+}
+
+/** Entry flow (002:T020): capture → plate → destination → recorded. */
+export function EntryFlowScreen({ renderCapture, onHome, newKey }: EntryFlowScreenProps) {
+  const flow = useEntryFlow(newKey);
+  switch (flow.state.step) {
+    case "capture":
+      return renderCapture({ onPhoto: flow.photoTaken, onNoPhoto: flow.noPhoto });
+    case "plate":
+      return <EntryPlateStep flow={flow} />;
+    case "details":
+      return <EntryDetailsStep flow={flow} />;
+    case "done":
+      return <EntryDoneStep flow={flow} onHome={onHome} />;
+  }
+}

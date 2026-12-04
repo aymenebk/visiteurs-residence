@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useT } from "../i18n";
 
 export interface HomeScreenProps {
-  /** Start an entry (feature 002, T020); placeholder for now. */
+  /** Start an entry (002:T020). */
   onEntry?: () => void;
   /** Start an exit (feature 002, T022); placeholder for now. */
   onExit?: () => void;

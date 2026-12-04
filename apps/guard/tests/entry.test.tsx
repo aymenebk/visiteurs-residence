@@ -1,0 +1,207 @@
+// 002:T020 — entry flow against the in-process contract mock (US1, US3; FR-002–FR-012).
+// The camera step is a stub: the flow starts from « photo prise » or « sans photo ».
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { I18nProvider } from "@visiteurs/mobile-core";
+import { Pressable, Text, View } from "react-native";
+
+import { translator } from "../src/i18n";
+import { EntryFlowScreen } from "../src/screens/entry/EntryFlowScreen";
+import { SessionProvider } from "../src/session/SessionContext";
+import { setupMock } from "./support/mockApi";
+
+jest.setTimeout(30_000);
+
+type Mock = ReturnType<typeof setupMock>;
+const KNOWN = "1234567.123.16";
+const PRESENT = "7654321.456.16";
+const JPEG = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9])], {
+  type: "image/jpeg",
+});
+
+let keys = 0;
+const newKey = () => `00000000-0000-4000-8000-${String(++keys).padStart(12, "0")}`;
+
+async function start(): Promise<{ mock: Mock; onHome: jest.Mock }> {
+  const mock = setupMock();
+  await mock.store.load();
+  const session = await mock.api.guardLogin({
+    identifier: "g01",
+    password: "Gardien01",
+    deviceId: mock.store.getDeviceId(),
+  });
+  await mock.store.setToken(session.token);
+  const onHome = jest.fn();
+  await render(
+    <SessionProvider store={mock.store} api={mock.api}>
+      <I18nProvider translator={translator}>
+        <EntryFlowScreen
+          newKey={newKey}
+          onHome={onHome}
+          renderCapture={({ onPhoto, onNoPhoto }) => (
+            <View>
+              <Pressable testID="stub-photo" onPress={() => onPhoto(JPEG)}>
+                <Text>photo</Text>
+              </Pressable>
+              <Pressable testID="stub-nophoto" onPress={onNoPhoto}>
+                <Text>sans photo</Text>
+              </Pressable>
+            </View>
+          )}
+        />
+      </I18nProvider>
+    </SessionProvider>,
+  );
+  await waitFor(() => screen.queryByTestId("stub-nophoto") !== null);
+  return { mock, onHome };
+}
+
+/** Real timers: the mock answers through Fastify inject. */
+async function waitFor(done: () => boolean) {
+  for (let i = 0; i < 300 && !done(); i++) {
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+  }
+  if (!done()) throw new Error("condition not reached");
+}
+
+async function typeAndValidate(plate: string) {
+  await fireEvent.changeText(screen.getByTestId("entry-plate"), plate);
+  await fireEvent.press(screen.getByTestId("entry-validate"));
+  await waitFor(
+    () =>
+      screen.queryByTestId("entry-known") !== null ||
+      screen.queryByTestId("entry-new") !== null ||
+      screen.queryByTestId("entry-lookup-error") !== null,
+  );
+}
+
+async function send() {
+  await fireEvent.press(screen.getByTestId("entry-send"));
+  await waitFor(
+    () =>
+      screen.queryByTestId("entry-done-step") !== null ||
+      screen.queryByTestId("entry-send-error") !== null,
+  );
+}
+
+const selected = (testID: string) =>
+  (screen.getByTestId(testID).props as { accessibilityState?: { selected?: boolean } })
+    .accessibilityState?.selected;
+
+describe("entry of a known vehicle (US3)", () => {
+  it("validates the typed plate, prefills the last destination and records the entry", async () => {
+    const { mock } = await start();
+    const vehiclesBefore = mock.visits.vehicles.size;
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    expect(screen.getByTestId("entry-flag-nophoto")).toBeOnTheScreen();
+    expect(screen.getByTestId("entry-validate")).toBeDisabled(); // FR-003
+
+    await typeAndValidate(" 1234567 123-16 ");
+    expect(screen.getByTestId("entry-plate-validated")).toHaveTextContent(KNOWN);
+    expect(screen.getByTestId("entry-known")).toBeOnTheScreen();
+    expect(selected("entry-bloc-5")).toBe(true);
+    expect(selected("entry-apartment-12")).toBe(true);
+    expect(screen.getByText("Historique (3)")).toBeOnTheScreen();
+
+    await send();
+    expect(screen.getByTestId("entry-done-detail")).toHaveTextContent(
+      `${KNOWN} · Bloc 05 · Apt 12`,
+    );
+    expect(mock.visits.vehicles.size).toBe(vehiclesBefore); // US3-3: no second vehicle
+    const record = await mock.api.lookupVehicle({ plate: KNOWN });
+    expect(record.status).toBe("present"); // US1-5
+    expect(record.openVisit?.entry).toMatchObject({ withoutPhoto: true, hasPhoto: false });
+  });
+
+  it("uses a changed destination for the new visit only (US3-2)", async () => {
+    const { mock } = await start();
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await typeAndValidate(KNOWN);
+    await fireEvent.press(screen.getByTestId("entry-bloc-7"));
+    await fireEvent.press(screen.getByTestId("entry-apartment-3"));
+    await send();
+    const record = await mock.api.lookupVehicle({ plate: KNOWN });
+    expect(record.openVisit).toMatchObject({ bloc: 7, apartment: 3 });
+    expect(record.history.slice(1).every((v) => v.bloc !== 7)).toBe(true);
+  });
+});
+
+describe("entry of a first visit (US1)", () => {
+  it("requires Bloc and Apartment, then records the visit with the photo", async () => {
+    const { mock } = await start();
+    await fireEvent.press(screen.getByTestId("stub-photo"));
+    await typeAndValidate("1111111.222.33");
+    expect(screen.getByTestId("entry-new")).toBeOnTheScreen();
+    expect(screen.getByTestId("entry-send")).toBeDisabled(); // FR-007
+    await fireEvent.press(screen.getByTestId("entry-bloc-3"));
+    expect(screen.getByTestId("entry-send")).toBeDisabled();
+    await fireEvent.press(screen.getByTestId("entry-apartment-41"));
+    await send();
+    expect(screen.getByTestId("entry-done-step")).toBeOnTheScreen();
+    const record = await mock.api.lookupVehicle({ plate: "1111111.222.33" });
+    expect(record.openVisit).toMatchObject({ bloc: 3, apartment: 41 });
+    expect(record.openVisit?.entry).toMatchObject({ hasPhoto: true, withoutPhoto: false });
+    expect(record.openVisit?.entry.guard.identifier).toBe("g01");
+  });
+
+  it("needs an explicit confirmation for a non-standard plate, then flags it (FR-004)", async () => {
+    const { mock } = await start();
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await fireEvent.changeText(screen.getByTestId("entry-plate"), "AB-123-CD");
+    expect(screen.getByTestId("entry-validate")).toBeDisabled();
+    await fireEvent.press(screen.getByTestId("entry-plate-confirm"));
+    await fireEvent.press(screen.getByTestId("entry-validate"));
+    await waitFor(() => screen.queryByTestId("entry-new") !== null);
+    expect(screen.getByTestId("entry-flag-nonstandard")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("entry-bloc-1"));
+    await fireEvent.press(screen.getByTestId("entry-apartment-1"));
+    await send();
+    const record = await mock.api.lookupVehicle({ plate: "AB.123.CD" });
+    expect(record.plateNonStandard).toBe(true);
+  });
+});
+
+describe("errors", () => {
+  it("keeps the same key on retry after a network error: one visit only", async () => {
+    const { mock } = await start();
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await typeAndValidate("2222222.333.44");
+    await fireEvent.press(screen.getByTestId("entry-bloc-2"));
+    await fireEvent.press(screen.getByTestId("entry-apartment-2"));
+    mock.setNetworkDown(true);
+    await send();
+    expect(screen.getByTestId("entry-send-error")).toHaveTextContent(
+      "Serveur injoignable. Vérifiez la connexion.",
+    );
+    mock.setNetworkDown(false);
+    await send();
+    expect(screen.getByTestId("entry-done-step")).toBeOnTheScreen();
+    const vehicle = mock.visits.vehicles.get("2222222.333.44");
+    expect(mock.visits.visits.filter((v) => v.vehicleId === vehicle?.id)).toHaveLength(1);
+  });
+
+  it("says when the vehicle already has an open visit (handled further by T021)", async () => {
+    await start();
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await typeAndValidate(PRESENT);
+    await send();
+    expect(screen.getByTestId("entry-send-error")).toHaveTextContent(
+      "Ce véhicule a déjà une visite en cours.",
+    );
+  });
+
+  it("starts a new entry or goes home after recording", async () => {
+    const { onHome } = await start();
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await typeAndValidate(KNOWN);
+    await send();
+    await fireEvent.press(screen.getByTestId("entry-another"));
+    expect(screen.getByTestId("stub-photo")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await typeAndValidate("3333333.444.55");
+    await fireEvent.press(screen.getByTestId("entry-bloc-4"));
+    await fireEvent.press(screen.getByTestId("entry-apartment-4"));
+    await send();
+    await fireEvent.press(screen.getByTestId("entry-home"));
+    expect(onHome).toHaveBeenCalled();
+  });
+});
