@@ -22,7 +22,7 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — **Batch 2** (with 004:T001, 005:T001; does not wait for 002's backend) — Freeze `contracts/monitoring.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/{monitoring,search,review}.ts`, optional `Movement.photo` / `photoDeleted`, `signed-url` role marker, new error codes, permission rows → next contract minor version (merge order) · deps: 002:T001 · review: all three
+- [X] T001 @Elhassane — **Batch 2** (with 004:T001, 005:T001; does not wait for 002's backend) — Freeze `contracts/monitoring.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/{monitoring,search,review}.ts`, optional `Movement.photo` / `photoDeleted`, `signed-url` role marker, new error codes, permission rows → next contract minor version (merge order) · deps: 002:T001 · review: all three
 
 ## Before freeze
 

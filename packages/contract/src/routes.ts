@@ -2,10 +2,36 @@
 // OpenAPI document (openapi.ts) and the typed client (client.ts) are all derived from it.
 import type { z } from "zod";
 
+import {
+  BlocNumberParams,
+  ChangeOwnPasswordRequest,
+  CreateGuardRequest,
+  GuardAccount,
+  GuardIdParams,
+  GuardList,
+  ResetGuardPasswordRequest,
+  UpdateBlocRequest,
+} from "./admin";
 import { GuardLoginRequest, LoginResponse, SessionInfo, SupervisorLoginRequest } from "./auth";
-import { BlocList } from "./blocs";
+import { Bloc, BlocList } from "./blocs";
 import { CallRequest } from "./calls";
 import { Problem } from "./errors";
+import {
+  MonitoringSummary,
+  PhotoIdParams,
+  PhotoQuery,
+  ResolveReviewItemRequest,
+  ReviewItem,
+  ReviewItemIdParams,
+  ReviewItemList,
+  ReviewItemsQuery,
+  SearchResult,
+  VehicleHistory,
+  VehicleIdParams,
+  VisitIdParams,
+  VisitSearch,
+} from "./monitoring";
+import { QuarantinedItemDetail, QuarantinedItemIdParams } from "./quarantine";
 import {
   EntryRequest,
   ExitRequest,
@@ -19,25 +45,36 @@ import {
 
 export const BASE_PATH = "/v1";
 
-/** `anonymous` = no session needed (login routes); everything else needs a bearer token. */
-export type RouteRole = "anonymous" | "guard" | "supervisor";
+/**
+ * `anonymous` = no session needed (login routes); `signed-url` = no bearer token, authorised by a
+ * short-lived signature in the query (photo files, batch 2 Q7); everything else needs a bearer token.
+ */
+export type RouteRole = "anonymous" | "guard" | "supervisor" | "signed-url";
 
 export interface RouteResponse {
   description: string;
   /** Success body; problem+json bodies are implied for error statuses (>= 400). */
   schema?: z.ZodType;
+  /** Non-JSON success body, e.g. `image/jpeg` for photos. */
+  mediaType?: string;
 }
 
 export interface RouteDef {
   operationId: string;
-  method: "GET" | "POST";
-  /** Relative to BASE_PATH. */
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  /** Relative to BASE_PATH; path parameters as `{name}`. */
   path: string;
   summary: string;
   roles: readonly RouteRole[];
-  feature: "001" | "002";
+  feature: "001" | "002" | "003" | "004" | "005";
+  /** Path parameters (`{name}` in `path`). */
+  params?: z.ZodType;
+  /** Query-string parameters. */
+  query?: z.ZodType;
   request?: { json: z.ZodType } | { multipart: z.ZodType };
   responses: Readonly<Record<number, RouteResponse>>;
+  /** Still reachable while the session is restricted by mustChangePassword (feature 004, Q4). */
+  allowedWhenRestricted?: boolean;
 }
 
 const problem = (description: string): RouteResponse => ({ description, schema: Problem });
@@ -75,6 +112,7 @@ export const routes = {
   },
   getSession: {
     operationId: "getSession",
+    allowedWhenRestricted: true,
     method: "GET",
     path: "/auth/session",
     summary: "Current session (also used by the apps at start-up)",
@@ -87,6 +125,7 @@ export const routes = {
   },
   logout: {
     operationId: "logout",
+    allowedWhenRestricted: true,
     method: "POST",
     path: "/auth/logout",
     summary: "End the current session",
@@ -176,6 +215,236 @@ export const routes = {
     responses: {
       201: { description: "Recorded" },
       200: { description: "Idempotent replay" },
+    },
+  },
+  // 003 Monitoring, search & history (supervisor)
+  getMonitoringSummary: {
+    operationId: "getMonitoringSummary",
+    method: "GET",
+    path: "/monitoring/summary",
+    summary:
+      "Vehicles present, entries today, open review items (ETag = version; If-None-Match gives 304)",
+    roles: ["supervisor"],
+    feature: "003",
+    responses: {
+      200: { description: "Current figures", schema: MonitoringSummary },
+      304: { description: "Unchanged since If-None-Match" },
+    },
+  },
+  searchVisits: {
+    operationId: "searchVisits",
+    method: "POST",
+    path: "/visits/search",
+    summary: "Search visits with combinable filters (plate input normalized by the server, Q1)",
+    roles: ["supervisor"],
+    feature: "003",
+    request: { json: VisitSearch },
+    responses: {
+      200: { description: "One page of results", schema: SearchResult },
+      400: problem("SEARCH_INVALID"),
+    },
+  },
+  getVehicleHistory: {
+    operationId: "getVehicleHistory",
+    method: "GET",
+    path: "/vehicles/{vehicleId}",
+    summary: "Complete history of a vehicle with photo links",
+    roles: ["supervisor"],
+    feature: "003",
+    params: VehicleIdParams,
+    responses: {
+      200: {
+        description: "History (visits [] for an exit-without-entry vehicle, Q2)",
+        schema: VehicleHistory,
+      },
+      404: problem("VEHICLE_NOT_FOUND"),
+    },
+  },
+  deleteVehicleHistory: {
+    operationId: "deleteVehicleHistory",
+    method: "DELETE",
+    path: "/vehicles/{vehicleId}",
+    summary: "Delete a vehicle's whole history (visits, photos, events, calls)",
+    roles: ["supervisor"],
+    feature: "003",
+    params: VehicleIdParams,
+    responses: { 204: { description: "Deleted" }, 404: problem("VEHICLE_NOT_FOUND") },
+  },
+  deleteVisit: {
+    operationId: "deleteVisit",
+    method: "DELETE",
+    path: "/visits/{visitId}",
+    summary: "Delete one visit with its photos",
+    roles: ["supervisor"],
+    feature: "003",
+    params: VisitIdParams,
+    responses: { 204: { description: "Deleted" }, 404: problem("VISIT_NOT_FOUND") },
+  },
+  getPhoto: {
+    operationId: "getPhoto",
+    method: "GET",
+    path: "/photos/{photoId}",
+    summary: "Photo file, authorised by a short-lived signature (no bearer token)",
+    roles: ["signed-url"],
+    feature: "003",
+    params: PhotoIdParams,
+    query: PhotoQuery,
+    responses: {
+      200: { description: "JPEG (private, max-age 600)", mediaType: "image/jpeg" },
+      403: problem("SIGNATURE_INVALID or expired"),
+      404: problem("PHOTO_NOT_FOUND (also after deletion)"),
+    },
+  },
+  deletePhoto: {
+    operationId: "deletePhoto",
+    method: "DELETE",
+    path: "/photos/{photoId}",
+    summary: "Delete one photo (the visit then shows « photo supprimée »)",
+    roles: ["supervisor"],
+    feature: "003",
+    params: PhotoIdParams,
+    responses: { 204: { description: "Deleted" }, 404: problem("PHOTO_NOT_FOUND") },
+  },
+  listReviewItems: {
+    operationId: "listReviewItems",
+    method: "GET",
+    path: "/review-items",
+    summary: "« À vérifier »: flagged items (open by default)",
+    roles: ["supervisor"],
+    feature: "003",
+    query: ReviewItemsQuery,
+    responses: { 200: { description: "One page of items", schema: ReviewItemList } },
+  },
+  resolveReviewItem: {
+    operationId: "resolveReviewItem",
+    method: "POST",
+    path: "/review-items/{id}/resolve",
+    summary: "Mark a flagged item resolved, with an optional note (idempotent)",
+    roles: ["supervisor"],
+    feature: "003",
+    params: ReviewItemIdParams,
+    request: { json: ResolveReviewItemRequest },
+    responses: {
+      200: { description: "Resolved", schema: ReviewItem },
+      404: problem("REVIEW_ITEM_NOT_FOUND"),
+    },
+  },
+
+  // 004 Administration & contacts
+  changeOwnPassword: {
+    operationId: "changeOwnPassword",
+    method: "POST",
+    path: "/auth/password",
+    summary: "Change own password (guard while mustChangePassword, or supervisor)",
+    roles: ["guard", "supervisor"],
+    feature: "004",
+    allowedWhenRestricted: true,
+    request: { json: ChangeOwnPasswordRequest },
+    responses: {
+      204: { description: "Changed; other sessions of the account ended" },
+      400: problem("PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED"),
+      403: problem("FORBIDDEN_ROLE: guard without mustChangePassword"),
+    },
+  },
+  listGuards: {
+    operationId: "listGuards",
+    method: "GET",
+    path: "/guards",
+    summary: "Guard accounts with active count, limit and lock state",
+    roles: ["supervisor"],
+    feature: "004",
+    responses: { 200: { description: "Guards", schema: GuardList } },
+  },
+  createGuard: {
+    operationId: "createGuard",
+    method: "POST",
+    path: "/guards",
+    summary: "Create a guard account (the guard must change the initial password)",
+    roles: ["supervisor"],
+    feature: "004",
+    request: { json: CreateGuardRequest },
+    responses: {
+      201: { description: "Created", schema: GuardAccount },
+      400: problem("VALIDATION_FAILED, PASSWORD_POLICY"),
+      409: problem("IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT"),
+    },
+  },
+  resetGuardPassword: {
+    operationId: "resetGuardPassword",
+    method: "PUT",
+    path: "/guards/{guardId}/password",
+    summary: "Set a new password for a guard (must change it; sessions revoked; lock cleared)",
+    roles: ["supervisor"],
+    feature: "004",
+    params: GuardIdParams,
+    request: { json: ResetGuardPasswordRequest },
+    responses: {
+      204: { description: "Effective immediately" },
+      400: problem("PASSWORD_POLICY"),
+      404: problem("GUARD_NOT_FOUND"),
+    },
+  },
+  deactivateGuard: {
+    operationId: "deactivateGuard",
+    method: "POST",
+    path: "/guards/{guardId}/deactivate",
+    summary: "Deactivate a guard (idempotent; sessions ended)",
+    roles: ["supervisor"],
+    feature: "004",
+    params: GuardIdParams,
+    responses: { 204: { description: "Deactivated" }, 404: problem("GUARD_NOT_FOUND") },
+  },
+  reactivateGuard: {
+    operationId: "reactivateGuard",
+    method: "POST",
+    path: "/guards/{guardId}/reactivate",
+    summary: "Reactivate a guard (idempotent)",
+    roles: ["supervisor"],
+    feature: "004",
+    params: GuardIdParams,
+    responses: {
+      204: { description: "Reactivated" },
+      404: problem("GUARD_NOT_FOUND"),
+      409: problem("ACTIVE_GUARD_LIMIT"),
+    },
+  },
+  unlockGuard: {
+    operationId: "unlockGuard",
+    method: "POST",
+    path: "/guards/{guardId}/unlock",
+    summary: "Unlock a locked guard before the 15 minutes are over (idempotent)",
+    roles: ["supervisor"],
+    feature: "004",
+    params: GuardIdParams,
+    responses: { 204: { description: "Unlocked" }, 404: problem("GUARD_NOT_FOUND") },
+  },
+  updateBloc: {
+    operationId: "updateBloc",
+    method: "PATCH",
+    path: "/blocs/{number}",
+    summary: "Change a Bloc's representative name and/or phone (used at once by the guards)",
+    roles: ["supervisor"],
+    feature: "004",
+    params: BlocNumberParams,
+    request: { json: UpdateBlocRequest },
+    responses: {
+      200: { description: "Updated Bloc", schema: Bloc },
+      400: problem("PHONE_INVALID, VALIDATION_FAILED"),
+    },
+  },
+
+  // 005 Offline sync (002's endpoints are reused unchanged)
+  getQuarantinedItem: {
+    operationId: "getQuarantinedItem",
+    method: "GET",
+    path: "/quarantined-items/{id}",
+    summary: "Detail of an item quarantined at sync (resolution screen)",
+    roles: ["supervisor"],
+    feature: "005",
+    params: QuarantinedItemIdParams,
+    responses: {
+      200: { description: "The quarantined item", schema: QuarantinedItemDetail },
+      404: problem("QUARANTINED_ITEM_NOT_FOUND"),
     },
   },
 } as const satisfies Record<string, RouteDef>;

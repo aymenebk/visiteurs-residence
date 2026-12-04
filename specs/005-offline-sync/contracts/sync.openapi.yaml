@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info:
+  title: Suivi & Gestion Visiteurs API — Offline sync (feature 005)
+  version: 1.1.0-draft
+  description: |
+    Additive extension. 005 reuses 002's entry, exit and call endpoints unchanged (see sync.md);
+    this file holds the one endpoint 005 adds. Frozen with batch 2 (003 + 004 + 005).
+paths:
+  /quarantined-items/{id}:
+    get:
+      operationId: getQuarantinedItem
+      summary: Detail of an item quarantined at sync (resolution screen, Gestion Visiteurs)
+      x-roles: [supervisor]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The quarantined item, its original data, photo links and refusal reason
+        '404': { description: QUARANTINED_ITEM_NOT_FOUND }

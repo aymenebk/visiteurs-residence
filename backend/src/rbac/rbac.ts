@@ -42,7 +42,8 @@ export function registerRbac(app: FastifyInstance, deps: { db: Db; config: Confi
     const path = relative(request.routeOptions.url ?? "");
     if (path === null) return;
     const roles = permissions[routeKey(request.method, path)];
-    if (!roles || roles.includes("anonymous")) return;
+    // Signed-URL routes (003 photos) take no bearer token: the handler checks the signature.
+    if (!roles || roles.includes("anonymous") || roles.includes("signed-url")) return;
 
     const header = request.headers.authorization;
     const token = header?.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined;

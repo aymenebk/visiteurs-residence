@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Suivi & Gestion Visiteurs API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Generated from packages/contract — do not edit by hand (npm run openapi:generate -w packages/contract). Errors are RFC 9457 problem+json with a stable `code`; response enums are open (clients accept unknown values)."
   },
   "servers": [
@@ -18,6 +18,18 @@
     {
       "name": "002",
       "description": "Vehicle entry & exit"
+    },
+    {
+      "name": "003",
+      "description": "Monitoring, search & history"
+    },
+    {
+      "name": "004",
+      "description": "Account administration & contacts"
+    },
+    {
+      "name": "005",
+      "description": "Offline sync"
     }
   ],
   "paths": {
@@ -160,7 +172,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -221,7 +233,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -282,7 +294,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -459,7 +471,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -520,7 +532,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -581,7 +593,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -646,6 +658,7 @@
           "guard",
           "supervisor"
         ],
+        "x-allowed-when-restricted": true,
         "responses": {
           "200": {
             "description": "Session is usable",
@@ -736,7 +749,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -801,6 +814,7 @@
           "guard",
           "supervisor"
         ],
+        "x-allowed-when-restricted": true,
         "responses": {
           "204": {
             "description": "Session ended"
@@ -825,7 +839,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -1286,7 +1300,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -1791,7 +1805,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -1852,7 +1866,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -1913,7 +1927,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -2306,7 +2320,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -2367,7 +2381,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -2428,7 +2442,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY."
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
                     },
                     "detail": {
                       "type": "string"
@@ -2825,6 +2839,3291 @@
           },
           "201": {
             "description": "Recorded"
+          }
+        }
+      }
+    },
+    "/monitoring/summary": {
+      "get": {
+        "operationId": "getMonitoringSummary",
+        "summary": "Vehicles present, entries today, open review items (ETag = version; If-None-Match gives 304)",
+        "tags": [
+          "003"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current figures",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "presentCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "entriesToday": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "reviewOpenCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "presentCount",
+                    "entriesToday",
+                    "reviewOpenCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged since If-None-Match"
+          }
+        }
+      }
+    },
+    "/visits/search": {
+      "post": {
+        "operationId": "searchVisits",
+        "summary": "Search visits with combinable filters (plate input normalized by the server, Q1)",
+        "tags": [
+          "003"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enteredFrom": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "enteredTo": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "exitedFrom": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "exitedTo": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "plateContains": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "bloc": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 11
+                  },
+                  "apartment": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 42
+                  },
+                  "guardId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "present",
+                      "exited"
+                    ]
+                  },
+                  "presentForMoreThanHours": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "flags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "without_photo",
+                        "nonstandard_plate",
+                        "closed_on_reentry",
+                        "offline"
+                      ]
+                    }
+                  },
+                  "cursor": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One page of results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "vehicleId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "plate": {
+                            "type": "string"
+                          },
+                          "plateNonStandard": {
+                            "type": "boolean"
+                          },
+                          "bloc": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 11
+                          },
+                          "apartment": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 42
+                          },
+                          "entry": {
+                            "type": "object",
+                            "properties": {
+                              "at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              "guard": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "identifier": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "identifier"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "offline": {
+                                "type": "boolean"
+                              },
+                              "withoutPhoto": {
+                                "type": "boolean"
+                              },
+                              "hasPhoto": {
+                                "type": "boolean"
+                              },
+                              "photo": {
+                                "type": "object",
+                                "properties": {
+                                  "thumbUrl": {
+                                    "type": "string"
+                                  },
+                                  "fullUrl": {
+                                    "type": "string"
+                                  },
+                                  "expiresAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  }
+                                },
+                                "required": [
+                                  "thumbUrl",
+                                  "fullUrl",
+                                  "expiresAt"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "photoDeleted": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "at",
+                              "guard",
+                              "offline",
+                              "withoutPhoto",
+                              "hasPhoto"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "exit": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  },
+                                  "guard": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "identifier": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "identifier"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "offline": {
+                                    "type": "boolean"
+                                  },
+                                  "withoutPhoto": {
+                                    "type": "boolean"
+                                  },
+                                  "hasPhoto": {
+                                    "type": "boolean"
+                                  },
+                                  "photo": {
+                                    "type": "object",
+                                    "properties": {
+                                      "thumbUrl": {
+                                        "type": "string"
+                                      },
+                                      "fullUrl": {
+                                        "type": "string"
+                                      },
+                                      "expiresAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                      }
+                                    },
+                                    "required": [
+                                      "thumbUrl",
+                                      "fullUrl",
+                                      "expiresAt"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "photoDeleted": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "guard",
+                                  "offline",
+                                  "withoutPhoto",
+                                  "hasPhoto"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "closedOnReentry": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "vehicleId",
+                          "plate",
+                          "plateNonStandard",
+                          "bloc",
+                          "apartment",
+                          "entry",
+                          "exit",
+                          "closedOnReentry"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "items",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SEARCH_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vehicles/{vehicleId}": {
+      "get": {
+        "operationId": "getVehicleHistory",
+        "summary": "Complete history of a vehicle with photo links",
+        "tags": [
+          "003"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicleId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "200": {
+            "description": "History (visits [] for an exit-without-entry vehicle, Q2)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "vehicleId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "plate": {
+                      "type": "string"
+                    },
+                    "plateNonStandard": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Vehicle status. Known values: present, exited."
+                    },
+                    "visits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "vehicleId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "plate": {
+                            "type": "string"
+                          },
+                          "plateNonStandard": {
+                            "type": "boolean"
+                          },
+                          "bloc": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 11
+                          },
+                          "apartment": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 42
+                          },
+                          "entry": {
+                            "type": "object",
+                            "properties": {
+                              "at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              "guard": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "identifier": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "identifier"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "offline": {
+                                "type": "boolean"
+                              },
+                              "withoutPhoto": {
+                                "type": "boolean"
+                              },
+                              "hasPhoto": {
+                                "type": "boolean"
+                              },
+                              "photo": {
+                                "type": "object",
+                                "properties": {
+                                  "thumbUrl": {
+                                    "type": "string"
+                                  },
+                                  "fullUrl": {
+                                    "type": "string"
+                                  },
+                                  "expiresAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  }
+                                },
+                                "required": [
+                                  "thumbUrl",
+                                  "fullUrl",
+                                  "expiresAt"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "photoDeleted": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "at",
+                              "guard",
+                              "offline",
+                              "withoutPhoto",
+                              "hasPhoto"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "exit": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  },
+                                  "guard": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "identifier": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "identifier"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "offline": {
+                                    "type": "boolean"
+                                  },
+                                  "withoutPhoto": {
+                                    "type": "boolean"
+                                  },
+                                  "hasPhoto": {
+                                    "type": "boolean"
+                                  },
+                                  "photo": {
+                                    "type": "object",
+                                    "properties": {
+                                      "thumbUrl": {
+                                        "type": "string"
+                                      },
+                                      "fullUrl": {
+                                        "type": "string"
+                                      },
+                                      "expiresAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                      }
+                                    },
+                                    "required": [
+                                      "thumbUrl",
+                                      "fullUrl",
+                                      "expiresAt"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "photoDeleted": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "guard",
+                                  "offline",
+                                  "withoutPhoto",
+                                  "hasPhoto"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "closedOnReentry": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "vehicleId",
+                          "plate",
+                          "plateNonStandard",
+                          "bloc",
+                          "apartment",
+                          "entry",
+                          "exit",
+                          "closedOnReentry"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "exitsWithoutEntry": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "plate": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "guard": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "identifier": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "identifier"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "photo": {
+                            "type": "object",
+                            "properties": {
+                              "thumbUrl": {
+                                "type": "string"
+                              },
+                              "fullUrl": {
+                                "type": "string"
+                              },
+                              "expiresAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              }
+                            },
+                            "required": [
+                              "thumbUrl",
+                              "fullUrl",
+                              "expiresAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "plate",
+                          "at",
+                          "guard"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "guard": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "identifier": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "identifier"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "bloc": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 11
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "guard",
+                          "bloc",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "vehicleId",
+                    "plate",
+                    "plateNonStandard",
+                    "status",
+                    "visits",
+                    "exitsWithoutEntry",
+                    "calls"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "VEHICLE_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteVehicleHistory",
+        "summary": "Delete a vehicle's whole history (visits, photos, events, calls)",
+        "tags": [
+          "003"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicleId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "VEHICLE_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/visits/{visitId}": {
+      "delete": {
+        "operationId": "deleteVisit",
+        "summary": "Delete one visit with its photos",
+        "tags": [
+          "003"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "visitId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "VISIT_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/photos/{photoId}": {
+      "get": {
+        "operationId": "getPhoto",
+        "summary": "Photo file, authorised by a short-lived signature (no bearer token)",
+        "tags": [
+          "003"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photoId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "v",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "thumb",
+                "full"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "exp",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "in": "query",
+            "name": "sig",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "x-roles": [
+          "signed-url"
+        ],
+        "responses": {
+          "200": {
+            "description": "JPEG (private, max-age 600)",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "image/jpeg"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SIGNATURE_INVALID or expired",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PHOTO_NOT_FOUND (also after deletion)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePhoto",
+        "summary": "Delete one photo (the visit then shows « photo supprimée »)",
+        "tags": [
+          "003"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photoId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "PHOTO_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/review-items": {
+      "get": {
+        "operationId": "listReviewItems",
+        "summary": "« À vérifier »: flagged items (open by default)",
+        "tags": [
+          "003"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "resolved"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "Flagged item type. Known values: visit_without_photo, exit_without_entry, nonstandard_plate, closed_on_reentry, offline_clock_drift, sync_quarantined."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "resolvedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "ref": {
+                            "type": "object",
+                            "properties": {
+                              "visitId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "vehicleId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "eventId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quarantineId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "visitId",
+                              "vehicleId",
+                              "eventId",
+                              "quarantineId"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "createdAt",
+                          "resolvedAt",
+                          "note",
+                          "ref"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/review-items/{id}/resolve": {
+      "post": {
+        "operationId": "resolveReviewItem",
+        "summary": "Mark a flagged item resolved, with an optional note (idempotent)",
+        "tags": [
+          "003"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resolved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Flagged item type. Known values: visit_without_photo, exit_without_entry, nonstandard_plate, closed_on_reentry, offline_clock_drift, sync_quarantined."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "resolvedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "note": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ref": {
+                      "type": "object",
+                      "properties": {
+                        "visitId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "vehicleId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "eventId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quarantineId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "visitId",
+                        "vehicleId",
+                        "eventId",
+                        "quarantineId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "createdAt",
+                    "resolvedAt",
+                    "note",
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_ITEM_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password": {
+      "post": {
+        "operationId": "changeOwnPassword",
+        "summary": "Change own password (guard while mustChangePassword, or supervisor)",
+        "tags": [
+          "004"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "guard",
+          "supervisor"
+        ],
+        "x-allowed-when-restricted": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "currentPassword",
+                  "newPassword"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Changed; other sessions of the account ended"
+          },
+          "400": {
+            "description": "PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE: guard without mustChangePassword",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/guards": {
+      "get": {
+        "operationId": "listGuards",
+        "summary": "Guard accounts with active count, limit and lock state",
+        "tags": [
+          "004"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "200": {
+            "description": "Guards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "activeCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "activeLimit": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "identifier": {
+                            "type": "string"
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "mustChangePassword": {
+                            "type": "boolean"
+                          },
+                          "lock": {
+                            "type": "object",
+                            "properties": {
+                              "locked": {
+                                "type": "boolean"
+                              },
+                              "lockedUntil": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "failedCount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "locked",
+                              "lockedUntil",
+                              "failedCount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "deactivatedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "identifier",
+                          "active",
+                          "mustChangePassword",
+                          "lock",
+                          "createdAt",
+                          "deactivatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "activeCount",
+                    "activeLimit",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGuard",
+        "summary": "Create a guard account (the guard must change the initial password)",
+        "tags": [
+          "004"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "identifier": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._-]{1,32}$"
+                  },
+                  "initialPassword": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "identifier",
+                  "initialPassword"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "identifier": {
+                      "type": "string"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "mustChangePassword": {
+                      "type": "boolean"
+                    },
+                    "lock": {
+                      "type": "object",
+                      "properties": {
+                        "locked": {
+                          "type": "boolean"
+                        },
+                        "lockedUntil": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "failedCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "locked",
+                        "lockedUntil",
+                        "failedCount"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "deactivatedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "identifier",
+                    "active",
+                    "mustChangePassword",
+                    "lock",
+                    "createdAt",
+                    "deactivatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED, PASSWORD_POLICY",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/guards/{guardId}/password": {
+      "put": {
+        "operationId": "resetGuardPassword",
+        "summary": "Set a new password for a guard (must change it; sessions revoked; lock cleared)",
+        "tags": [
+          "004"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "guardId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "newPassword"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Effective immediately"
+          },
+          "400": {
+            "description": "PASSWORD_POLICY",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GUARD_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/guards/{guardId}/deactivate": {
+      "post": {
+        "operationId": "deactivateGuard",
+        "summary": "Deactivate a guard (idempotent; sessions ended)",
+        "tags": [
+          "004"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "guardId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "204": {
+            "description": "Deactivated"
+          },
+          "404": {
+            "description": "GUARD_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/guards/{guardId}/reactivate": {
+      "post": {
+        "operationId": "reactivateGuard",
+        "summary": "Reactivate a guard (idempotent)",
+        "tags": [
+          "004"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "guardId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "204": {
+            "description": "Reactivated"
+          },
+          "404": {
+            "description": "GUARD_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ACTIVE_GUARD_LIMIT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/guards/{guardId}/unlock": {
+      "post": {
+        "operationId": "unlockGuard",
+        "summary": "Unlock a locked guard before the 15 minutes are over (idempotent)",
+        "tags": [
+          "004"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "guardId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "204": {
+            "description": "Unlocked"
+          },
+          "404": {
+            "description": "GUARD_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/blocs/{number}": {
+      "patch": {
+        "operationId": "updateBloc",
+        "summary": "Change a Bloc's representative name and/or phone (used at once by the guards)",
+        "tags": [
+          "004"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "representativeName": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "representativePhone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated Bloc",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "number": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 11
+                    },
+                    "representativeName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "representativePhone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "number",
+                    "representativeName",
+                    "representativePhone"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "PHONE_INVALID, VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quarantined-items/{id}": {
+      "get": {
+        "operationId": "getQuarantinedItem",
+        "summary": "Detail of an item quarantined at sync (resolution screen)",
+        "tags": [
+          "005"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserInteraction"
+          }
+        ],
+        "x-roles": [
+          "supervisor"
+        ],
+        "responses": {
+          "200": {
+            "description": "The quarantined item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "Kind of item. Known values: entry, exit."
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "payload": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "madeBy": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "identifier": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "identifier"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "submittedBy": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "identifier": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "identifier"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "capturedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "receivedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "clockOffsetSeconds": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "photo": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "thumbUrl": {
+                              "type": "string"
+                            },
+                            "fullUrl": {
+                              "type": "string"
+                            },
+                            "expiresAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            }
+                          },
+                          "required": [
+                            "thumbUrl",
+                            "fullUrl",
+                            "expiresAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reviewItemId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "reason",
+                    "payload",
+                    "madeBy",
+                    "submittedBy",
+                    "capturedAt",
+                    "receivedAt",
+                    "photo",
+                    "reviewItemId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QUARANTINED_ITEM_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Stable error code. Known values: VALIDATION_FAILED, INVALID_CREDENTIALS, ACCOUNT_TEMPORARILY_LOCKED, LOGIN_THROTTLED, UNAUTHENTICATED, SESSION_EXPIRED, SESSION_REVOKED, FORBIDDEN_ROLE, INTERNAL_ERROR, VEHICLE_NOT_FOUND, VISIT_ALREADY_OPEN, NO_OPEN_VISIT, PLATE_NONSTANDARD_UNCONFIRMED, PHOTO_REQUIRED, PHOTO_INVALID, IDEMPOTENCY_KEY_REUSED, ATTRIBUTION_REJECTED, EXIT_BEFORE_ENTRY, VISIT_NOT_FOUND, PHOTO_NOT_FOUND, REVIEW_ITEM_NOT_FOUND, SIGNATURE_INVALID, SEARCH_INVALID, PASSWORD_CHANGE_REQUIRED, PASSWORD_POLICY, CURRENT_PASSWORD_WRONG, PASSWORD_UNCHANGED, IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT, GUARD_NOT_FOUND, PHONE_INVALID, GUARD_INACTIVE, QUARANTINED_ITEM_NOT_FOUND."
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
           }
         }
       }

@@ -45,8 +45,25 @@ function requestBody(route: RouteDef): Json | undefined {
   };
 }
 
+/** Path or query parameters from a Zod object schema. */
+function parameters(schema: z.ZodType | undefined, location: "path" | "query"): Json[] {
+  if (!schema) return [];
+  const json = toJsonSchema(schema, "input") as {
+    properties?: Record<string, Json>;
+    required?: string[];
+  };
+  return Object.entries(json.properties ?? {}).map(([name, property]) => ({
+    in: location,
+    name,
+    required: location === "path" || (json.required ?? []).includes(name),
+    schema: property,
+  }));
+}
+
 function operation(route: RouteDef): Json {
   const isPublic = route.roles.includes("anonymous");
+  const isSigned = route.roles.includes("signed-url");
+  const needsBearer = !isPublic && !isSigned;
   const responses: Json = {};
   for (const [status, response] of Object.entries(route.responses)) {
     const mediaType = Number(status) >= 400 ? PROBLEM_MEDIA_TYPE : "application/json";
@@ -55,15 +72,28 @@ function operation(route: RouteDef): Json {
       ...(response.schema && {
         content: { [mediaType]: { schema: toJsonSchema(response.schema, "output") } },
       }),
+      ...(response.mediaType && {
+        content: {
+          [response.mediaType]: {
+            schema: { type: "string", contentMediaType: response.mediaType },
+          },
+        },
+      }),
     };
   }
+  const params = [
+    ...parameters(route.params, "path"),
+    ...parameters(route.query, "query"),
+    ...(needsBearer ? [{ $ref: "#/components/parameters/UserInteraction" }] : []),
+  ];
   return {
     operationId: route.operationId,
     summary: route.summary,
     tags: [route.feature],
-    security: isPublic ? [] : [{ bearer: [] }],
-    ...(!isPublic && { parameters: [{ $ref: "#/components/parameters/UserInteraction" }] }),
+    security: needsBearer ? [{ bearer: [] }] : [],
+    ...(params.length > 0 && { parameters: params }),
     "x-roles": route.roles,
+    ...(route.allowedWhenRestricted && { "x-allowed-when-restricted": true }),
     ...(route.request && { requestBody: requestBody(route) }),
     responses,
   };
@@ -87,6 +117,9 @@ export function buildOpenApi(): Json {
     tags: [
       { name: "001", description: "Authentication & RBAC" },
       { name: "002", description: "Vehicle entry & exit" },
+      { name: "003", description: "Monitoring, search & history" },
+      { name: "004", description: "Account administration & contacts" },
+      { name: "005", description: "Offline sync" },
     ],
     paths,
     components: {

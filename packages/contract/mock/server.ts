@@ -4,7 +4,8 @@
 import multipart from "@fastify/multipart";
 import Fastify, { type FastifyInstance } from "fastify";
 
-import { BASE_PATH, routeList } from "../src/routes";
+import { findRoute } from "../src/permissions";
+import { BASE_PATH } from "../src/routes";
 import { authenticate, registerAuthRoutes } from "./auth";
 import { sendProblem } from "./problem";
 import { MockState, type MockConfig } from "./state";
@@ -22,11 +23,15 @@ export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
   const state = new MockState(config);
   const app = Fastify({ logger: false });
 
-  // Deny by default, from the contract's route table (research R-8).
-  const routeByKey = new Map(routeList.map((r) => [`${r.method} ${BASE_PATH}${r.path}`, r]));
+  // Deny by default, from the contract's route table (research R-8). findRoute accepts Fastify's
+  // `:param` form, so routes with path parameters are checked too. Signed-URL routes (photos)
+  // take no bearer token: the route itself checks the signature.
   app.addHook("preHandler", async (request, reply) => {
-    const route = routeByKey.get(`${request.method} ${request.routeOptions.url ?? ""}`);
-    if (!route || route.roles.includes("anonymous")) return;
+    const url = request.routeOptions.url ?? "";
+    const route = url.startsWith(BASE_PATH)
+      ? findRoute(request.method, url.slice(BASE_PATH.length))
+      : undefined;
+    if (!route || route.roles.includes("anonymous") || route.roles.includes("signed-url")) return;
     const session = authenticate(state, request, reply);
     if (!session) return reply;
     if (!route.roles.includes(session.role)) return sendProblem(reply, 403, "FORBIDDEN_ROLE");

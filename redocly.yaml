@@ -23,5 +23,7 @@ apis:
     root: specs/003-monitoring-search-history/contracts/monitoring.openapi.yaml
   004-admin:
     root: specs/004-account-admin-contacts/contracts/admin.openapi.yaml
+  005-sync:
+    root: specs/005-offline-sync/contracts/sync.openapi.yaml
   006-exports:
     root: specs/006-reports-exports/contracts/exports.openapi.yaml

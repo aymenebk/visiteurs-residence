@@ -8,6 +8,7 @@ info:
 paths:
   /auth/password:
     post:
+      operationId: changeOwnPassword
       summary: Change own password (guard with mustChangePassword, or supervisor)
       x-roles: [guard, supervisor]
       x-allowed-when-restricted: true
@@ -27,6 +28,7 @@ paths:
         '403': { description: 'FORBIDDEN_ROLE — guard without mustChangePassword (the CDC gives guards no self-service change)' }
   /guards:
     get:
+      operationId: listGuards
       x-roles: [supervisor]
       responses:
         '200':
@@ -41,6 +43,7 @@ paths:
                   activeLimit: { type: integer, const: 10 }
                   items: { type: array, items: { $ref: '#/components/schemas/GuardAccount' } }
     post:
+      operationId: createGuard
       x-roles: [supervisor]
       requestBody:
         required: true
@@ -58,6 +61,7 @@ paths:
         '409': { description: 'IDENTIFIER_TAKEN, ACTIVE_GUARD_LIMIT' }
   /guards/{guardId}/password:
     put:
+      operationId: resetGuardPassword
       summary: Responsable sets a new password for a guard (mustChangePassword becomes true)
       x-roles: [supervisor]
       parameters: [ { $ref: '#/components/parameters/GuardId' } ]
@@ -76,6 +80,7 @@ paths:
         '404': { description: GUARD_NOT_FOUND }
   /guards/{guardId}/deactivate:
     post:
+      operationId: deactivateGuard
       x-roles: [supervisor]
       parameters: [ { $ref: '#/components/parameters/GuardId' } ]
       responses:
@@ -83,6 +88,7 @@ paths:
         '404': { description: GUARD_NOT_FOUND }
   /guards/{guardId}/reactivate:
     post:
+      operationId: reactivateGuard
       x-roles: [supervisor]
       parameters: [ { $ref: '#/components/parameters/GuardId' } ]
       responses:
@@ -91,6 +97,7 @@ paths:
         '409': { description: ACTIVE_GUARD_LIMIT }
   /guards/{guardId}/unlock:
     post:
+      operationId: unlockGuard
       x-roles: [supervisor]
       parameters: [ { $ref: '#/components/parameters/GuardId' } ]
       responses:
@@ -98,6 +105,7 @@ paths:
         '404': { description: GUARD_NOT_FOUND }
   /blocs/{number}:
     patch:
+      operationId: updateBloc
       x-roles: [supervisor]
       parameters:
         - { in: path, name: number, required: true, schema: { type: integer, minimum: 1, maximum: 11 } }
