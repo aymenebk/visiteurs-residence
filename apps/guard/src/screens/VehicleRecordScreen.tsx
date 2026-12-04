@@ -11,13 +11,15 @@ export interface VehicleRecordScreenProps {
   plate: string;
   state: RecordState;
   onRetry?: () => void;
+  /** Calls the representative of the visited Bloc (002:T024, FR-018). */
+  onCall?: (bloc: number, vehicleId: string) => void;
 }
 
 /**
  * Vehicle record (002:T023, FR-016, US5-1/2): plate, status (présent / sorti), last Bloc/Apartment
- * and the full history, most recent first. The call button (T024) is added under the header.
+ * and the full history, most recent first, with a button to call the visited Bloc (T024).
  */
-export function VehicleRecordScreen({ plate, state, onRetry }: VehicleRecordScreenProps) {
+export function VehicleRecordScreen({ plate, state, onRetry, onCall }: VehicleRecordScreenProps) {
   const theme = useTheme();
   const t = useT();
   const page = { flex: 1, backgroundColor: theme.colors.background };
@@ -62,13 +64,19 @@ export function VehicleRecordScreen({ plate, state, onRetry }: VehicleRecordScre
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
       data={record.history}
       keyExtractor={(v) => v.id}
-      ListHeaderComponent={<RecordHeader record={record} />}
+      ListHeaderComponent={<RecordHeader record={record} onCall={onCall} />}
       renderItem={({ item }) => <VisitCard visit={item} testID={`history-${item.id}`} />}
     />
   );
 }
 
-function RecordHeader({ record }: { record: VehicleRecord }) {
+function RecordHeader({
+  record,
+  onCall,
+}: {
+  record: VehicleRecord;
+  onCall?: VehicleRecordScreenProps["onCall"];
+}) {
   const theme = useTheme();
   const t = useT();
   const present = record.status === "present";
@@ -110,6 +118,13 @@ function RecordHeader({ record }: { record: VehicleRecord }) {
           apartment: twoDigits(record.lastDestination.apartment),
         })}
       </Text>
+      {onCall ? (
+        <Button
+          label={t("guard.vehicle.call", { bloc: twoDigits(record.lastDestination.bloc) })}
+          onPress={() => onCall(record.lastDestination.bloc, record.vehicleId)}
+          testID="vehicle-call"
+        />
+      ) : null}
       <Text style={{ color: theme.colors.textMuted, fontSize: theme.fontSizes.label }}>
         {t("guard.vehicle.history", { count: record.history.length })}
       </Text>
