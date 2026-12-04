@@ -4,8 +4,8 @@ import { StyleSheet, View } from "react-native";
 
 import { HomeScreen } from "../../src/screens/HomeScreen";
 
-// Home route (001:T016). Entrée and Sortie from 002:T020 / T022; lookup and the
-// present list come from 002:T023.
+// Home route (001:T016). Entrée and Sortie from 002:T020 / T022; lookup and the present list
+// from 002:T023, the Bloc list from T024.
 export default function HomeRoute() {
   const theme = useTheme();
   const router = useRouter();
@@ -16,6 +16,7 @@ export default function HomeRoute() {
         onExit={() => router.push("/exit")}
         onLookup={() => router.push("/vehicle")}
         onPresent={() => router.push("/present")}
+        onBlocs={() => router.push("/vehicle/call")}
       />
       {__DEV__ ? (
         // Development builds only: spike screens (002:T005, T006), removed after sign-off (T011).

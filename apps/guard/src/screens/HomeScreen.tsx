@@ -12,13 +12,15 @@ export interface HomeScreenProps {
   onLookup?: () => void;
   /** Vehicles present (002:T023). */
   onPresent?: () => void;
+  /** Bloc representatives, to call any Bloc (002:T024). */
+  onBlocs?: () => void;
 }
 
 /**
  * Guard home (T016): the two main actions as very large buttons, usable with one hand at the gate
  * (CDC §7). The header with logout comes from the (home) layout.
  */
-export function HomeScreen({ onEntry, onExit, onLookup, onPresent }: HomeScreenProps) {
+export function HomeScreen({ onEntry, onExit, onLookup, onPresent, onBlocs }: HomeScreenProps) {
   const theme = useTheme();
   const t = useT();
   return (
@@ -56,6 +58,12 @@ export function HomeScreen({ onEntry, onExit, onLookup, onPresent }: HomeScreenP
         variant="secondary"
         onPress={() => onPresent?.()}
         testID="home-present"
+      />
+      <Button
+        label={t("guard.home.blocs")}
+        variant="secondary"
+        onPress={() => onBlocs?.()}
+        testID="home-blocs"
       />
     </View>
   );
