@@ -108,7 +108,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 ## CP3 — Feature accepted (quickstart on real phones, real backend)
 
-- [ ] T043 [P] [US1] [US4] [US5] @Aymene — Quickstart manual steps 1, 2, 3, 6, 8 on a real Android phone; record results in `specs/001-auth-rbac/acceptance.md` · deps: T041 · review: all three
+- [X] T043 [P] [US1] [US4] [US5] @Aymene — Quickstart manual steps 1, 2, 3, 6, 8 on a real Android phone; record results in `specs/001-auth-rbac/acceptance.md` · deps: T041 · review: all three
 - [ ] T044 [P] [US3] [US5] @Samer — Quickstart steps 4, 5 (SC-010, SC-006) on real phones; record in `specs/001-auth-rbac/acceptance.md` · deps: T042 · review: all three
 - [ ] T045 [US2] @Elhassane — Quickstart steps 7, 9 (RBAC test output, `audit_log` check); merge `001-auth-rbac` to `main`, tag contract `v1.0.0` · deps: T029, T030, T043, T044 · review: all three
 
