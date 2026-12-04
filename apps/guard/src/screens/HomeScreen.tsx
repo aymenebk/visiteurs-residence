@@ -1,12 +1,12 @@
 import { Button, useTheme } from "@visiteurs/mobile-core";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useT } from "../i18n";
 
 export interface HomeScreenProps {
-  /** Start an entry (feature 002, T020); placeholder for now. */
+  /** Start an entry (002:T020). */
   onEntry?: () => void;
-  /** Start an exit (feature 002, T022); placeholder for now. */
+  /** Start an exit (002:T022). */
   onExit?: () => void;
   /** Look up a vehicle (002:T023). */
   onLookup?: () => void;
@@ -65,15 +65,6 @@ export function HomeScreen({ onEntry, onExit, onLookup, onPresent, onBlocs }: Ho
         onPress={() => onBlocs?.()}
         testID="home-blocs"
       />
-      <Text
-        style={{
-          color: theme.colors.textMuted,
-          fontSize: theme.fontSizes.label,
-          textAlign: "center",
-        }}
-      >
-        {t("guard.home.soon")}
-      </Text>
     </View>
   );
 }

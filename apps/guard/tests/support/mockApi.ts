@@ -16,11 +16,19 @@ export function setupMock() {
   const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     if (networkDown) throw new TypeError("Network request failed");
     const url = new URL(input instanceof Request ? input.url : String(input));
+    let headers = { ...(init?.headers as Record<string, string> | undefined) };
+    let payload: string | Buffer | undefined = init?.body as string | undefined;
+    if (init?.body instanceof FormData) {
+      // Entries and exits are multipart (data + photo): encode them as the phone would.
+      const encoded = new Response(init.body);
+      payload = Buffer.from(await encoded.arrayBuffer());
+      headers = { ...headers, "content-type": encoded.headers.get("content-type") ?? "" };
+    }
     const res = await app.inject({
       method: (init?.method ?? "GET") as "GET" | "POST",
       url: url.pathname + url.search,
-      headers: init?.headers as Record<string, string>,
-      payload: init?.body as string | undefined,
+      headers,
+      payload,
     });
     return { status: res.statusCode, text: () => Promise.resolve(res.body) } as Response;
   }) as typeof globalThis.fetch;
