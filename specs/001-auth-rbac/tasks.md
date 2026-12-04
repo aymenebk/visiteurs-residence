@@ -89,7 +89,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 - [X] T032 [US1] [US4] @Aymene — Wire login to the typed client against the mock; map `INVALID_CREDENTIALS`, `ACCOUNT_TEMPORARILY_LOCKED`, network unreachable to French messages, in `apps/guard/app/login/` · deps: T001, T013, T015, T019
 - [X] T033 [US5] @Aymene — Logout from every screen; on `SESSION_EXPIRED`/`SESSION_REVOKED` return to login without recording anything, in `apps/guard/app/(home)/` and `apps/guard/app/_layout.tsx` · deps: T016, T032
 - [X] T034 [P] [US1] @Aymene — Jest + RNTL tests for login and error mapping in `apps/guard/tests/` · deps: T032
-- [ ] T035 [US1] [US4] [US5] @Aymene — Maestro flows on the mock: login, lockout (`g02`), `logout-everywhere`, revoked session, in `apps/guard/e2e/` · deps: T033
+- [X] T035 [US1] [US4] [US5] @Aymene — Maestro flows on the mock: login, lockout (`g02`), `logout-everywhere`, revoked session, in `apps/guard/e2e/` · deps: T033
 
 ### Samer — Gestion Visiteurs and mobile-core
 

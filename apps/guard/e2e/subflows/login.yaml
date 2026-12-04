@@ -5,6 +5,9 @@ appId: com.visiteursresidence.guard
     id: identifier-input
 - eraseText
 - inputText: ${IDENTIFIER}
+# On a small phone the keyboard covers the password field: the tap would land on the keyboard and
+# the password would be typed into the identifier field.
+- hideKeyboard
 - tapOn:
     id: password-input
 - eraseText
