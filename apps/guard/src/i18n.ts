@@ -16,7 +16,6 @@ const guardCatalogs = {
     "guard.home.signedInAs": "Connecté : {identifier}",
     "guard.home.entry": "Entrée",
     "guard.home.exit": "Sortie",
-    "guard.home.soon": "L'enregistrement des sorties arrive prochainement.",
     "guard.home.lookup": "Rechercher un véhicule",
     "guard.home.present": "Véhicules présents",
     "guard.lookup.title": "Rechercher un véhicule",
@@ -71,6 +70,24 @@ const guardCatalogs = {
     "guard.entry.closePrevious": "Clôturer l'ancienne visite et continuer",
     "guard.entry.cancel": "Annuler (rien n'est enregistré)",
     "guard.entry.closingPrevious": "L'ancienne visite sera clôturée avec cette entrée.",
+    "guard.exit.title": "Sortie",
+    "guard.exit.inside": "Véhicule présent depuis le {at}",
+    "guard.exit.destination": "Bloc {bloc} · Apt {apartment} — entré par {guard}",
+    "guard.exit.confirm": "Sortie du véhicule",
+    "guard.exit.sending": "Enregistrement…",
+    "guard.exit.noOpen": "Aucune entrée en cours",
+    "guard.exit.noOpenKnown":
+      "Ce véhicule n'est pas à l'intérieur : aucune entrée n'a été enregistrée depuis sa dernière sortie.",
+    "guard.exit.noOpenUnknown": "Ce véhicule n'a jamais été enregistré.",
+    "guard.exit.recordWithoutEntry": "Enregistrer une sortie sans entrée",
+    "guard.exit.withoutEntryHint":
+      "Elle sera signalée au responsable ; aucune visite n'est ouverte ni clôturée.",
+    "guard.exit.cancel": "Annuler (rien n'est enregistré)",
+    "guard.exit.done": "Sortie enregistrée",
+    "guard.exit.doneAt": "Sortie à {at} — {guard}",
+    "guard.exit.doneWithoutEntry": "Sortie sans entrée enregistrée",
+    "guard.exit.doneWithoutEntryHint": "Signalée au responsable.",
+    "guard.exit.another": "Nouvelle sortie",
   },
 } satisfies Catalogs<string>;
 

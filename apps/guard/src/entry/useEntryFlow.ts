@@ -7,7 +7,6 @@
 import {
   ApiError,
   isStandardPlate,
-  normalizePlate,
   type EntryRequest,
   type PhotoUpload,
   type VehicleRecord,
@@ -17,6 +16,7 @@ import * as Crypto from "expo-crypto";
 import { useCallback, useRef, useState } from "react";
 
 import { messageFor, useSession } from "../session/SessionContext";
+import { checkPlate } from "./plate";
 
 export type EntryStep = "capture" | "plate" | "details" | "done";
 
@@ -76,9 +76,7 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
     setState((s) => ({ ...s, ...patch }));
   }, []);
 
-  const normalized = normalizePlate(state.plateText);
-  const standard = normalized !== "" && isStandardPlate(normalized);
-  const canValidate = normalized !== "" && (standard || state.confirmed);
+  const { normalized, standard, canValidate } = checkPlate(state.plateText, state.confirmed);
   const canSend =
     state.plate !== null &&
     state.bloc !== null &&

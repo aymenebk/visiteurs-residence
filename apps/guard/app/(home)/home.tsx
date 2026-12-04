@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { HomeScreen } from "../../src/screens/HomeScreen";
 
-// Home route (001:T016). Entrée from 002:T020; Sortie is a placeholder until T022; lookup and the
+// Home route (001:T016). Entrée and Sortie from 002:T020 / T022; lookup and the
 // present list come from 002:T023.
 export default function HomeRoute() {
   const theme = useTheme();
@@ -13,6 +13,7 @@ export default function HomeRoute() {
     <View style={styles.page}>
       <HomeScreen
         onEntry={() => router.push("/entry")}
+        onExit={() => router.push("/exit")}
         onLookup={() => router.push("/vehicle")}
         onPresent={() => router.push("/present")}
       />
