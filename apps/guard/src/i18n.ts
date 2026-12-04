@@ -65,6 +65,12 @@ const guardCatalogs = {
     "guard.entry.doneAt": "Entrée à {at} — {guard}",
     "guard.entry.another": "Nouvelle entrée",
     "guard.entry.home": "Accueil",
+    "guard.entry.alreadyPresent": "Déjà présent",
+    "guard.entry.alreadyPresentDetail":
+      "Ce véhicule est entré le {at} (Bloc {bloc} · Apt {apartment}) et sa sortie n'a pas été enregistrée.",
+    "guard.entry.closePrevious": "Clôturer l'ancienne visite et continuer",
+    "guard.entry.cancel": "Annuler (rien n'est enregistré)",
+    "guard.entry.closingPrevious": "L'ancienne visite sera clôturée avec cette entrée.",
   },
 } satisfies Catalogs<string>;
 

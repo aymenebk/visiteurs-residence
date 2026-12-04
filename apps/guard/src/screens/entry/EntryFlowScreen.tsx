@@ -17,7 +17,7 @@ export interface EntryFlowScreenProps {
   newKey?: () => string;
 }
 
-/** Entry flow (002:T020): capture → plate → destination → recorded. */
+/** Entry flow (002:T020, T021): capture → plate → destination (or « Déjà présent ») → recorded. */
 export function EntryFlowScreen({ renderCapture, onHome, newKey }: EntryFlowScreenProps) {
   const flow = useEntryFlow(newKey);
   switch (flow.state.step) {
@@ -26,7 +26,7 @@ export function EntryFlowScreen({ renderCapture, onHome, newKey }: EntryFlowScre
     case "plate":
       return <EntryPlateStep flow={flow} />;
     case "details":
-      return <EntryDetailsStep flow={flow} />;
+      return <EntryDetailsStep flow={flow} onCancel={onHome} />;
     case "done":
       return <EntryDoneStep flow={flow} onHome={onHome} />;
   }

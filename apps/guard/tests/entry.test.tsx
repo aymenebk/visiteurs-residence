@@ -179,16 +179,6 @@ describe("errors", () => {
     expect(mock.visits.visits.filter((v) => v.vehicleId === vehicle?.id)).toHaveLength(1);
   });
 
-  it("says when the vehicle already has an open visit (handled further by T021)", async () => {
-    await start();
-    await fireEvent.press(screen.getByTestId("stub-nophoto"));
-    await typeAndValidate(PRESENT);
-    await send();
-    expect(screen.getByTestId("entry-send-error")).toHaveTextContent(
-      "Ce véhicule a déjà une visite en cours.",
-    );
-  });
-
   it("starts a new entry or goes home after recording", async () => {
     const { onHome } = await start();
     await fireEvent.press(screen.getByTestId("stub-nophoto"));
@@ -203,5 +193,75 @@ describe("errors", () => {
     await send();
     await fireEvent.press(screen.getByTestId("entry-home"));
     expect(onHome).toHaveBeenCalled();
+  });
+});
+
+describe("« Déjà présent » (T021, US4)", () => {
+  const openVisits = (mock: Mock, plate: string) => {
+    const vehicle = mock.visits.vehicles.get(plate);
+    return mock.visits.visits.filter((v) => v.vehicleId === vehicle?.id && v.exit === null);
+  };
+
+  it("warns, then closes the old visit with the new entry (US4-1, US4-2, US4-4)", async () => {
+    const { mock } = await start();
+    const [old] = openVisits(mock, PRESENT);
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await typeAndValidate(PRESENT);
+    expect(screen.getByTestId("entry-already-present")).toHaveTextContent(/Bloc 09 · Apt 41/);
+    expect(screen.queryByTestId("entry-send")).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("entry-close-previous"));
+    expect(screen.getByTestId("entry-closing-previous")).toBeOnTheScreen();
+    expect(selected("entry-bloc-9")).toBe(true);
+    await send();
+    expect(screen.getByTestId("entry-done-step")).toBeOnTheScreen();
+
+    const open = openVisits(mock, PRESENT);
+    expect(open).toHaveLength(1); // never two open visits
+    expect(open[0]?.id).not.toBe(old?.id);
+    const record = await mock.api.lookupVehicle({ plate: PRESENT });
+    const closed = record.history.find((v) => v.id === old?.id);
+    expect(closed?.closedOnReentry).toBe(true);
+    expect(closed?.exit).toMatchObject({ hasPhoto: false, guard: { identifier: "g01" } });
+  });
+
+  it("records nothing when the guard declines (US4-3)", async () => {
+    const { mock, onHome } = await start();
+    const visitsBefore = mock.visits.visits.length;
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await typeAndValidate(PRESENT);
+    await fireEvent.press(screen.getByTestId("entry-cancel"));
+    expect(onHome).toHaveBeenCalled();
+    expect(mock.visits.visits).toHaveLength(visitsBefore);
+  });
+
+  it("shows the same warning when another guard entered the vehicle meanwhile (409)", async () => {
+    const { mock } = await start();
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await typeAndValidate("4444444.555.66");
+    await fireEvent.press(screen.getByTestId("entry-bloc-6"));
+    await fireEvent.press(screen.getByTestId("entry-apartment-6"));
+    // Another guard records the same vehicle before this one sends.
+    await mock.api.registerEntry({
+      data: {
+        idempotencyKey: "99999999-0000-4000-8000-000000000001",
+        capturedAt: new Date().toISOString(),
+        capturedOffline: false,
+        sentAt: new Date().toISOString(),
+        plate: "4444444.555.66",
+        plateNonStandardConfirmed: false,
+        bloc: 8,
+        apartment: 8,
+        withoutPhoto: true,
+        closePreviousOpenVisit: false,
+      },
+    });
+    await fireEvent.press(screen.getByTestId("entry-send"));
+    await waitFor(() => screen.queryByTestId("entry-already-present") !== null);
+    expect(screen.getByTestId("entry-already-present")).toHaveTextContent(/Bloc 08 · Apt 08/);
+    await fireEvent.press(screen.getByTestId("entry-close-previous"));
+    await send();
+    expect(screen.getByTestId("entry-done-detail")).toHaveTextContent(/Bloc 06 · Apt 06/);
+    expect(openVisits(mock, "4444444.555.66")).toHaveLength(1);
   });
 });

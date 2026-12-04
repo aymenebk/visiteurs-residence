@@ -10,20 +10,24 @@ import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 
 import type { EntryFlow } from "../../entry/useEntryFlow";
 import { useT } from "../../i18n";
+import { formatDateTime, twoDigits } from "../../vehicles/format";
 import { VisitCard } from "../VisitCard";
 
 /**
  * Destination (002:T020, US1-3, US3-1/2): a known vehicle shows its history and has its last
  * Bloc/Apartment preselected; a first visit must choose both (FR-007). Bloc 01–11 and Apartment
- * 01–42 are the only choices offered (FR-008).
+ * 01–42 are the only choices offered (FR-008). A vehicle already inside gets the « Déjà présent »
+ * warning first (T021, US4): close the old visit with this entry, or cancel and record nothing.
  */
-export function EntryDetailsStep({ flow }: { flow: EntryFlow }) {
+export function EntryDetailsStep({ flow, onCancel }: { flow: EntryFlow; onCancel: () => void }) {
   const theme = useTheme();
   const t = useT();
   const { state } = flow;
   const text = { color: theme.colors.text, fontSize: theme.fontSizes.body };
   const muted = { color: theme.colors.textMuted, fontSize: theme.fontSizes.label };
   const nonStandard = state.plate !== null && !flow.standard;
+  const resolved = state.lookup.status === "known" || state.lookup.status === "new";
+  const warning = resolved && state.alreadyOpen !== null && !state.closePrevious;
 
   return (
     <ScrollView
@@ -71,7 +75,48 @@ export function EntryDetailsStep({ flow }: { flow: EntryFlow }) {
         </Text>
       ) : null}
 
-      {state.lookup.status === "known" || state.lookup.status === "new" ? (
+      {warning && state.alreadyOpen ? (
+        <View
+          testID="entry-already-present"
+          style={{
+            gap: theme.spacing.sm,
+            padding: theme.spacing.md,
+            borderRadius: theme.radii.md,
+            borderWidth: 2,
+            borderColor: theme.colors.danger,
+            backgroundColor: theme.colors.dangerSurface,
+          }}
+        >
+          <Text style={[text, { fontWeight: "700", color: theme.colors.danger }]}>
+            {t("guard.entry.alreadyPresent")}
+          </Text>
+          <Text style={text}>
+            {t("guard.entry.alreadyPresentDetail", {
+              at: formatDateTime(state.alreadyOpen.entry.at),
+              bloc: twoDigits(state.alreadyOpen.bloc),
+              apartment: twoDigits(state.alreadyOpen.apartment),
+            })}
+          </Text>
+          <Button
+            label={t("guard.entry.closePrevious")}
+            onPress={flow.acceptClosePrevious}
+            testID="entry-close-previous"
+          />
+          <Button
+            label={t("guard.entry.cancel")}
+            variant="secondary"
+            onPress={onCancel}
+            testID="entry-cancel"
+          />
+        </View>
+      ) : null}
+      {state.closePrevious ? (
+        <Text testID="entry-closing-previous" style={muted}>
+          {t("guard.entry.closingPrevious")}
+        </Text>
+      ) : null}
+
+      {resolved && !warning ? (
         <>
           <BlocPicker value={state.bloc} onChange={flow.setBloc} testID="entry-bloc" />
           <ApartmentPicker

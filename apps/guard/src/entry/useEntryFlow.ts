@@ -1,6 +1,8 @@
 // Entry flow state (002:T020, US1, US3): photo or « sans photo » → plate checked and validated by
 // the guard (FR-002, FR-003) → lookup → known vehicle prefilled / first visit with required
 // Bloc and Apartment (FR-006, FR-007) → non-standard plate confirmed (FR-004) → send.
+// « Déjà présent » (T021, US4, FR-010): a vehicle with an open visit gets a warning and the
+// guard chooses to close that visit with the new entry, or leaves without recording anything.
 // OCR (T019) will prefill the plate after the photo; until then the guard types it.
 import {
   ApiError,
@@ -38,6 +40,10 @@ export interface EntryState {
   lookup: EntryLookup;
   bloc: number | null;
   apartment: number | null;
+  /** The vehicle's open visit, from the lookup or from a 409 at send time (US4-1). */
+  alreadyOpen: Visit | null;
+  /** The guard accepted to close `alreadyOpen` with this entry (US4-2). */
+  closePrevious: boolean;
   sending: boolean;
   sendMessage: string | null;
   visit: Visit | null;
@@ -54,6 +60,8 @@ const INITIAL: EntryState = {
   lookup: { status: "idle" },
   bloc: null,
   apartment: null,
+  alreadyOpen: null,
+  closePrevious: false,
   sending: false,
   sendMessage: null,
   visit: null,
@@ -72,7 +80,11 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
   const standard = normalized !== "" && isStandardPlate(normalized);
   const canValidate = normalized !== "" && (standard || state.confirmed);
   const canSend =
-    state.plate !== null && state.bloc !== null && state.apartment !== null && !state.sending;
+    state.plate !== null &&
+    state.bloc !== null &&
+    state.apartment !== null &&
+    (state.alreadyOpen === null || state.closePrevious) &&
+    !state.sending;
 
   const lookup = useCallback(
     async (plate: string) => {
@@ -83,6 +95,7 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
         setState((s) => ({
           ...s,
           lookup: { status: "known", record },
+          alreadyOpen: record.openVisit,
           bloc: s.bloc ?? record.lastDestination.bloc,
           apartment: s.apartment ?? record.lastDestination.apartment,
         }));
@@ -114,6 +127,8 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
         step: "details",
         bloc: null,
         apartment: null,
+        alreadyOpen: null,
+        closePrevious: false,
         sendMessage: null,
       });
       void lookup(normalized);
@@ -123,7 +138,14 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
     },
     editPlate: () => {
       key.current = null;
-      update({ step: "plate", plate: null, lookup: { status: "idle" }, sendMessage: null });
+      update({
+        step: "plate",
+        plate: null,
+        lookup: { status: "idle" },
+        alreadyOpen: null,
+        closePrevious: false,
+        sendMessage: null,
+      });
     },
     setBloc: (bloc: number) => {
       key.current = null;
@@ -132,6 +154,11 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
     setApartment: (apartment: number) => {
       key.current = null;
       update({ apartment });
+    },
+    /** US4-2: the old visit is closed by the server with this entry's time and guard. */
+    acceptClosePrevious: () => {
+      key.current = null;
+      update({ closePrevious: true, sendMessage: null });
     },
     send: async () => {
       if (!canSend || state.plate === null || state.bloc === null || state.apartment === null) {
@@ -148,7 +175,7 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
         bloc: state.bloc,
         apartment: state.apartment,
         withoutPhoto: state.withoutPhoto,
-        closePreviousOpenVisit: false,
+        closePreviousOpenVisit: state.closePrevious,
       };
       update({ sending: true, sendMessage: null });
       try {
@@ -159,7 +186,14 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
         key.current = null;
         update({ sending: false, visit: result.visit, step: "done" });
       } catch (error) {
-        update({ sending: false, sendMessage: messageFor(error) });
+        const open = openVisitOf(error);
+        if (open) {
+          // Another guard recorded an entry since the lookup: same warning, same choice (US4-1).
+          key.current = null;
+          update({ sending: false, alreadyOpen: open, closePrevious: false, sendMessage: null });
+        } else {
+          update({ sending: false, sendMessage: messageFor(error) });
+        }
       }
     },
     restart: () => {
@@ -172,3 +206,10 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
 }
 
 export type EntryFlow = ReturnType<typeof useEntryFlow>;
+
+/** The open visit carried by a 409 VISIT_ALREADY_OPEN answer (rules-and-errors.md). */
+function openVisitOf(error: unknown): Visit | null {
+  if (!(error instanceof ApiError) || error.problem.code !== "VISIT_ALREADY_OPEN") return null;
+  const open = (error.problem as { openVisit?: Visit }).openVisit;
+  return open ?? null;
+}
