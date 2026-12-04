@@ -6,7 +6,7 @@ import { SessionStore } from "@visiteurs/mobile-core/session";
 import { createMemoryStorage } from "@visiteurs/mobile-core/testing";
 
 export function setupMock() {
-  const { app, state } = createMockServer();
+  const { app, state, visits } = createMockServer();
   const store = new SessionStore(
     createMemoryStorage(),
     () => "6f1c2a4e-1b2c-4d3e-8f90-123456789abc",
@@ -33,6 +33,8 @@ export function setupMock() {
   return {
     app,
     state,
+    /** 002 data of the mock (vehicles, visits, calls…). */
+    visits,
     store,
     api,
     setNetworkDown: (down: boolean) => {
