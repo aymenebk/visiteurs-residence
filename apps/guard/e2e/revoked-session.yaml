@@ -2,8 +2,6 @@
 # back to the foreground it checks the session and returns to login with the reason.
 appId: com.visiteursresidence.guard
 name: Revoked session
-env:
-  MOCK_URL: http://localhost:4010
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:

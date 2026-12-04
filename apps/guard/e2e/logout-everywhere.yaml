@@ -3,8 +3,6 @@
 # Signed-in screens today: home. Add each new screen of app/(home)/ here as it lands (feature 002).
 appId: com.visiteursresidence.guard
 name: Logout everywhere
-env:
-  MOCK_URL: http://localhost:4010
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:

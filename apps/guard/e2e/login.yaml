@@ -1,8 +1,6 @@
 # 001 US1 / SC-001, SC-003: g01 signs in; wrong password and unknown identifier get the same message.
 appId: com.visiteursresidence.guard
 name: Login
-env:
-  MOCK_URL: http://localhost:4010
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:

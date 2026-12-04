@@ -26,6 +26,19 @@ Last run (2026-12-04, Samsung Galaxy A15 `SM-A155F` over wireless adb, mock): 4/
 `subflows/login.yaml`, `lockout` after it).
 Over Wi-Fi each flow takes about 4 minutes (`launchApp` alone about 2).
 
-T041 reruns the same flows with `--api=real` against the backend (`npm run db:migrate && npm run
-db:seed`, same accounts): the mock-only steps (`reset`, `revoke`) are then replaced by a fresh seed
-and a password change in the database.
+## Against the real backend (001:T041)
+
+The same flows, unchanged. `scripts/real-control.mjs` serves the mock's two controls on the real
+database (development only): `reset` clears login attempts and reseeds (`db:seed` accounts), `revoke`
+ends g01's open sessions as a password change does.
+
+1. Database and backend: `npm run db:up -w backend && npm run db:migrate -w backend`, then
+   `npm run start -w backend` (port 3000).
+2. Controls: `npx tsx --env-file=backend/.env apps/guard/e2e/scripts/real-control.mjs` (port 4011).
+3. Metro: `EXPO_PUBLIC_API_URL=http://<PC LAN IP>:3000 npm run start -w @visiteurs/guard -- --api=real`.
+4. `maestro test -e MOCK_URL=http://localhost:4011 apps/guard/e2e`
+
+The flows set no `MOCK_URL` of their own: a value in a flow's `env:` would win over `-e`, and the
+controls would silently go to a mock left running on 4010.
+
+Last run (2026-12-04, same phone, backend on PostgreSQL 17 in Docker): 4/4 flows pass.

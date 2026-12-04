@@ -101,7 +101,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 **Checkpoint CP2**: T031 green (`--target=real` for all 4 endpoints) →
 
-- [ ] T041 [P] @Aymene — Switch to `--api=real`; run T035 flows against the real backend · deps: T031, T035
+- [X] T041 [P] @Aymene — Switch to `--api=real`; run T035 flows against the real backend · deps: T031, T035
 - [ ] T042 [P] @Samer — Switch to `--api=real`; run T040 flows against the real backend · deps: T031, T040
 
 ---
