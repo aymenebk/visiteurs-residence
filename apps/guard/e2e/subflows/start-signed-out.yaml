@@ -4,6 +4,12 @@ appId: com.visiteursresidence.guard
 ---
 - runScript: ../scripts/reset.js
 - launchApp
+# A development build loads the bundle from Metro first: wait for either screen before checking
+# which one is up, or the `when` below runs on a blank screen and is skipped.
+- extendedWaitUntil:
+    visible:
+      id: "identifier-input|logout-button"
+    timeout: 30000
 - runFlow:
     when:
       visible:
