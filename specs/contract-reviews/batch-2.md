@@ -96,5 +96,5 @@ Samer's quarantine screen shows a different French message for each.
 | Developer | Answers / approval |
 |---|---|
 | Elhassane | Approved, with all recommendations (2026-12-04) |
-| Aymene | |
+| Aymene | Approved, with all recommendations (2026-12-04) |
 | Samer | Approved, with all recommendations (2026-12-04) |
