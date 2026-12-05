@@ -5,7 +5,7 @@ Manual validation steps 1–10 from [quickstart.md](quickstart.md#manual-validat
 
 ## T029: first pass, without OCR (@Aymene)
 
-**Status: partial.** The entry flow does not run OCR yet (T019, then T020, wait for the spike
+**Status: first pass; completed by the OCR pass below.** The entry flow does not run OCR yet (T019, then T020, wait for the spike
 sign-off T011): in steps 1 and 2 the plate was typed by hand after the photo. Steps 1 and 2 are to
 be run again once OCR is in the flow; T029 is ticked only then.
 
@@ -29,6 +29,18 @@ be run again once OCR is in the flow; T029 is ticked only then.
 | 8 | Q3, FR-004 | Non-standard plate typed | ✅ confirmation required before validating; saved, flagged (`plate_nonstandard = true`) |
 | 9 | FR-008 | Bloc / Apartment pickers | ✅ Blocs 01–11 and Apartments 01–42 only, no free-text field: Bloc 12 / Apt 43 cannot be entered |
 | 10 | SC-001 | Timings of steps 1 and 2 | ✅ new vehicle 20 s (< 45 s), known vehicle 15 s (< 30 s), without OCR |
+
+## T029: steps 1 and 2 again, with OCR (@Aymene)
+
+2026-12-05, same phone, development build on the contract mock, branch `002-aymene-ocr` (T019,
+T020). Real plates by night; not recorded here.
+
+| Step | What was done | Result |
+|---|---|---|
+| 1 | Entrée → photo of a real plate (new vehicle) | ✅ plate read correctly and prefilled, « Vérifiez la plaque… »; flagged non-standard (6-digit serial, contract 7.3.2), confirmed by the guard, validated, saved |
+| 2 | Entrée → photo of the same plate (now known) | ✅ prefilled, history shown; **4 s** from Entrée to « Entrée enregistrée » (SC-001: < 30 s). SC-002 (≤ 2 s from photo to record) not timed apart: it is inside these 4 s, which also hold the guard's check, confirmation and taps. Spike: OCR ≈ 0.2 s, photo → plate shown p95 1.5 s |
+
+With these, steps 1–10 pass; T029 is done. Left as a note: SC-002 timed alone on a release build.
 
 ### Found and fixed during T028/T029
 
