@@ -10,9 +10,24 @@ R-8 permission table, R-9 audit log.
 
 Criteria C1–C7 as defined in the constitution (C4 = 2 s target [DECISION]). Ratings: ++ / + / 0 / −.
 
-**Aymene's camera/OCR spike has not been run yet** (no code exists). D-1 and D-2 are decided from
-research; the spike (task before the contract freeze) confirms them against SC-003 (≥ 80 % read
-without correction). If it fails, D-1 is reopened before CP2, not after.
+D-1 and D-2 were decided from research, then checked by Aymene's camera/OCR spike
+([spike-ocr.md](spike-ocr.md), T005) against SC-002 and SC-003.
+
+**Spike sign-off (T011), 2026-12-05, option (a) [DECISION, Aymene; for the team's review]**: D-1 and
+D-2 are **kept**. On a Redmi Note 10S (50 attempts, 21 plates) ML Kit met SC-002 (total p95 1.5 s by
+day, 1.8 s at night with the torch) but read 70 % by day and 69 % at night without correction, below
+SC-003's 80 %. Almost every miss was a digit read as a letter or a lost space. So:
+
+- The guard app **suggests** a standard plate built from the OCR text (usual letter/digit confusions
+  mapped to digits inside an all-digit plate, digit groups restored), as D-9 already allows; the guard
+  validates or corrects it before any lookup (FR-003). Nothing is corrected silently, and the server
+  keeps `normalizePlate` unchanged (no letter/digit correction). On the spike's photos the suggestion
+  gives 84–88 % (offline re-scoring).
+- SC-003 is measured as « plate accepted by the guard without typing » (OCR read or suggestion), by
+  the OCR benchmark (T019 `ocr:bench`, T026) and in acceptance (T029). The spec's wording is left to
+  the team.
+- Not reopened: `react-native-vision-camera` + another plugin (option b) is kept as the fallback if
+  T026 or T029 stay under 80 % with the suggestion.
 
 ## D-1 OCR placement → **on-device (Google ML Kit text recognition), no server OCR**
 

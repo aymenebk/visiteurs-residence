@@ -39,7 +39,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 - [X] T009 @Aymene — Contract tests for the 6 endpoints (entry 201/200 replay/409/422, exit 200/201/404, quarantined 202 when `capturedOffline=true`, `/blocs` no-store, permission rows) in `packages/contract/tests/contract/visits.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
 - [X] T010 [P] @Aymene — Mock extension: seeded plates `1234567.123.16` (known) and `7654321.456.16` (present), all rules of rules-and-errors.md, in `packages/contract/mock/visits.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 001:T019 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T011 @Aymene — Spike sign-off: D-1/D-2 confirmed or D-1 reopened (team decision recorded in `research.md`) · deps: T005 · review: all three
+- [X] T011 @Aymene — Spike sign-off: D-1/D-2 confirmed or D-1 reopened (team decision recorded in `research.md`) · deps: T005 · review: all three
 
 **Checkpoint CP1**: T009 green on the mock, T011 signed off → guard app builds all flows on the mock.
 
@@ -59,14 +59,14 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ### Aymene — Suivi Visiteurs
 
-- [ ] T019 [US1] @Aymene — ML Kit wrapper + `normalizePlate` from the contract + `npm run ocr:bench` script in `apps/guard/app/ocr/` · deps: T001, T011
-- [ ] T020 [US1] [US3] @Aymene — Entry flow on the mock: photo → OCR → validate → lookup → known vehicle prefilled / first visit required fields → non-standard confirmation → sans photo → send, in `apps/guard/app/entry/` · deps: T006, T008, T010, T019
+- [X] T019 [US1] @Aymene — ML Kit wrapper + `normalizePlate` from the contract + `npm run ocr:bench` script in `apps/guard/app/ocr/` · deps: T001, T011
+- [X] T020 [US1] [US3] @Aymene — Entry flow on the mock: photo → OCR → validate → lookup → known vehicle prefilled / first visit required fields → non-standard confirmation → sans photo → send, in `apps/guard/app/entry/` · deps: T006, T008, T010, T019
 - [X] T021 [US4] @Aymene — « Déjà présent » warning and close-previous path in `apps/guard/app/entry/` · deps: T020
 - [X] T022 [US2] @Aymene — Exit flow incl. no-open-visit warning and « sortie sans entrée » in `apps/guard/app/exit/` · deps: T020
 - [X] T023 [P] [US5] @Aymene — Vehicle record, lookup by typing, present list in `apps/guard/app/vehicle/`, `apps/guard/app/present/` · deps: T010, T019
 - [X] T024 [P] [US6] @Aymene — Call screen (fetch `/blocs` each time, `tel:`), Bloc list, « aucun numéro disponible » for a Bloc without representative (spec edge case), optional reason, in `apps/guard/app/vehicle/call/` · deps: T008, T010
 - [X] T025 [US1] [US2] [US4] [US6] @Aymene — Jest tests + Maestro flows (entry, exit, already present, exit without entry, call) on the mock in `apps/guard/tests/`, `apps/guard/e2e/` · deps: T021, T022, T023, T024
-- [ ] T026 @Aymene — OCR benchmark job on the plate photo set in `.github/workflows/ci.yml` · deps: T019 · review: all three
+- [X] T026 @Aymene — OCR benchmark job on the plate photo set in `.github/workflows/ci.yml` · deps: T019 · review: all three
 
 ### Samer — mobile-core
 
@@ -74,13 +74,13 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 **Checkpoint CP2**: T018 green →
 
-- [ ] T028 @Aymene — Switch guard app to `--api=real`; run T025 flows on the real backend · deps: T018, T025
+- [X] T028 @Aymene — Switch guard app to `--api=real`; run T025 flows on the real backend · deps: T018, T025
 
 ---
 
 ## CP3 — Feature accepted
 
-- [ ] T029 [US1] [US2] [US3] [US4] [US5] [US6] @Aymene — Quickstart manual steps 1–10 on a real phone (CDC §9 criteria 1–4, SC-001, SC-002); record in `specs/002-vehicle-entry-exit/acceptance.md` · deps: T028 · review: all three
+- [X] T029 [US1] [US2] [US3] [US4] [US5] [US6] @Aymene — Quickstart manual steps 1–10 on a real phone (CDC §9 criteria 1–4, SC-001, SC-002); record in `specs/002-vehicle-entry-exit/acceptance.md` · deps: T028 · review: all three
 - [ ] T030 @Elhassane — Verify no plate in `audit_log` and photo files named by UUID on real data; merge to `main`, tag the contract version (merge order) · deps: T018, T029 · review: all three
 
 ---

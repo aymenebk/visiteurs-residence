@@ -16,6 +16,8 @@ export interface PlateCheckStepProps extends PlateCheck {
   onValidate: () => void;
   /** Test ID prefix: `entry` or `exit`. */
   prefix: string;
+  /** Replaces the default « Vérifiez la plaque… » line, e.g. with the OCR outcome (T020). */
+  hint?: string;
 }
 
 /**
@@ -58,8 +60,11 @@ export function PlateCheckStep(props: PlateCheckStepProps) {
           />
         </View>
       )}
-      <Text style={{ color: theme.colors.textMuted, fontSize: theme.fontSizes.label }}>
-        {t("guard.entry.plateToCheck")}
+      <Text
+        testID={`${prefix}-plate-hint`}
+        style={{ color: theme.colors.textMuted, fontSize: theme.fontSizes.label }}
+      >
+        {props.hint ?? t("guard.entry.plateToCheck")}
       </Text>
       <PlateField
         value={props.plateText}

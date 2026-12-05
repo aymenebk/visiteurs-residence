@@ -1,6 +1,8 @@
 import type { PhotoUpload } from "@visiteurs/contract";
 import type { ReactNode } from "react";
 
+import type { PlateReading } from "../../ocr/readPlate";
+
 import { useEntryFlow } from "../../entry/useEntryFlow";
 import { EntryDetailsStep } from "./EntryDetailsStep";
 import { EntryDoneStep } from "./EntryDoneStep";
@@ -9,7 +11,8 @@ import { EntryPlateStep } from "./EntryPlateStep";
 export interface EntryFlowScreenProps {
   /** Camera step (the route passes the capture screen; tests pass a stub). */
   renderCapture: (handlers: {
-    onPhoto: (photo: PhotoUpload) => void;
+    /** `reading`: the OCR of this photo (T019), when it runs. */
+    onPhoto: (photo: PhotoUpload, reading?: Promise<PlateReading | null>) => void;
     onNoPhoto: () => void;
   }) => ReactNode;
   onHome: () => void;

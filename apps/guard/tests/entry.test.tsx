@@ -5,6 +5,7 @@ import { I18nProvider } from "@visiteurs/mobile-core";
 import { Pressable, Text, View } from "react-native";
 
 import { translator } from "../src/i18n";
+import type { PlateReading } from "../src/ocr/readPlate";
 import { EntryFlowScreen } from "../src/screens/entry/EntryFlowScreen";
 import { SessionProvider } from "../src/session/SessionContext";
 import { setupMock } from "./support/mockApi";
@@ -21,7 +22,10 @@ const JPEG = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff,
 let keys = 0;
 const newKey = () => `00000000-0000-4000-8000-${String(++keys).padStart(12, "0")}`;
 
-async function start(): Promise<{ mock: Mock; onHome: jest.Mock }> {
+/** `reading`: the OCR result the stub camera hands over with the photo (T019, T020). */
+async function start(
+  reading?: () => Promise<PlateReading | null>,
+): Promise<{ mock: Mock; onHome: jest.Mock }> {
   const mock = setupMock();
   await mock.store.load();
   const session = await mock.api.guardLogin({
@@ -39,7 +43,7 @@ async function start(): Promise<{ mock: Mock; onHome: jest.Mock }> {
           onHome={onHome}
           renderCapture={({ onPhoto, onNoPhoto }) => (
             <View>
-              <Pressable testID="stub-photo" onPress={() => onPhoto(JPEG)}>
+              <Pressable testID="stub-photo" onPress={() => onPhoto(JPEG, reading?.())}>
                 <Text>photo</Text>
               </Pressable>
               <Pressable testID="stub-nophoto" onPress={onNoPhoto}>
@@ -157,6 +161,51 @@ describe("entry of a first visit (US1)", () => {
     await send();
     const record = await mock.api.lookupVehicle({ plate: "AB.123.CD" });
     expect(record.plateNonStandard).toBe(true);
+  });
+});
+
+describe("plate read on the photo (T019, T020)", () => {
+  const plateValue = () => (screen.getByTestId("entry-plate").props as { value: string }).value;
+  const hint = () => screen.getByTestId("entry-plate-hint").props.children as string;
+
+  it("prefills the plate ML Kit read; nothing is looked up before the guard validates", async () => {
+    const { mock } = await start(() =>
+      Promise.resolve({ plate: KNOWN, standard: true, source: "read" }),
+    );
+    await fireEvent.press(screen.getByTestId("stub-photo"));
+    await waitFor(() => screen.queryByTestId("entry-plate") !== null && plateValue() === KNOWN);
+    expect(hint()).toBe("Vérifiez la plaque, corrigez-la si besoin, puis validez.");
+    expect(screen.queryByTestId("entry-known")).toBeNull();
+    await fireEvent.press(screen.getByTestId("entry-validate"));
+    await waitFor(() => screen.queryByTestId("entry-known") !== null);
+    await send();
+    const record = await mock.api.lookupVehicle({ plate: KNOWN });
+    expect(record.openVisit?.entry).toMatchObject({ hasPhoto: true, withoutPhoto: false });
+  });
+
+  it("says when the plate is only a suggestion", async () => {
+    await start(() => Promise.resolve({ plate: KNOWN, standard: true, source: "suggested" }));
+    await fireEvent.press(screen.getByTestId("stub-photo"));
+    await waitFor(() => screen.queryByTestId("entry-plate") !== null && plateValue() === KNOWN);
+    expect(hint()).toMatch(/vérifiez chaque chiffre/);
+  });
+
+  it("leaves the field empty when nothing was read", async () => {
+    await start(() => Promise.resolve(null));
+    await fireEvent.press(screen.getByTestId("stub-photo"));
+    await waitFor(() => screen.queryByTestId("entry-plate") !== null && /non lue/.test(hint()));
+    expect(plateValue()).toBe("");
+  });
+
+  it("keeps what the guard typed before ML Kit answered", async () => {
+    let answer: (r: PlateReading) => void = () => undefined;
+    await start(() => new Promise<PlateReading>((resolve) => (answer = resolve)));
+    await fireEvent.press(screen.getByTestId("stub-photo"));
+    await waitFor(() => screen.queryByTestId("entry-plate") !== null);
+    expect(hint()).toBe("Lecture de la plaque…");
+    await fireEvent.changeText(screen.getByTestId("entry-plate"), PRESENT);
+    await act(() => Promise.resolve(answer({ plate: KNOWN, standard: true, source: "read" })));
+    expect(plateValue()).toBe(PRESENT);
   });
 });
 
