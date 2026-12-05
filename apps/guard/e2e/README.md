@@ -48,7 +48,9 @@ and if the phone keeps going `offline`, restart adb without mDNS discovery
 
 The same flows, unchanged. `scripts/real-control.mjs` serves the mock's two controls on the real
 database (development only): `reset` clears login attempts and reseeds (`db:seed` accounts), `revoke`
-ends g01's open sessions as a password change does.
+ends g01's open sessions as a password change does. For the 002 flows, `reset` also empties the
+vehicles, visits, photo rows, calls and idempotency records before reseeding, and gives Bloc 05 the
+mock's representative (the other Blocs have none).
 
 1. Database and backend: `npm run db:up -w backend && npm run db:migrate -w backend`, then
    `npm run start -w backend` (port 3000).
@@ -60,3 +62,6 @@ The flows set no `MOCK_URL` of their own: a value in a flow's `env:` would win o
 controls would silently go to a mock left running on 4010.
 
 Last run (2026-12-04, same phone, backend on PostgreSQL 17 in Docker): 4/4 flows pass.
+
+002:T028 (2026-12-05, Redmi Note 10S, `-e METRO_URL=...`): the six 002 flows pass against the real
+backend; the photo of `entry-known-with-photo` is stored (photo row + file under `PHOTO_DIR`).

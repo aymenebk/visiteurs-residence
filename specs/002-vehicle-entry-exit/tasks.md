@@ -74,7 +74,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 **Checkpoint CP2**: T018 green →
 
-- [ ] T028 @Aymene — Switch guard app to `--api=real`; run T025 flows on the real backend · deps: T018, T025
+- [X] T028 @Aymene — Switch guard app to `--api=real`; run T025 flows on the real backend · deps: T018, T025
 
 ---
 
