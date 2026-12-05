@@ -8,7 +8,8 @@
     "android": "node scripts/expo.mjs run:android",
     "prebuild": "node scripts/expo.mjs prebuild --platform android --clean",
     "typecheck": "tsc --noEmit",
-    "test": "jest --passWithNoTests"
+    "test": "jest --passWithNoTests",
+    "ocr:bench": "tsx scripts/ocr-bench.mts"
   },
   "dependencies": {
     "@react-native-ml-kit/text-recognition": "2.0.0",
