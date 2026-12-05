@@ -5,7 +5,9 @@
 
 **Status (2026-12-05)**: measured on a Redmi Note 10S: 30 attempts by day, 16 at night with the
 torch, 4 at night without (21 distinct plates). The night sets are smaller than planned (30 and 10):
-the tester stopped there. Not done: the original-photo comparison and P5 (release APK size). Every cell marked `—` below is filled from real attempts on a phone, never estimated.
+the tester stopped there. Not done: the original-photo comparison and P5 (release APK size).
+**Spike closed by Aymene on 2026-12-05 with these 50 attempts**: real plates are confidential, so
+no more photos will be taken; the team weighs the smaller samples at the sign-off (T011). Every cell marked `—` below is filled from real attempts on a phone, never estimated.
 Section 2 lists only facts read from the package sources and the npm registry, not device results.
 
 ## 0. What the spike must confirm
