@@ -1,0 +1,33 @@
+# 002 US2-1 to US2-3: exit of a vehicle inside (7654321.456.16), « sans photo »: the open visit is
+# shown, then closed.
+appId: com.visiteursresidence.guard
+name: Exit of a vehicle inside
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn:
+    id: home-exit
+- tapOn: "Sans photo"
+- runFlow:
+    file: subflows/plate.yaml
+    env:
+      PREFIX: exit
+      PLATE: "7654321.456.16"
+- extendedWaitUntil:
+    visible:
+      id: exit-open-visit
+    timeout: 15000
+- tapOn:
+    id: exit-confirm
+- extendedWaitUntil:
+    visible: "Sortie enregistrée"
+    timeout: 15000
+- tapOn:
+    id: exit-home
+- tapOn:
+    id: home-present
+- extendedWaitUntil:
+    visible:
+      id: present-list
+    timeout: 15000
+- assertNotVisible:
+    id: present-7654321.456.16

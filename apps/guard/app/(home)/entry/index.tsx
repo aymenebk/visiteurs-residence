@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 
 import { CaptureScreen } from "../../../src/capture/CaptureScreen";
+import { photoUpload } from "../../../src/capture/upload";
 import { useT } from "../../../src/i18n";
 import { EntryFlowScreen } from "../../../src/screens/entry/EntryFlowScreen";
 
@@ -14,9 +15,7 @@ export default function EntryRoute() {
       renderCapture={({ onPhoto, onNoPhoto }) => (
         <CaptureScreen
           hint={t("guard.entry.captureHint")}
-          onCaptured={(shot) =>
-            onPhoto({ uri: shot.photo.uri, name: "plate.jpg", type: "image/jpeg" })
-          }
+          onCaptured={(shot) => onPhoto(photoUpload(shot.photo.uri))}
           onManualEntry={onNoPhoto}
         />
       )}

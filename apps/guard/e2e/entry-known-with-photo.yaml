@@ -1,0 +1,35 @@
+# 002 US3 / US1: entry of a known vehicle with a real photo (camera → compressed upload); the last
+# destination is prefilled (Bloc 05 / Apt 12 in the mock seed).
+appId: com.visiteursresidence.guard
+name: Entry, known vehicle with photo
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn:
+    id: home-entry
+- extendedWaitUntil:
+    visible:
+      id: capture-shutter
+    timeout: 15000
+- tapOn:
+    id: capture-shutter
+- runFlow:
+    file: subflows/plate.yaml
+    env:
+      PREFIX: entry
+      PLATE: "1234567.123.16"
+- extendedWaitUntil:
+    visible:
+      id: entry-known
+    timeout: 15000
+- assertNotVisible:
+    id: entry-flag-nophoto
+- scrollUntilVisible:
+    element:
+      id: entry-send
+    direction: DOWN
+- tapOn:
+    id: entry-send
+- extendedWaitUntil:
+    visible: "Entrée enregistrée"
+    timeout: 20000
+- assertVisible: "1234567.123.16 · Bloc 05 · Apt 12"

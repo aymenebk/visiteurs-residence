@@ -1,0 +1,13 @@
+# Opens the app signed in as g01 on a freshly reset mock (002 flows start here).
+appId: com.visiteursresidence.guard
+---
+- runFlow: start-signed-out.yaml
+- runFlow:
+    file: login.yaml
+    env:
+      IDENTIFIER: g01
+      PASSWORD: Gardien01
+- extendedWaitUntil:
+    visible:
+      id: guard-home
+    timeout: 15000

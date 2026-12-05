@@ -2,8 +2,6 @@
 # right password is refused while it is locked.
 appId: com.visiteursresidence.guard
 name: Lockout (g02)
-env:
-  MOCK_URL: http://localhost:4010
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:
