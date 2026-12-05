@@ -1,7 +1,18 @@
-# Maestro flows — Suivi Visiteurs (001:T035)
+# Maestro flows — Suivi Visiteurs (001:T035, 002:T025)
 
-Flows on the contract mock: `login`, `lockout` (g02), `logout-everywhere`, `revoked-session`.
-`subflows/` and `scripts/` are helpers, not run on their own.
+Flows on the contract mock:
+
+| Flow | Feature | What it proves |
+|---|---|---|
+| `login`, `lockout` (g02), `logout-everywhere`, `revoked-session` | 001 | sign-in, lockout, logout, revoked session |
+| `entry-first-visit` | 002 US1 | « sans photo » entry of a new plate, Bloc + Apartment required, then in the present list |
+| `entry-known-with-photo` | 002 US1, US3 | real camera photo uploaded; last destination prefilled (`1234567.123.16`) |
+| `entry-already-present` | 002 US4 | « Déjà présent » for `7654321.456.16`, new entry closes the previous visit |
+| `exit` | 002 US2 | open visit shown and closed; vehicle leaves the present list |
+| `exit-without-entry` | 002 US2-4 | no open visit → « sortie sans entrée » recorded |
+| `call` | 002 US6 | Bloc 05 called with a reason (the dialer opens, no call is placed), call recorded; Bloc 03 has no number |
+
+`subflows/` and `scripts/` are helpers, not run on their own. Every flow starts from a reset mock.
 
 ## Run them
 
@@ -25,6 +36,13 @@ Last run (2026-12-04, Samsung Galaxy A15 `SM-A155F` over wireless adb, mock): 4/
 (`login`, `logout-everywhere`, `revoked-session` before the `hideKeyboard` step was added to
 `subflows/login.yaml`, `lockout` after it).
 Over Wi-Fi each flow takes about 4 minutes (`launchApp` alone about 2).
+
+If the development launcher opens on its server list instead of the app (seen on a Redmi Note 10S),
+add `-e METRO_URL=http://<PC LAN IP>:8081`: the flows then open the app through the
+development-client link to that Metro server. On Xiaomi phones also turn on **Install via USB** and
+**USB debugging (Security settings)** in the developer options (Maestro installs its driver app),
+and if the phone keeps going `offline`, restart adb without mDNS discovery
+(`adb kill-server`, then `ADB_MDNS=0 adb start-server`, then `adb connect <ip:port>`).
 
 ## Against the real backend (001:T041)
 

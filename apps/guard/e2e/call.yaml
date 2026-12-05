@@ -1,0 +1,39 @@
+# 002 US6: call a Bloc representative (Bloc 05 has one in the mock) with a reason; the dialer
+# opens (no call is placed) and the call is recorded. A Bloc without one says so.
+appId: com.visiteursresidence.guard
+name: Call a Bloc
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn:
+    id: home-blocs
+- extendedWaitUntil:
+    visible:
+      id: bloc-5
+    timeout: 15000
+- tapOn:
+    id: bloc-5
+- extendedWaitUntil:
+    visible:
+      id: call-representative
+    timeout: 15000
+- tapOn:
+    id: call-reason-delivery
+- tapOn:
+    id: call-button
+# The system dialer is now in front with the number: come back without calling.
+- back
+- extendedWaitUntil:
+    visible:
+      id: call-saved
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible:
+      id: bloc-3
+    timeout: 15000
+- tapOn:
+    id: bloc-3
+- extendedWaitUntil:
+    visible:
+      id: call-button-unavailable
+    timeout: 15000
