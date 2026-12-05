@@ -1,0 +1,32 @@
+# 002 US4: a vehicle already inside (7654321.456.16 in the mock seed): « Déjà présent », then the
+# new entry closes the previous visit.
+appId: com.visiteursresidence.guard
+name: Entry, already present
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn:
+    id: home-entry
+- tapOn: "Sans photo"
+- runFlow:
+    file: subflows/plate.yaml
+    env:
+      PREFIX: entry
+      PLATE: "7654321.456.16"
+- extendedWaitUntil:
+    visible:
+      id: entry-already-present
+    timeout: 15000
+- assertVisible: "Déjà présent"
+- tapOn:
+    id: entry-close-previous
+- assertVisible:
+    id: entry-closing-previous
+- scrollUntilVisible:
+    element:
+      id: entry-send
+    direction: DOWN
+- tapOn:
+    id: entry-send
+- extendedWaitUntil:
+    visible: "Entrée enregistrée"
+    timeout: 15000

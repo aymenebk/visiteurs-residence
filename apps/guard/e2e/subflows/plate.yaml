@@ -1,0 +1,14 @@
+# Plate step of the entry or exit flow (${PREFIX}): types ${PLATE} and validates it.
+appId: com.visiteursresidence.guard
+---
+- extendedWaitUntil:
+    visible:
+      id: ${PREFIX}-plate
+    timeout: 15000
+- tapOn:
+    id: ${PREFIX}-plate
+- eraseText
+- inputText: ${PLATE}
+- hideKeyboard
+- tapOn:
+    id: ${PREFIX}-validate

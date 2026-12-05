@@ -3,7 +3,24 @@
 appId: com.visiteursresidence.guard
 ---
 - runScript: ../scripts/reset.js
-- launchApp
+# Keep the app if it is already running: restarting a development build can land on the
+# launcher's server list (Redmi Note 10S) and costs a full bundle load.
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "identifier-input|logout-button"
+    timeout: 15000
+    optional: true
+# Still not on the app: open it on Metro through the development-client link (-e METRO_URL=...).
+- runScript: ../scripts/metro-link.js
+- runFlow:
+    when:
+      true: ${output.metroLink != ""}
+      notVisible:
+        id: "identifier-input|logout-button"
+    commands:
+      - openLink: ${output.metroLink}
 # A development build loads the bundle from Metro first: wait for either screen before checking
 # which one is up, or the `when` below runs on a blank screen and is skipped.
 - extendedWaitUntil:

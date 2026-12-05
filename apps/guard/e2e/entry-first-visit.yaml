@@ -1,0 +1,48 @@
+# 002 US1 / FR-008: first visit of a vehicle, « sans photo »: Bloc and Apartment are required,
+# then the vehicle shows in the present list.
+appId: com.visiteursresidence.guard
+name: Entry, first visit (sans photo)
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn:
+    id: home-entry
+- tapOn: "Sans photo"
+- extendedWaitUntil:
+    visible:
+      id: entry-flag-nophoto
+    timeout: 15000
+- runFlow:
+    file: subflows/plate.yaml
+    env:
+      PREFIX: entry
+      PLATE: "1111111.222.33"
+- extendedWaitUntil:
+    visible:
+      id: entry-new
+    timeout: 15000
+- tapOn:
+    id: entry-bloc-3
+- scrollUntilVisible:
+    element:
+      id: entry-apartment-7
+    direction: DOWN
+- tapOn:
+    id: entry-apartment-7
+- scrollUntilVisible:
+    element:
+      id: entry-send
+    direction: DOWN
+- tapOn:
+    id: entry-send
+- extendedWaitUntil:
+    visible: "Entrée enregistrée"
+    timeout: 15000
+- assertVisible: "1111111.222.33 · Bloc 03 · Apt 07"
+- tapOn:
+    id: entry-home
+- tapOn:
+    id: home-present
+- extendedWaitUntil:
+    visible:
+      id: present-1111111.222.33
+    timeout: 15000

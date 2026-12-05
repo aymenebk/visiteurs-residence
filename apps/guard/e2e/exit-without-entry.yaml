@@ -1,0 +1,24 @@
+# 002 US2-4: exit of a vehicle with no open visit (1234567.123.16 has left): warning, then
+# « sortie sans entrée » flagged for the Responsable.
+appId: com.visiteursresidence.guard
+name: Exit without entry
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn:
+    id: home-exit
+- tapOn: "Sans photo"
+- runFlow:
+    file: subflows/plate.yaml
+    env:
+      PREFIX: exit
+      PLATE: "1234567.123.16"
+- extendedWaitUntil:
+    visible:
+      id: exit-no-open
+    timeout: 15000
+- assertVisible: "Aucune entrée en cours"
+- tapOn:
+    id: exit-without-entry
+- extendedWaitUntil:
+    visible: "Sortie sans entrée enregistrée"
+    timeout: 15000
