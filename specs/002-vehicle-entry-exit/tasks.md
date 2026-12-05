@@ -60,7 +60,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 ### Aymene — Suivi Visiteurs
 
 - [X] T019 [US1] @Aymene — ML Kit wrapper + `normalizePlate` from the contract + `npm run ocr:bench` script in `apps/guard/app/ocr/` · deps: T001, T011
-- [ ] T020 [US1] [US3] @Aymene — Entry flow on the mock: photo → OCR → validate → lookup → known vehicle prefilled / first visit required fields → non-standard confirmation → sans photo → send, in `apps/guard/app/entry/` · deps: T006, T008, T010, T019
+- [X] T020 [US1] [US3] @Aymene — Entry flow on the mock: photo → OCR → validate → lookup → known vehicle prefilled / first visit required fields → non-standard confirmation → sans photo → send, in `apps/guard/app/entry/` · deps: T006, T008, T010, T019
 - [X] T021 [US4] @Aymene — « Déjà présent » warning and close-previous path in `apps/guard/app/entry/` · deps: T020
 - [X] T022 [US2] @Aymene — Exit flow incl. no-open-visit warning and « sortie sans entrée » in `apps/guard/app/exit/` · deps: T020
 - [X] T023 [P] [US5] @Aymene — Vehicle record, lookup by typing, present list in `apps/guard/app/vehicle/`, `apps/guard/app/present/` · deps: T010, T019
