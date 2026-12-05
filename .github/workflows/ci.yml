@@ -39,6 +39,9 @@ jobs:
       - name: Contract suite against the mock (001:T020)
         run: npm run test:contract -- --target=mock
 
+      - name: OCR benchmark on the invented plate texts (002:T026)
+        run: npm run ocr:bench -w @visiteurs/guard -- tests/ocr/fixtures/ocr-texts.json
+
   backend:
     name: Backend on PostgreSQL + contract suite against it
     runs-on: ubuntu-latest

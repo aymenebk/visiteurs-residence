@@ -1,0 +1,176 @@
+[
+  {
+    "expected": "1000001.101.16",
+    "ocrText": "DZ\n1000001 101 16",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "1000002.102.16",
+    "ocrText": "1000002-102-16",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100003.103.16",
+    "ocrText": "100003 103 16\nALGERIE",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100004.104.16",
+    "ocrText": "DZ\n100004.104.16",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "10005.105.16",
+    "ocrText": "10005 105 16",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "1000006.106.31",
+    "ocrText": "GARAGE\n1000006 106 31",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100007.107.31",
+    "ocrText": "100007\n107\n31",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "1000008.108.09",
+    "ocrText": "1000008 108 09 |",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100009.109.09",
+    "ocrText": "DZ 100009 109 09",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "1000010.110.16",
+    "ocrText": "1000010.110.16",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "100011.111.16",
+    "ocrText": "100011 111 16\nDZ",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "1000012.112.31",
+    "ocrText": "1000012 112 31",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "100013.113.16",
+    "ocrText": "DZ\n100013-113-16",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "10014.114.16",
+    "ocrText": "10014 114 16",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "100015.115.09",
+    "ocrText": "100015\n115 09",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "1000016.116.16",
+    "ocrText": "1000016 116 16",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100017.117.16",
+    "ocrText": "100017 117 16",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100018.118.31",
+    "ocrText": "100018.118.31:",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100019.119.16",
+    "ocrText": "100019 119 16",
+    "condition": "night",
+    "torch": false
+  },
+  {
+    "expected": "010020.120.16",
+    "ocrText": "O10020 120 16",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100021.121.16",
+    "ocrText": "I00021.I21.16",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100022.122.16",
+    "ocrText": "10002Z 122 16",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "100023.123.16",
+    "ocrText": "100023.12316|",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "100024.124.15",
+    "ocrText": "100024 124 1S",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100025.125.18",
+    "ocrText": "1000Z5.125.18",
+    "condition": "night",
+    "torch": true
+  },
+  {
+    "expected": "100026.126.16",
+    "ocrText": "1OOO26 126 16",
+    "condition": "night",
+    "torch": false
+  },
+  {
+    "expected": "100027.127.16",
+    "ocrText": "DZ",
+    "condition": "day",
+    "torch": false
+  },
+  {
+    "expected": "100028.128.16",
+    "ocrText": "",
+    "condition": "night",
+    "torch": false
+  },
+  {
+    "expected": "100029.129.16",
+    "ocrText": "A0O0Z9.AA9.A6",
+    "condition": "night",
+    "torch": true
+  }
+]

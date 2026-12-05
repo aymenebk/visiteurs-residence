@@ -66,7 +66,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 - [X] T023 [P] [US5] @Aymene — Vehicle record, lookup by typing, present list in `apps/guard/app/vehicle/`, `apps/guard/app/present/` · deps: T010, T019
 - [X] T024 [P] [US6] @Aymene — Call screen (fetch `/blocs` each time, `tel:`), Bloc list, « aucun numéro disponible » for a Bloc without representative (spec edge case), optional reason, in `apps/guard/app/vehicle/call/` · deps: T008, T010
 - [X] T025 [US1] [US2] [US4] [US6] @Aymene — Jest tests + Maestro flows (entry, exit, already present, exit without entry, call) on the mock in `apps/guard/tests/`, `apps/guard/e2e/` · deps: T021, T022, T023, T024
-- [ ] T026 @Aymene — OCR benchmark job on the plate photo set in `.github/workflows/ci.yml` · deps: T019 · review: all three
+- [X] T026 @Aymene — OCR benchmark job on the plate photo set in `.github/workflows/ci.yml` · deps: T019 · review: all three
 
 ### Samer — mobile-core
 
