@@ -80,7 +80,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ## CP3 — Feature accepted
 
-- [ ] T029 [US1] [US2] [US3] [US4] [US5] [US6] @Aymene — Quickstart manual steps 1–10 on a real phone (CDC §9 criteria 1–4, SC-001, SC-002); record in `specs/002-vehicle-entry-exit/acceptance.md` · deps: T028 · review: all three
+- [X] T029 [US1] [US2] [US3] [US4] [US5] [US6] @Aymene — Quickstart manual steps 1–10 on a real phone (CDC §9 criteria 1–4, SC-001, SC-002); record in `specs/002-vehicle-entry-exit/acceptance.md` · deps: T028 · review: all three
 - [ ] T030 @Elhassane — Verify no plate in `audit_log` and photo files named by UUID on real data; merge to `main`, tag the contract version (merge order) · deps: T018, T029 · review: all three
 
 ---
