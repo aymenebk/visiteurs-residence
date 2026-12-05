@@ -3,7 +3,7 @@
 // Bloc and Apartment (FR-006, FR-007) → non-standard plate confirmed (FR-004) → send.
 // « Déjà présent » (T021, US4, FR-010): a vehicle with an open visit gets a warning and the
 // guard chooses to close that visit with the new entry, or leaves without recording anything.
-// OCR (T019) will prefill the plate after the photo; until then the guard types it.
+// OCR (T019, T020): the plate read on the photo prefills the field; the guard checks it (FR-003).
 import {
   ApiError,
   isStandardPlate,
@@ -15,10 +15,17 @@ import {
 import * as Crypto from "expo-crypto";
 import { useCallback, useRef, useState } from "react";
 
+import type { PlateReading } from "../ocr/readPlate";
 import { messageFor, useSession } from "../session/SessionContext";
 import { checkPlate } from "./plate";
 
 export type EntryStep = "capture" | "plate" | "details" | "done";
+
+/**
+ * OCR on the photo (T019): `none` without photo or OCR; `reading` until ML Kit answers; then how the
+ * plate was found (`read`, `suggested`, `partial`) or `unread` (nothing read, or the guard typed first).
+ */
+export type EntryOcr = "none" | "reading" | PlateReading["source"] | "unread";
 
 export type EntryLookup =
   | { status: "idle" }
@@ -31,6 +38,7 @@ export interface EntryState {
   step: EntryStep;
   photo: PhotoUpload | null;
   withoutPhoto: boolean;
+  ocr: EntryOcr;
   plateText: string;
   confirmed: boolean;
   /** Normalized plate once the guard validated it. */
@@ -53,6 +61,7 @@ const INITIAL: EntryState = {
   step: "capture",
   photo: null,
   withoutPhoto: false,
+  ocr: "none",
   plateText: "",
   confirmed: false,
   plate: null,
@@ -72,6 +81,8 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
   const [state, setState] = useState<EntryState>(INITIAL);
   /** Kept across retries of the same entry; cleared when the guard changes what is sent. */
   const key = useRef<string | null>(null);
+  /** The photo whose OCR answer may still fill the plate field. */
+  const ocrFor = useRef<object | null>(null);
   const update = useCallback((patch: Partial<EntryState>) => {
     setState((s) => ({ ...s, ...patch }));
   }, []);
@@ -109,11 +120,47 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
   );
 
   const actions = {
-    photoTaken: (photo: PhotoUpload) => update({ photo, withoutPhoto: false, step: "plate" }),
+    /**
+     * The plate step opens at once; `reading`, when given, fills the field when ML Kit answers,
+     * unless the guard has typed meanwhile or taken another photo.
+     */
+    photoTaken: (photo: PhotoUpload, reading?: Promise<PlateReading | null>) => {
+      const token = {};
+      ocrFor.current = reading ? token : null;
+      update({
+        photo,
+        withoutPhoto: false,
+        step: "plate",
+        plateText: "",
+        confirmed: false,
+        ocr: reading ? "reading" : "none",
+      });
+      void reading
+        ?.catch(() => null)
+        .then((r) => {
+          if (ocrFor.current !== token) return;
+          ocrFor.current = null;
+          update(r ? { plateText: r.plate, ocr: r.source } : { ocr: "unread" });
+        });
+    },
     /** No photo possible: typed plate, the passage is flagged « sans photo » (FR-012). */
-    noPhoto: () => update({ photo: null, withoutPhoto: true, step: "plate" }),
-    retakePhoto: () => update({ step: "capture" }),
-    setPlateText: (plateText: string) => update({ plateText, confirmed: false }),
+    noPhoto: () => {
+      ocrFor.current = null;
+      update({ photo: null, withoutPhoto: true, step: "plate", ocr: "none" });
+    },
+    retakePhoto: () => {
+      ocrFor.current = null;
+      update({ step: "capture" });
+    },
+    setPlateText: (plateText: string) => {
+      if (ocrFor.current) {
+        // The guard types before ML Kit answers: their text wins.
+        ocrFor.current = null;
+        update({ plateText, confirmed: false, ocr: "unread" });
+      } else {
+        update({ plateText, confirmed: false });
+      }
+    },
     setConfirmed: (confirmed: boolean) => update({ confirmed }),
     /** FR-003: nothing is looked up or recorded before this. */
     validatePlate: () => {
@@ -196,6 +243,7 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
     },
     restart: () => {
       key.current = null;
+      ocrFor.current = null;
       setState(INITIAL);
     },
   };
