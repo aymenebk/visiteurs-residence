@@ -3,8 +3,8 @@
 **Owner**: Aymene · **Tasks**: 002:T005 (spike), 002:T006 (capture screen) · **Sign-off**: 002:T011
 (all three; the decision goes into [research.md](research.md), not here)
 
-**Status (2026-12-02)**: the harness and the capture screen are built; **no measurement has been
-taken yet**. Every cell marked `—` below is filled from real attempts on a phone, never estimated.
+**Status (2026-12-05)**: day set measured on a Redmi Note 10S (30 attempts); night sets, the
+original-photo comparison and checks P2, P4, P5, P6 still to do. Every cell marked `—` below is filled from real attempts on a phone, never estimated.
 Section 2 lists only facts read from the package sources and the npm registry, not device results.
 
 ## 0. What the spike must confirm
@@ -33,6 +33,13 @@ named there is `react-native-vision-camera` + a maintained text-recognition plug
 Not on a phone yet: `tsc`, ESLint, Prettier, Jest (26 tests: resize, plate extraction, metrics,
 permission paths) and a Metro Android bundle (`expo export`) pass. The resolved Android permissions
 are `CAMERA` (+ Expo defaults), no `RECORD_AUDIO`.
+
+**Plate rule used by the spike (2026-12-04)**: a candidate counts as a plate when its serial
+number has **5 to 7 digits** (`^[0-9]{5,7}\.[0-9]{3}\.[0-9]{2}$`), as on real Algerian plates
+(`00229.109.31`), and it may be found inside a line with other text around it, bounded by a
+separator (never by a letter). The contract's `isStandardPlate` still requires exactly 7 digits
+(spec 002 Q3, CDC §10). All measured attempts use this rule; the first attempt taken with the
+7-digit rule was cleared.
 
 How the harness measures one attempt:
 
@@ -81,7 +88,7 @@ How the harness measures one attempt:
 
 | Brand / model | Android version (API) | RAM / class (low-end?) | Date(s) |
 |---|---|---|---|
-| — | — | — | — |
+| Xiaomi Redmi Note 10S (`M2101K7BNY`) | Android 13 (API 33) | 6 GB, mid-range (not low-end) | 2026-12-05 |
 
 ### 4.2 OCR read rate and timings
 
@@ -89,22 +96,41 @@ Option tested: ML Kit on-device (D-1), `expo-camera` (D-2). One row per `summary
 
 | Condition | Torch | OCR on | Attempts | Read without correction | Read rate | OCR median / p95 | Total median / p95 | SC-003 ≥ 80 % | SC-002 p95 ≤ 2 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Day | no | compressed | — | — | — | — / — | — / — | — | — |
+| Day | no | compressed | 30 (12 distinct plates) | 22 | **73 %** | 206 / 271 ms | 1382 / 1508 ms | ❌ (sample short: 12 plates, not ≥ 15) | ✅ |
 | Night | yes | compressed | — | — | — | — / — | — / — | — | — |
 | Night | no | compressed | — | — | — | — / — | — / — | — | — |
 | Day | no | original | — | — | — | — / — | — / — | — | — |
 
-Attempts deleted as tester mistakes: —. Typical compressed photo size (Ko, from `photoBytes`): —.
+Attempts deleted as tester mistakes: 0. Compressed photo: 1200 × 1600 px, median 107 Ko, max 147 Ko
+(original camera file about 2.6–3.6 Mo). Other timings (day): capture median 920 / p95 1001 ms,
+compression median 229 / p95 321 ms: OCR is the smallest part of the total.
 
-Failure patterns seen (e.g. `1`↔`I`, last group missed, reflections at night): —
+Excluded: 18 attempts on a Samsung Galaxy A15 (2026-12-04) photographed plates shown on a computer
+screen (several plates per frame), not real vehicles; only their timings are indicative (total
+0.65–1.15 s).
+
+Failure patterns seen (day, 8 misses on 6 plates):
+
+- **Letter/digit confusions, 6 misses** (4 plates; two plates missed on every attempt): a digit
+  read as a letter in the middle or last group, sometimes with a stray `|` or `:` after the plate;
+  once the first digit read as a letter, which also stops the plate being found inside the line.
+- **Grouping, 1 miss**: `999999 999 99` read as `999999.99999` (last space lost); `normalizePlate`
+  only re-inserts dots for 7+5, not 6+5.
+- **Extra digit, 1 miss**: a 2-digit last group read with a third digit (a screw or the frame).
+
+Offline re-scoring of the saved OCR text (indicative, same 30 attempts): re-grouping 5–7 + 5 digits
+gains 1; also suggesting the usual confusions inside an all-digit plate (`O`→`0`, `I`/`|`→`1`,
+`S`→`5`, `B`→`8`, `Z`→`2`…) gains 4 more, about 87 %. The spec forbids silent correction (the guard
+decides), so this would be a **suggestion** shown to the guard, and it would not count as « read
+without correction » for SC-003.
 
 ### 4.3 Phone checks
 
 | # | Check | Result |
 |---|---|---|
-| P1 | ML Kit `recognize()` works in the development build (New Architecture interop) | — |
+| P1 | ML Kit `recognize()` works in the development build (New Architecture interop) | ✅ Galaxy A15 (Android 16) and Redmi Note 10S (Android 13), EAS development build |
 | P2 | Torch on/off works; preview and shutter usable at night | — |
-| P3 | Compressed photo has **no EXIF**: copy it with `adb exec-out run-as com.visiteursresidence.guard cat cache/<path>.jpg > p.jpg` (path: `ls -R cache` via `adb shell run-as …`) and open it in an EXIF viewer (e.g. `exiftool p.jpg`) | — |
+| P3 | Compressed photo has **no EXIF**: copy it with `adb exec-out run-as com.visiteursresidence.guard cat cache/<path>.jpg > p.jpg` (path: `ls -R cache` via `adb shell run-as …`) and open it in an EXIF viewer (e.g. `exiftool p.jpg`) | ✅ no APP1/EXIF segment in 3 compressed photos (`cache/ImageManipulator/`), nor in the original camera file. Note: the 3 Mo originals stay in `cache/` (64 files after the session); the real flow should delete them once compressed |
 | P4 | Permission refused → « Ouvrir les paramètres » + « Saisir la plaque sans photo »; refused once → asked again | — |
 | P5 | Release APK size with vs without ML Kit (`assembleRelease` on `main` and on this branch) | — |
 | P6 | No crash or slowdown over a full session (≥ 30 shots) on the low-end phone | — |

@@ -2,7 +2,7 @@
 // Each attempt: type the real plate, shoot, ML Kit reads the photo, the result and timings are
 // stored on the phone. Nothing here estimates a value: every number comes from a real attempt.
 import TextRecognition from "@react-native-ml-kit/text-recognition";
-import { isStandardPlate, normalizePlate } from "@visiteurs/contract";
+import { normalizePlate } from "@visiteurs/contract";
 import { Button, TextField, useTheme } from "@visiteurs/mobile-core";
 import { useState } from "react";
 import { Alert, Image, ScrollView, Share, StyleSheet, Text, View } from "react-native";
@@ -17,7 +17,7 @@ import {
   type Condition,
   type OcrSource,
 } from "./metrics";
-import { extractPlateCandidate, type OcrText } from "./plate";
+import { extractPlateCandidate, isSpikePlate, type OcrText } from "./plate";
 import { deviceInfo, loadAttempts, photoBytes, saveAttempts } from "./store";
 
 type Step = "setup" | "camera" | "result";
@@ -154,7 +154,7 @@ export default function OcrSpikeScreen() {
         autoCapitalize="characters"
         testID="spike-expected"
       />
-      {canShoot && !isStandardPlate(expectedPlate) ? (
+      {canShoot && !isSpikePlate(expectedPlate) ? (
         <Text style={muted}>Plaque non standard : {expectedPlate}</Text>
       ) : null}
       <View style={styles.row}>
