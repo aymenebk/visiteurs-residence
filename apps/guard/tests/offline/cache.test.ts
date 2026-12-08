@@ -183,12 +183,12 @@ describe("refresh", () => {
   });
 
   it("runs one refresh at a time", async () => {
-    const api = fakeApi();
-    const refresher = new CacheRefresher(cache, api, () => clock.now);
+    const listPresentVisits = jest.fn(() => Promise.resolve({ count: 0, items: [] }));
+    const refresher = new CacheRefresher(cache, fakeApi({ listPresentVisits }), () => clock.now);
     await Promise.all([refresher.refresh(), refresher.refresh(), refresher.refresh()]);
-    expect(api.listPresentVisits).toHaveBeenCalledTimes(1);
+    expect(listPresentVisits).toHaveBeenCalledTimes(1);
     await refresher.refresh();
-    expect(api.listPresentVisits).toHaveBeenCalledTimes(2);
+    expect(listPresentVisits).toHaveBeenCalledTimes(2);
   });
 
   it("works against the contract mock with its real answers", async () => {
@@ -279,7 +279,7 @@ describe("what the phone knows offline", () => {
           ? { bloc: 3, apartment: 8, closePreviousOpenVisit: false }
           : { recordWithoutEntry: false }),
         ...extra,
-      } as never,
+      },
     });
     return key;
   };
