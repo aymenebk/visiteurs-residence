@@ -15,6 +15,7 @@ import { useMonitoringSource } from "../fake/MonitoringSourceContext";
 import { useAppForeground, useMonitoring } from "../hooks/useMonitoring";
 import { useT } from "../i18n";
 import { ExportsScreen } from "../exports/ExportsScreen";
+import { QuarantineDetailScreen } from "../review/quarantine/QuarantineDetailScreen";
 import { ReviewScreen } from "../review/ReviewScreen";
 import { SearchScreen } from "../search/SearchScreen";
 import { VehicleHistoryScreen } from "../vehicle/VehicleHistoryScreen";
@@ -32,6 +33,7 @@ export type SignedInParamList = {
   Account: undefined;
   Review: undefined;
   Exports: undefined;
+  Quarantine: { quarantineId: string };
 };
 
 const Stack = createNativeStackNavigator<SignedInParamList>();
@@ -119,6 +121,15 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
           <ReviewScreen
             focused={navigation.isFocused()}
             onOpenVehicle={(vehicleId) => navigation.navigate("Vehicle", { vehicleId })}
+            onOpenQuarantine={(quarantineId) => navigation.navigate("Quarantine", { quarantineId })}
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name="Quarantine" options={{ title: t("quarantine.title") }}>
+        {({ route, navigation }: ScreenProps<"Quarantine">) => (
+          <QuarantineDetailScreen
+            quarantineId={route.params.quarantineId}
+            onResolved={() => navigation.goBack()}
           />
         )}
       </Stack.Screen>
