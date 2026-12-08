@@ -1,5 +1,6 @@
 import { Button, PasswordChangeForm, useTheme } from "@visiteurs/mobile-core";
 import { ScrollView, Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useT } from "../i18n";
 
@@ -29,12 +30,19 @@ export function FirstLoginScreen({
 }: FirstLoginScreenProps) {
   const theme = useTheme();
   const t = useT();
+  const insets = useSafeAreaInsets();
   return (
     <ScrollView
       testID="guard-first-login"
       keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg, flexGrow: 1 }}
+      contentContainerStyle={{
+        padding: theme.spacing.lg,
+        // No header on this screen: keep the title clear of the status bar.
+        paddingTop: insets.top + theme.spacing.lg,
+        gap: theme.spacing.lg,
+        flexGrow: 1,
+      }}
     >
       <Text
         accessibilityRole="header"

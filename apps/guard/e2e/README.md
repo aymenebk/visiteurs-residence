@@ -58,7 +58,8 @@ mock's representative (the other Blocs have none).
    `npm run start -w backend` (port 3000).
 2. Controls: `npx tsx --env-file=backend/.env apps/guard/e2e/scripts/real-control.mjs` (port 4011).
 3. Metro: `EXPO_PUBLIC_API_URL=http://<PC LAN IP>:3000 npm run start -w @visiteurs/guard -- --api=real`.
-4. `maestro test -e MOCK_URL=http://localhost:4011 apps/guard/e2e`
+4. `maestro test -e MOCK_URL=http://localhost:4011 -e API_URL=http://localhost:3000 apps/guard/e2e`
+   (`API_URL` is used by `call-number-change`, where a script plays the Responsable on the backend.)
 
 The flows set no `MOCK_URL` of their own: a value in a flow's `env:` would win over `-e`, and the
 controls would silently go to a mock left running on 4010.
