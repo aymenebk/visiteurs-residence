@@ -24,7 +24,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ## Before freeze
 
-- [ ] T002 [P] [US5] @Elhassane — Migration: `guards.deactivated_at`, identifier CHECK, `sessions.restricted`, phone CHECK, trigger `guards_active_limit` with advisory lock; concurrency test (5 parallel creations at 8 active → exactly 2) in `backend/src/db/`, `backend/tests/integration/guard-limit.test.ts` · deps: 001:T004, 002:T002
+- [X] T002 [P] [US5] @Elhassane — Migration: `guards.deactivated_at`, identifier CHECK, `sessions.restricted`, phone CHECK, trigger `guards_active_limit` with advisory lock; concurrency test (5 parallel creations at 8 active → exactly 2) in `backend/src/db/`, `backend/tests/integration/guard-limit.test.ts` · deps: 001:T004, 002:T002
 - [ ] T003 [P] @Elhassane — CLI `admin:reset-supervisor-password` (hidden input, policy, hash, end supervisor sessions, audit `system`) in `backend/src/cli/`; procedure in `docs/operations/reset-responsable-password.md` · deps: 001:T005, 001:T028 · review: all three (docs)
 - [X] T004 [P] [US4] @Samer — `mobile-core` PasswordChangeForm + PasswordRulesHint (temporary local rule copy) in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
 - [X] T005 [P] [US1] [US2] [US3] [US5] @Samer — Admin screens with fake data: guards list/detail and actions, contacts list/edit, in `apps/supervisor/app/admin/` · deps: 001:T009, 001:T012
@@ -47,13 +47,13 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ### Elhassane — backend
 
-- [ ] T011 [US4] @Elhassane — Restricted session at login, `POST /v1/auth/password` (guard while restricted, supervisor always; other sessions ended), route × restricted matrix test, in `backend/src/auth/password.ts`, `backend/tests/integration/restricted.test.ts` · deps: T001, T002, 001:T024, 001:T028
-- [ ] T012 [US1] @Elhassane — `PUT /v1/guards/{id}/password` (must-change, lock cleared, sessions revoked) + tests in `backend/src/admin/guards.ts` · deps: T001, T002, 001:T028
-- [ ] T013 [US3] @Elhassane — `GET /v1/guards` with lock state + `POST /v1/guards/{id}/unlock` + tests · deps: T001, T002, 001:T024
-- [ ] T014 [US5] @Elhassane — `POST /v1/guards` (identifier 1–32 of letters, digits, `.` `_` `-`, [DECISION 2026-12-01]), deactivate (sessions ended), reactivate, `ACTIVE_GUARD_LIMIT`/`IDENTIFIER_TAKEN` mapping + tests · deps: T001, T002, T012
-- [ ] T015 [US2] @Elhassane — `PATCH /v1/blocs/{number}` with phone normalization + tests in `backend/src/admin/blocs.ts` · deps: T001, 002:T017
-- [ ] T016 @Elhassane — Audit of all admin actions; test that no entry contains a password or phone value · deps: T011, T012, T013, T014, T015
-- [ ] T017 @Elhassane — Contract suite `--target=real` green; RBAC test covers rows and `allowedWhenRestricted` · deps: T008, T011, T012, T013, T014, T015
+- [X] T011 [US4] @Elhassane — Restricted session at login, `POST /v1/auth/password` (guard while restricted, supervisor always; other sessions ended), route × restricted matrix test, in `backend/src/auth/password.ts`, `backend/tests/integration/restricted.test.ts` · deps: T001, T002, 001:T024, 001:T028
+- [X] T012 [US1] @Elhassane — `PUT /v1/guards/{id}/password` (must-change, lock cleared, sessions revoked) + tests in `backend/src/admin/guards.ts` · deps: T001, T002, 001:T028
+- [X] T013 [US3] @Elhassane — `GET /v1/guards` with lock state + `POST /v1/guards/{id}/unlock` + tests · deps: T001, T002, 001:T024
+- [X] T014 [US5] @Elhassane — `POST /v1/guards` (identifier 1–32 of letters, digits, `.` `_` `-`, [DECISION 2026-12-01]), deactivate (sessions ended), reactivate, `ACTIVE_GUARD_LIMIT`/`IDENTIFIER_TAKEN` mapping + tests · deps: T001, T002, T012
+- [X] T015 [US2] @Elhassane — `PATCH /v1/blocs/{number}` with phone normalization + tests in `backend/src/admin/blocs.ts` · deps: T001, 002:T017
+- [X] T016 @Elhassane — Audit of all admin actions; test that no entry contains a password or phone value · deps: T011, T012, T013, T014, T015
+- [X] T017 @Elhassane — Contract suite `--target=real` green; RBAC test covers rows and `allowedWhenRestricted` · deps: T008, T011, T012, T013, T014, T015
 
 ### Aymene — Suivi Visiteurs
 

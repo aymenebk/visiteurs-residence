@@ -29,7 +29,13 @@ export const sessionEndReason = pgEnum("session_end_reason", [
   "password_changed",
   "deactivated",
 ]);
-export const auditActorRole = pgEnum("audit_actor_role", ["guard", "supervisor", "anonymous"]);
+export const auditActorRole = pgEnum("audit_actor_role", [
+  "guard",
+  "supervisor",
+  "anonymous",
+  /** The server itself: the admin CLI (004 research D-4). */
+  "system",
+]);
 export const auditOutcome = pgEnum("audit_outcome", ["success", "failure", "denied"]);
 
 export const guards = pgTable(
@@ -42,12 +48,17 @@ export const guards = pgTable(
     mustChangePassword: boolean("must_change_password").notNull().default(false),
     passwordChangedAt: tstz("password_changed_at").notNull(),
     createdAt: tstz("created_at").notNull().defaultNow(),
+    /** 004: set when `active` becomes false, cleared on reactivation. */
+    deactivatedAt: tstz("deactivated_at"),
   },
   (t) => [
     check(
       "guards_identifier_normalized",
       sql`${t.identifier} = lower(btrim(${t.identifier})) AND length(${t.identifier}) > 0`,
     ),
+    // 004 research D-7: 1–32 letters, digits, `.`, `_`, `-`, stored lower-case.
+    check("guards_identifier_format", sql`${t.identifier} ~ '^[a-z0-9._-]{1,32}$'`),
+    check("guards_deactivated_at_iff_inactive", sql`${t.active} = (${t.deactivatedAt} IS NULL)`),
   ],
 );
 
@@ -75,6 +86,8 @@ export const sessions = pgTable(
     expiresAt: tstz("expires_at").notNull(),
     endedAt: tstz("ended_at"),
     endReason: sessionEndReason("end_reason"),
+    /** 004 research D-2: true for a guard who must change the password; only /auth/password etc. work. */
+    restricted: boolean("restricted").notNull().default(false),
   },
   (t) => [
     check("sessions_guard_iff_role", sql`(${t.role} = 'guard') = (${t.guardId} IS NOT NULL)`),
@@ -134,7 +147,18 @@ export const blocs = pgTable(
     representativePhone: text("representative_phone"),
     updatedAt: tstz("updated_at").notNull().defaultNow(),
   },
-  (t) => [check("blocs_number_range", sql`${t.number} BETWEEN 1 AND 11`)],
+  (t) => [
+    check("blocs_number_range", sql`${t.number} BETWEEN 1 AND 11`),
+    // 004 research D-5: normalized phone (no spaces, dots or dashes), no country assumption.
+    check(
+      "blocs_phone_format",
+      sql`${t.representativePhone} IS NULL OR ${t.representativePhone} ~ '^\\+?[0-9]{8,15}$'`,
+    ),
+    check(
+      "blocs_name_length",
+      sql`${t.representativeName} IS NULL OR length(${t.representativeName}) <= 80`,
+    ),
+  ],
 );
 
 export const vehicles = pgTable(

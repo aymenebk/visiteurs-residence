@@ -1,6 +1,6 @@
 // Deny-by-default role check built from the contract's permission table (research 001 R-8).
 // A /v1 route without a permission row makes the server refuse to start.
-import { BASE_PATH, permissions, routeKey } from "@visiteurs/contract";
+import { BASE_PATH, isAllowedWhenRestricted, permissions, routeKey } from "@visiteurs/contract";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { writeAudit } from "../audit/audit.js";
@@ -56,6 +56,21 @@ export function registerRbac(app: FastifyInstance, deps: { db: Db; config: Confi
     if (!result.ok) return sendProblem(reply, 401, result.failure);
 
     const { session } = result.auth;
+    // A guard who must change the password can do nothing else until then (004 research D-2): the
+    // check is on the server, so a modified app cannot skip the screen. It comes before the role
+    // check: whatever the route, the answer is the same.
+    if (session.restricted && !isAllowedWhenRestricted(request.method, path)) {
+      await writeAudit(deps.db, {
+        actorRole: session.role,
+        ...(session.guardId && { actorGuardId: session.guardId }),
+        action: "access.denied",
+        outcome: "denied",
+        sourceIp: request.ip,
+        deviceId: session.deviceId,
+        details: { route: routeKey(request.method, path), reason: "password_change_required" },
+      });
+      return sendProblem(reply, 403, "PASSWORD_CHANGE_REQUIRED");
+    }
     if (!roles.includes(session.role)) {
       await writeAudit(deps.db, {
         actorRole: session.role,

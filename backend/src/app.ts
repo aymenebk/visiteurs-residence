@@ -3,6 +3,9 @@ import multipart from "@fastify/multipart";
 import { PHOTO_MAX_BYTES } from "@visiteurs/contract";
 import Fastify, { type FastifyInstance } from "fastify";
 
+import { registerBlocAdminRoutes } from "./admin/blocs.js";
+import { registerGuardAdminRoutes } from "./admin/guards.js";
+import { registerPasswordRoutes } from "./auth/password.js";
 import { registerAuthRoutes } from "./auth/routes.js";
 import { registerBlocRoutes } from "./blocs/routes.js";
 import { registerCallRoutes } from "./calls/routes.js";
@@ -56,6 +59,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const photoStore = deps.photoStore ?? new LocalDiskPhotoStore(deps.config.photoDir);
   registerRbac(app, deps);
   registerAuthRoutes(app, deps);
+  registerPasswordRoutes(app, deps);
+  registerGuardAdminRoutes(app, deps);
+  registerBlocAdminRoutes(app, deps);
   registerVisitRoutes(app, { ...deps, photoStore });
   registerBlocRoutes(app, deps);
   registerCallRoutes(app, deps);

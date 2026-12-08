@@ -16,7 +16,6 @@ import {
   newDeviceId,
   rawRequest,
   resetTarget,
-  target,
 } from "./target";
 
 const GOOD = "Nouveau01";
@@ -45,17 +44,11 @@ async function rawAuthed(token: string, method: string, path: string, body: unkn
   return { status: response.status, body: (text ? JSON.parse(text) : {}) as { code?: string } };
 }
 
-/**
- * The backend does not serve these routes yet (004:T011–T017, 003:T010–T016): the suite runs on
- * the mock only. Remove this line, and the `suite` alias, when the backend implements them.
- */
-const suite = target === "real" ? describe.skip : describe;
-
 beforeEach(async () => {
   await resetTarget();
 });
 
-suite("roles", () => {
+describe("roles", () => {
   it("refuses every admin route to a guard (FORBIDDEN_ROLE) and without a token", async () => {
     const guard = client(await guardToken("g01", "Gardien01"));
     await expectProblem(guard.listGuards(), 403, "FORBIDDEN_ROLE");
@@ -69,7 +62,7 @@ suite("roles", () => {
   });
 });
 
-suite("GET /guards", () => {
+describe("GET /guards", () => {
   it("lists the accounts with the active count, the limit and the lock state", async () => {
     const supervisor = client(await supervisorToken());
     const list = await supervisor.listGuards();
@@ -96,7 +89,7 @@ suite("GET /guards", () => {
   );
 });
 
-suite("POST /guards", () => {
+describe("POST /guards", () => {
   it("creates an active guard that must change the initial password (US5)", async () => {
     const token = await supervisorToken();
     const { guard, identifier } = await createTemporaryGuard(token);
@@ -145,7 +138,7 @@ suite("POST /guards", () => {
   );
 });
 
-suite("PUT /guards/{id}/password", () => {
+describe("PUT /guards/{id}/password", () => {
   mockOnly(
     "sets a new password the guard must change, ends sessions, clears the lock (SC-001)",
     async () => {
@@ -185,7 +178,7 @@ suite("PUT /guards/{id}/password", () => {
   });
 });
 
-suite("deactivate, reactivate, unlock", () => {
+describe("deactivate, reactivate, unlock", () => {
   it("deactivates (idempotent), refuses the guard's sign-in, then reactivates", async () => {
     const supervisor = client(await supervisorToken());
     const { guard, identifier, password } = await createTemporaryGuard(await supervisorToken());
@@ -244,7 +237,7 @@ suite("deactivate, reactivate, unlock", () => {
   });
 });
 
-suite("PATCH /blocs/{number}", () => {
+describe("PATCH /blocs/{number}", () => {
   it("changes the representative, normalizes the phone and is seen by GET /blocs", async () => {
     const supervisor = client(await supervisorToken());
     const bloc = await supervisor.updateBloc(3, {
@@ -288,7 +281,7 @@ suite("PATCH /blocs/{number}", () => {
   });
 });
 
-suite("POST /auth/password", () => {
+describe("POST /auth/password", () => {
   it("changes the supervisor's own password; the other sessions end, this one stays (US4)", async () => {
     const first = await supervisorToken();
     const second = await supervisorToken();
@@ -332,7 +325,7 @@ suite("POST /auth/password", () => {
   });
 });
 
-suite("restricted session (mustChangePassword)", () => {
+describe("restricted session (mustChangePassword)", () => {
   mockOnly("limits a guard session to session, logout and own password change", async () => {
     const token = await guardToken("gnew", "Initial01");
     const gnew = client(token);

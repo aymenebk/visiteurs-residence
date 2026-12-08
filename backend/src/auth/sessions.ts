@@ -1,7 +1,7 @@
 // Server-side sessions with opaque tokens (research 001 R-2, R-3; data-model.md "sessions").
 // Times come from PostgreSQL's clock so every check uses one clock.
 import type { SessionInfo } from "@visiteurs/contract";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 
 import { writeAudit } from "../audit/audit.js";
 import type { Config } from "../config.js";
@@ -22,7 +22,13 @@ export type AuthFailure = "UNAUTHENTICATED" | "SESSION_EXPIRED" | "SESSION_REVOK
 export async function createSession(
   db: Db,
   config: Config,
-  input: { role: "guard" | "supervisor"; guardId: string | null; deviceId: string },
+  input: {
+    role: "guard" | "supervisor";
+    guardId: string | null;
+    deviceId: string;
+    /** A guard who must change the password gets a session limited to that (004 research D-2). */
+    restricted?: boolean;
+  },
 ): Promise<{ token: string; session: SessionRow }> {
   const token = generateToken();
   const ttl =
@@ -34,6 +40,7 @@ export async function createSession(
       role: input.role,
       guardId: input.guardId,
       deviceId: input.deviceId,
+      restricted: input.restricted ?? false,
       createdAt: sql`now()`,
       lastActivityAt: sql`now()`,
       expiresAt: sql`now() + make_interval(secs => ${ttl})`,
@@ -49,7 +56,7 @@ export function toSessionInfo(config: Config, auth: AuthSession): SessionInfo {
     expiresAt: auth.session.expiresAt.toISOString(),
     idleTimeoutSeconds:
       auth.session.role === "supervisor" ? config.supervisorIdleTimeoutSeconds : null,
-    mustChangePassword: false, // activated by feature 004
+    mustChangePassword: auth.session.restricted,
   };
 }
 
@@ -71,6 +78,25 @@ export async function revokeGuardSessions(
     .update(sessions)
     .set({ endedAt: sql`now()`, endReason: reason })
     .where(and(eq(sessions.guardId, guardId), isNull(sessions.endedAt)))
+    .returning({ id: sessions.id });
+  return ended.length;
+}
+
+/**
+ * Ends every other open session of the same account after a password change: the guard's, or the
+ * Responsable's (all supervisor sessions belong to the one account). The session that made the
+ * change stays.
+ */
+export async function endOtherSessions(
+  db: Db,
+  keep: Pick<SessionRow, "id" | "role" | "guardId">,
+): Promise<number> {
+  const sameAccount =
+    keep.role === "guard" ? eq(sessions.guardId, keep.guardId!) : eq(sessions.role, "supervisor");
+  const ended = await db
+    .update(sessions)
+    .set({ endedAt: sql`now()`, endReason: "password_changed" })
+    .where(and(sameAccount, isNull(sessions.endedAt), ne(sessions.id, keep.id)))
     .returning({ id: sessions.id });
   return ended.length;
 }
