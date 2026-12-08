@@ -84,7 +84,7 @@ export function createFakeAdmin(now: () => number = Date.now): AdminSource {
   let next = 5;
   const guards: GuardAccount[] = [
     {
-      id: guardId(1),
+      id: "00000000-0000-4000-8000-0000000000a1", // same as fake/monitoring.ts
       identifier: "g01",
       active: true,
       mustChangePassword: false,
@@ -93,7 +93,7 @@ export function createFakeAdmin(now: () => number = Date.now): AdminSource {
       deactivatedAt: null,
     },
     {
-      id: guardId(2),
+      id: "00000000-0000-4000-8000-0000000000a2", // same as fake/monitoring.ts
       identifier: "g02",
       active: true,
       mustChangePassword: false,

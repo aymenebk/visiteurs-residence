@@ -42,6 +42,8 @@ const supervisorCatalogs = {
     "search.empty": "Aucun résultat.",
     "search.more": "Charger plus",
     "search.status": "Statut",
+    "search.guard": "Gardien (entrée ou sortie)",
+    "search.guardAny": "Tous les gardiens",
     "search.statusAny": "Tous",
     "search.statusPresent": "Présents",
     "search.statusExited": "Sortis",

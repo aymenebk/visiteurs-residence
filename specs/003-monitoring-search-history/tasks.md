@@ -59,7 +59,7 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 ### Samer — Gestion Visiteurs
 
 - [X] T017 [US1] @Samer — Dashboard + present list wired to the mock with the polling hook in `apps/supervisor/app/(home)/` · deps: T005, T007, T009
-- [ ] T018 [US2] @Samer — Search screen: all filters, paging, « aucun résultat » in `apps/supervisor/app/search/` · deps: T005, T006, T009
+- [X] T018 [US2] @Samer — Search screen: all filters, paging, « aucun résultat » in `apps/supervisor/app/search/` · deps: T005, T006, T009
 - [X] T019 [US3] @Samer — Vehicle history with thumbnails and full photo, « photo supprimée » / « sans photo » in `apps/supervisor/app/vehicle/` · deps: T005, T006, T009
 - [X] T020 [US4] @Samer — Deletion of photo / visit / history with ConfirmDialog; handles a visit deleted while viewed, in `apps/supervisor/app/vehicle/` · deps: T019
 - [X] T021 @Samer — « À vérifier » list (all review types) and resolve with note in `apps/supervisor/app/review/` · deps: T006, T009

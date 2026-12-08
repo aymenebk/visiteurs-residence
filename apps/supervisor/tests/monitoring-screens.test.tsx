@@ -118,6 +118,22 @@ describe("SearchScreen", () => {
     expect(screen.getByText("0 passage(s)")).toBeOnTheScreen();
   });
 
+  it("filters by guard (entry or exit) from the guards list", async () => {
+    await renderWithData(<SearchScreen />);
+    await screen.findByText("33 passage(s)");
+    const g02 = "00000000-0000-4000-8000-0000000000a2";
+    const expected = buildFakeVisits(NOW).filter(
+      (v) => v.entry.guard.id === g02 || v.exit?.guard.id === g02,
+    ).length;
+    expect(expected).toBeGreaterThan(0);
+    expect(expected).toBeLessThan(33);
+
+    await fireEvent.press(screen.getByTestId("search-filters"));
+    await fireEvent.press(await screen.findByTestId("guard-filter-g02"));
+    await fireEvent.press(screen.getByTestId("filter-sheet-apply"));
+    expect(await screen.findByText(`${expected} passage(s)`)).toBeOnTheScreen();
+  });
+
   it("ignores a one-character plate", async () => {
     await renderWithData(<SearchScreen />);
     await screen.findByText("33 passage(s)");
