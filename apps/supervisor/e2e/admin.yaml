@@ -1,9 +1,12 @@
-# 004 US2, US4, US5: guard accounts and the 10-active limit, a Bloc contact, own password change.
-# Needs the mock (`npm run mock`): accounts g01–g07, glocked, gnew active (9 of 10), g08 and g09 inactive.
+# 004 US2, US4, US5: guard accounts, a Bloc contact, own password change.
+# Mock (`npm run mock`): accounts g01–g07, glocked, gnew active (9 of 10), g08 and g09 inactive, so one
+# creation works and the next hits the limit. Real backend (`-e API=real`, seed: g01, g02, glocked):
+# the guard created has a random identifier, and the limit part is skipped (no known count).
 appId: dz.residence.gestionvisiteurs
 name: Admin
 env:
   MOCK_URL: http://localhost:4010
+  API: mock
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:
@@ -15,17 +18,28 @@ env:
       id: supervisor-dashboard
     timeout: 15000
 
-# Guards: 9 / 10 active, locked account shown, one creation then the limit.
+# Guards: the count against the limit, then a creation.
 - tapOn:
     id: open-guards
-- assertVisible: "9 / 10 gardiens actifs"
+- assertVisible: ".* / 10 gardiens actifs"
 - assertVisible:
     id: guard-glocked
 - tapOn:
     id: guard-create
 - tapOn:
     id: create-identifier
-- inputText: g10
+- runFlow:
+    when:
+      true: ${API !== 'real'}
+    commands:
+      - inputText: g10
+- runFlow:
+    when:
+      true: ${API === 'real'}
+    commands:
+      # A new identifier each run: the backend keeps what earlier runs created.
+      - inputRandomText:
+          length: 8
 - tapOn:
     id: create-password-new
 - inputText: Motdepasse1
@@ -35,25 +49,35 @@ env:
 - hideKeyboard
 - tapOn:
     id: create-password-submit
-- assertVisible: "Gardien g10 créé. Il devra changer son mot de passe à sa première connexion."
-- tapOn:
-    id: create-identifier
-- inputText: g11
-- tapOn:
-    id: create-password-new
-- inputText: Motdepasse1
-- tapOn:
-    id: create-password-confirm
-- inputText: Motdepasse1
-- hideKeyboard
-- tapOn:
-    id: create-password-submit
-- assertVisible: "Limite atteinte : 10 gardiens actifs au maximum."
+- assertVisible: "Gardien .* créé. Il devra changer son mot de passe à sa première connexion."
+
+# Mock only: the 10th active guard exists now, the next creation is refused.
+- runFlow:
+    when:
+      true: ${API !== 'real'}
+    commands:
+      - tapOn:
+          id: create-identifier
+      - inputText: g11
+      - tapOn:
+          id: create-password-new
+      - inputText: Motdepasse1
+      - tapOn:
+          id: create-password-confirm
+      - inputText: Motdepasse1
+      - hideKeyboard
+      - tapOn:
+          id: create-password-submit
+      - assertVisible: "Limite atteinte : 10 gardiens actifs au maximum."
 - back
-- assertVisible: "10 / 10 gardiens actifs"
+- runFlow:
+    when:
+      true: ${API !== 'real'}
+    commands:
+      - assertVisible: "10 / 10 gardiens actifs"
 - back
 
-# Contacts: Bloc 07 has no representative; give it one.
+# Contacts: Bloc 07 (no representative on the mock); give it one.
 - tapOn:
     id: open-blocs
 - tapOn:
@@ -71,7 +95,7 @@ env:
 - back
 - back
 
-# Own password: wrong current password refused, then changed.
+# Own password: a wrong current password is refused (nothing is changed).
 - tapOn:
     id: open-account
 - tapOn:
