@@ -34,6 +34,12 @@ export interface LoginResult {
 export interface GuardSession {
   status: SessionStatus;
   guard: GuardRef | null;
+  /**
+   * The guard must choose a new password before anything else (first login or after a reset,
+   * spec 004 FR-006): `mustChangePassword` at login/session check, or a
+   * `403 PASSWORD_CHANGE_REQUIRED` from any request.
+   */
+  mustChangePassword: boolean;
   /** Why the previous session ended (expired, revoked…), shown on the login screen. */
   endedMessage: string | null;
   login: (identifier: string, password: string) => Promise<LoginResult>;
@@ -80,6 +86,7 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
   const [status, setStatus] = useState<SessionStatus>("loading");
   const [guard, setGuard] = useState<GuardRef | null>(null);
   const [endedMessage, setEndedMessage] = useState<string | null>(null);
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const loaded = useRef(false);
 
   // Global session-ended handler: any request that gets one of these codes lands here.
@@ -87,6 +94,7 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
     () =>
       store.onUnauthorized((code) => {
         setGuard(null);
+        setMustChangePassword(false);
         setStatus("signedOut");
         setEndedMessage(errorMessage(code, {}, translator));
       }),
@@ -98,7 +106,10 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
       try {
         return await request(api);
       } catch (error) {
-        if (error instanceof ApiError) await store.handleError(error.problem.code);
+        if (error instanceof ApiError) {
+          if (error.problem.code === "PASSWORD_CHANGE_REQUIRED") setMustChangePassword(true);
+          await store.handleError(error.problem.code);
+        }
         throw error;
       }
     },
@@ -108,6 +119,7 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
   const refresh = useCallback(async () => {
     if (store.getToken() === null) {
       setGuard(null);
+      setMustChangePassword(false);
       setStatus("signedOut");
       return;
     }
@@ -120,6 +132,7 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
         return;
       }
       setGuard(info.guard);
+      setMustChangePassword(info.mustChangePassword);
       setStatus("signedIn");
     } catch (error) {
       // Session ended: already handled by onUnauthorized. Network down: keep the token (offline
@@ -151,6 +164,7 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
         }
         await store.setToken(result.token);
         setGuard(result.guard);
+        setMustChangePassword(result.mustChangePassword);
         setEndedMessage(null);
         setStatus("signedIn");
         return { ok: true };
@@ -170,13 +184,23 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
     }
     await store.clear();
     setGuard(null);
+    setMustChangePassword(false);
     setEndedMessage(null);
     setStatus("signedOut");
   }, [api, store]);
 
   const value = useMemo<GuardSession>(
-    () => ({ status, guard, endedMessage, login, logout, refresh, authenticated }),
-    [status, guard, endedMessage, login, logout, refresh, authenticated],
+    () => ({
+      status,
+      guard,
+      mustChangePassword,
+      endedMessage,
+      login,
+      logout,
+      refresh,
+      authenticated,
+    }),
+    [status, guard, mustChangePassword, endedMessage, login, logout, refresh, authenticated],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
