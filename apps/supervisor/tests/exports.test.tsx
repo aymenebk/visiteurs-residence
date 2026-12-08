@@ -155,7 +155,7 @@ describe("ExportsScreen", () => {
   it("shows a French message when 3 exports are already running", async () => {
     await renderScreen();
     for (let i = 0; i < 4; i += 1) await fireEvent.press(screen.getByTestId("export-create"));
-    expect(await screen.findByText(/3 exports sont déjà en cours/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Trop d'exports en cours/)).toBeOnTheScreen();
   });
 
   it("tells the Responsable when the share sheet is not available", async () => {

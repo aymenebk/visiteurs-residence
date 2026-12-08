@@ -13,7 +13,9 @@ import {
   useTheme,
   type DateRange,
 } from "@visiteurs/mobile-core";
+import type { ExportSearch } from "@visiteurs/contract";
 import { apiErrorText } from "../api/errorText";
+import { toVisitSearch } from "../api/monitoringApi";
 import { useAdminSource } from "../fake/AdminSourceContext";
 import type { GuardAccount } from "../fake/admin";
 import { useMonitoringSource } from "../fake/MonitoringSourceContext";
@@ -27,6 +29,8 @@ const PLATE_MIN = 2;
 
 export interface SearchScreenProps {
   onOpenVehicle?: (vehicleId: string) => void;
+  /** Exports the results of the applied search (006): its filters, without paging, and a summary. */
+  onExport?: (search: ExportSearch, summary: string) => void;
 }
 
 interface Draft {
@@ -68,7 +72,7 @@ function toFilters(plate: string, d: Draft): SearchFilters {
 }
 
 /** Search over all passages (CDC §4.3, §4.4): plate, Bloc, Apartment, period, status, flags. */
-export function SearchScreen({ onOpenVehicle }: SearchScreenProps) {
+export function SearchScreen({ onOpenVehicle, onExport }: SearchScreenProps) {
   const theme = useTheme();
   const t = useT();
   const source = useMonitoringSource();
@@ -167,6 +171,20 @@ export function SearchScreen({ onOpenVehicle }: SearchScreenProps) {
           testID="search-filters"
         />
         <ErrorBanner message={error} testID="search-error" />
+        {onExport && result && result.total > 0 ? (
+          <Button
+            label={t("search.export")}
+            variant="secondary"
+            onPress={() => {
+              // An export covers every match: no paging.
+              const filters = toVisitSearch(toFilters(plate, applied));
+              delete filters.cursor;
+              delete filters.limit;
+              onExport(filters, t("search.total", { count: result.total }));
+            }}
+            testID="search-export"
+          />
+        ) : null}
         {result ? (
           <Text
             testID="search-total"

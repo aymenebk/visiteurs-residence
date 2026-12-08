@@ -14,6 +14,7 @@ import { PresentListScreen } from "../(home)/PresentListScreen";
 import { useMonitoringSource } from "../fake/MonitoringSourceContext";
 import { useAppForeground, useMonitoring } from "../hooks/useMonitoring";
 import { useT } from "../i18n";
+import type { ExportSearch } from "@visiteurs/contract";
 import { ExportsScreen } from "../exports/ExportsScreen";
 import { QuarantineDetailScreen } from "../review/quarantine/QuarantineDetailScreen";
 import { ReviewScreen } from "../review/ReviewScreen";
@@ -32,7 +33,7 @@ export type SignedInParamList = {
   BlocEdit: { number: number };
   Account: undefined;
   Review: undefined;
-  Exports: undefined;
+  Exports: { search?: ExportSearch; summary?: string } | undefined;
   Quarantine: { quarantineId: string };
 };
 
@@ -77,6 +78,7 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
         {({ navigation }: ScreenProps<"Search">) => (
           <SearchScreen
             onOpenVehicle={(vehicleId) => navigation.navigate("Vehicle", { vehicleId })}
+            onExport={(search, summary) => navigation.navigate("Exports", { search, summary })}
           />
         )}
       </Stack.Screen>
@@ -134,8 +136,12 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
         )}
       </Stack.Screen>
       <Stack.Screen name="Exports" options={{ title: t("exports.title") }}>
-        {({ navigation }: ScreenProps<"Exports">) => (
-          <ExportsScreen focused={navigation.isFocused()} />
+        {({ route, navigation }: ScreenProps<"Exports">) => (
+          <ExportsScreen
+            focused={navigation.isFocused()}
+            search={route.params?.search}
+            searchSummary={route.params?.summary}
+          />
         )}
       </Stack.Screen>
       <Stack.Screen name="Account" options={{ title: t("admin.account.title") }}>

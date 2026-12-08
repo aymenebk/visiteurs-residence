@@ -42,6 +42,7 @@ const supervisorCatalogs = {
     "search.empty": "Aucun résultat.",
     "search.more": "Charger plus",
     "search.status": "Statut",
+    "search.export": "Exporter ces résultats",
     "search.guard": "Gardien (entrée ou sortie)",
     "search.guardAny": "Tous les gardiens",
     "search.statusAny": "Tous",
@@ -174,9 +175,6 @@ const supervisorCatalogs = {
     "exports.delete": "Supprimer le fichier",
     "exports.shareTitle": "Partager l'export",
     "exports.shareUnavailable": "Le partage n'est pas disponible sur ce téléphone.",
-    "exports.error.EXPORT_QUEUE_FULL":
-      "3 exports sont déjà en cours. Attendez la fin de l'un d'eux.",
-    "exports.error.EXPORT_NOT_FOUND": "Export introuvable ou expiré.",
     "supervisor.dashboard.openExports": "Exports",
     "quarantine.title": "Élément refusé à la synchronisation",
     "quarantine.noPlate": "Plaque inconnue",

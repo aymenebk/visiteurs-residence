@@ -7,6 +7,8 @@ import { I18nProvider, IdleGuard, ThemeProvider } from "@visiteurs/mobile-core";
 import { translator } from "./app/i18n";
 import { attemptLogin, type LoginOutcome } from "./app/login/attemptLogin";
 import { createApiAdmin } from "./app/api/adminApi";
+import { createApiExports } from "./app/api/exportsApi";
+import { ExportsSourceProvider } from "./app/fake/ExportsSourceContext";
 import { createApiMonitoring } from "./app/api/monitoringApi";
 import { createApiQuarantine } from "./app/api/quarantineApi";
 import { QuarantineSourceProvider } from "./app/fake/QuarantineSourceContext";
@@ -70,6 +72,10 @@ export default function App() {
     () => createApiQuarantine(services.api, services.session),
     [services],
   );
+  const exportsSource = useMemo(
+    () => createApiExports(services.api, services.session, services.baseUrl),
+    [services],
+  );
   const login = useCallback(
     (password: string) => attemptLogin(services.api, services.session, password),
     [services],
@@ -108,7 +114,9 @@ export default function App() {
                     <MonitoringSourceProvider source={monitoringSource}>
                       <AdminSourceProvider source={adminSource}>
                         <QuarantineSourceProvider source={quarantineSource}>
-                          <SignedInStack onLogout={() => logout("manual")} />
+                          <ExportsSourceProvider source={exportsSource}>
+                            <SignedInStack onLogout={() => logout("manual")} />
+                          </ExportsSourceProvider>
                         </QuarantineSourceProvider>
                       </AdminSourceProvider>
                     </MonitoringSourceProvider>
