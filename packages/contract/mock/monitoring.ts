@@ -76,7 +76,6 @@ export function registerMonitoringRoutes(
   const deletedPhotos = new Set<string>();
   const driftVisits = new Set<string>();
   const resolutions = new Map<string, { at: number; note: string | null }>();
-  const quarantineAt = new Map<string, number>();
   let versionCounter = 0;
   let lastSignature = "";
 
@@ -94,6 +93,8 @@ export function registerMonitoringRoutes(
   const rowOf = (visit: VisitRow, side: Side): MovementRow | null =>
     side === "entry" ? visit.entry : visit.exit;
 
+  const iso = (ms: number) => new Date(ms).toISOString();
+
   // ---------- seed ----------
 
   state.onReset(() => {
@@ -102,7 +103,6 @@ export function registerMonitoringRoutes(
     deletedPhotos.clear();
     driftVisits.clear();
     resolutions.clear();
-    quarantineAt.clear();
     versionCounter += 1;
     lastSignature = "";
     seed();
@@ -195,16 +195,32 @@ export function registerMonitoringRoutes(
     }
     // Items kept at sync (005): the review screen opens them.
     for (const reason of ["VISIT_ALREADY_OPEN", "ATTRIBUTION_REJECTED"]) {
-      const id = randomUUID();
-      data.quarantined.push({ id, kind: "entry", reason });
-      quarantineAt.set(id, now - 2 * HOUR);
+      const capturedAt = now - 2 * HOUR - 30_000;
+      data.quarantined.push({
+        id: randomUUID(),
+        kind: "entry",
+        reason,
+        payload: {
+          plate: "1234567.123.16",
+          bloc: 3,
+          apartment: 8,
+          capturedAt: iso(capturedAt),
+          capturedOffline: true,
+        },
+        madeById: reason === "ATTRIBUTION_REJECTED" ? null : pick(guards),
+        submittedById: pick(guards),
+        capturedAt: iso(capturedAt),
+        receivedAt: now - 2 * HOUR,
+        clockOffsetSeconds: 30,
+        hasPhoto: false,
+        reviewItemId: randomUUID(),
+      });
     }
   }
 
   // ---------- views ----------
 
   const identifierOf = (guardId: string) => state.guardById(guardId)?.identifier ?? "";
-  const iso = (ms: number) => new Date(ms).toISOString();
 
   const links = (base: string, photoId: string) => {
     const exp = Math.floor(state.now() / 1000) + PHOTO_LINK_SECONDS;
@@ -279,9 +295,10 @@ export function registerMonitoringRoutes(
     }
     for (const q of data.quarantined) {
       items.push({
-        id: stableUuid(`sync_quarantined|${q.id}`),
+        // The id 005's detail endpoint gives as `reviewItemId`, so « À vérifier » opens the item.
+        id: q.reviewItemId,
         type: "sync_quarantined",
-        createdAt: quarantineAt.get(q.id) ?? state.now(),
+        createdAt: q.receivedAt,
         ref: { visitId: null, vehicleId: null, eventId: null, quarantineId: q.id },
       });
     }
