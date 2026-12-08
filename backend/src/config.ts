@@ -1,5 +1,7 @@
 // Server configuration from the environment (specs/001-auth-rbac/data-model.md, "Configuration").
 // Timeouts are adjustable without an app release (spec 001 FR-008).
+import { randomBytes } from "node:crypto";
+
 import { z } from "zod";
 
 const intFromEnv = (fallback: number) => z.coerce.number().int().positive().default(fallback);
@@ -20,6 +22,12 @@ const EnvSchema = z.object({
   GUARD_LOCKOUT_MINUTES: intFromEnv(15), // DECISION Q1
   /** Photo files (research 002 D-3); back it up together with the database dump. */
   PHOTO_DIR: z.string().min(1).default("./data/photos"),
+  /**
+   * HMAC key for signed photo URLs (003 research D-3). Unset → a random key per process: links
+   * issued before a restart stop working, which is acceptable for 10-minute URLs but means
+   * production should set it (≥ 32 characters).
+   */
+  PHOTO_SIGNING_SECRET: z.string().min(32).optional(),
 });
 
 export interface Config {
@@ -33,6 +41,7 @@ export interface Config {
   guardLockoutThreshold: number;
   guardLockoutSeconds: number;
   photoDir: string;
+  photoSigningSecret: string;
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -53,5 +62,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     guardLockoutThreshold: e.GUARD_LOCKOUT_THRESHOLD,
     guardLockoutSeconds: e.GUARD_LOCKOUT_MINUTES * 60,
     photoDir: e.PHOTO_DIR,
+    photoSigningSecret: e.PHOTO_SIGNING_SECRET ?? randomBytes(32).toString("hex"),
   };
 }

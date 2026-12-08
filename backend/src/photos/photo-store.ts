@@ -15,10 +15,15 @@ export interface StoredPhoto {
   modifiedAt: Date;
 }
 
+/** `full` is the original upload; `thumb` is the cached 320 px copy (003, research D-3). */
+export type PhotoVariant = "full" | "thumb";
+
 export interface PhotoStore {
-  put(id: string, data: Buffer): Promise<void>;
-  get(id: string): Promise<Buffer | undefined>;
+  put(id: string, data: Buffer, variant?: PhotoVariant): Promise<void>;
+  get(id: string, variant?: PhotoVariant): Promise<Buffer | undefined>;
+  /** Removes the original and its thumbnail. */
   delete(id: string): Promise<void>;
+  /** Originals only: thumbnails are derived data and never listed. */
   list(): AsyncIterable<StoredPhoto>;
 }
 
@@ -45,24 +50,25 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export class LocalDiskPhotoStore implements PhotoStore {
   constructor(private readonly root: string) {}
 
-  /** `<root>/ab/cd/<uuid>.jpg` — sharded so no folder grows too large. */
-  pathOf(id: string): string {
+  /** `<root>/ab/cd/<uuid>.jpg`, thumbnail `<uuid>.thumb.jpg` beside it — sharded so no folder grows too large. */
+  pathOf(id: string, variant: PhotoVariant = "full"): string {
     if (!UUID.test(id)) throw new Error(`Photo id must be a UUID: ${id}`);
-    return join(this.root, id.slice(0, 2), id.slice(2, 4), `${id}.jpg`);
+    const name = variant === "thumb" ? `${id}.thumb.jpg` : `${id}.jpg`;
+    return join(this.root, id.slice(0, 2), id.slice(2, 4), name);
   }
 
   /** Written to a temporary file then renamed, so a crash never leaves half a photo. */
-  async put(id: string, data: Buffer): Promise<void> {
-    const target = this.pathOf(id);
+  async put(id: string, data: Buffer, variant: PhotoVariant = "full"): Promise<void> {
+    const target = this.pathOf(id, variant);
     await mkdir(join(target, ".."), { recursive: true });
     const temporary = `${target}.${randomUUID()}.tmp`;
     await writeFile(temporary, data);
     await rename(temporary, target);
   }
 
-  async get(id: string): Promise<Buffer | undefined> {
+  async get(id: string, variant: PhotoVariant = "full"): Promise<Buffer | undefined> {
     try {
-      return await readFile(this.pathOf(id));
+      return await readFile(this.pathOf(id, variant));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
       throw error;
@@ -70,6 +76,7 @@ export class LocalDiskPhotoStore implements PhotoStore {
   }
 
   async delete(id: string): Promise<void> {
+    await rm(this.pathOf(id, "thumb"), { force: true });
     await rm(this.pathOf(id), { force: true });
   }
 
