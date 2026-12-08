@@ -21,6 +21,8 @@ import { createSyncScheduler } from "./sync/scheduler";
 import { OfflineModeProvider, ONLINE_ONLY, type OfflineMode } from "./OfflineContext";
 
 const DATABASE = "offline.db";
+/** How long « connected, no internet » must last before the app counts as offline. */
+const NO_INTERNET_GRACE_MS = 3_000;
 
 export function OfflineRuntime({ children }: { children: ReactNode }) {
   const { authenticated, status } = useSession();
@@ -36,12 +38,29 @@ export function OfflineRuntime({ children }: { children: ReactNode }) {
   const offlineRef = useRef(offline);
   offlineRef.current = offline;
 
-  // Offline = NetInfo says there is no connection, or no internet behind it (Wi-Fi without access).
+  // Offline = no connection at all (immediately), or a connection with no internet behind it for
+  // 3 s in a row. NetInfo reports `isInternetReachable = false` for about a second at start and
+  // after every reconnection while it checks (measured on the phone, spike 005:T002): that must not
+  // send the app offline. A send that fails on the network is queued anyway (the flows).
   useEffect(() => {
-    const apply = (state: { isConnected: boolean | null; isInternetReachable: boolean | null }) =>
-      setOffline(state.isConnected === false || state.isInternetReachable === false);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const apply = (state: { isConnected: boolean | null; isInternetReachable: boolean | null }) => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      if (state.isConnected === false) {
+        setOffline(true);
+      } else if (state.isInternetReachable === false) {
+        timer = setTimeout(() => setOffline(true), NO_INTERNET_GRACE_MS);
+      } else {
+        setOffline(false);
+      }
+    };
     void NetInfo.fetch().then(apply);
-    return NetInfo.addEventListener(apply);
+    const unsubscribe = NetInfo.addEventListener(apply);
+    return () => {
+      unsubscribe();
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {

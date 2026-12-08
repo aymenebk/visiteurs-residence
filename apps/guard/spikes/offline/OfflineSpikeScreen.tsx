@@ -53,8 +53,14 @@ export default function OfflineSpikeScreen() {
   useEffect(() => {
     const describe = (s: NetInfoState) =>
       `${new Date().toLocaleTimeString()} ${s.type} connecté=${String(s.isConnected)} internet=${String(s.isInternetReachable)}`;
-    void NetInfo.fetch().then((s) => setNet((old) => [`départ ${describe(s)}`, ...old]));
-    return NetInfo.addEventListener((s) => setNet((old) => [describe(s), ...old].slice(0, 8)));
+    void NetInfo.fetch().then((s) => {
+      console.log(`[spike-offline] netinfo départ: ${describe(s)}`);
+      setNet((old) => [`départ ${describe(s)}`, ...old]);
+    });
+    return NetInfo.addEventListener((s) => {
+      console.log(`[spike-offline] netinfo: ${describe(s)}`);
+      setNet((old) => [describe(s), ...old].slice(0, 8));
+    });
   }, []);
 
   // Launch counter: proves the database survives closing the app (open, force-stop, reopen).
