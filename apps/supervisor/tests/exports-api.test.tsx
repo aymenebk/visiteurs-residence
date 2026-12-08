@@ -111,7 +111,6 @@ describe("ExportsScreen on the contract mock", () => {
 
   it("shows the French message of EXPORT_QUEUE_FULL when 3 jobs are already running", async () => {
     const { exportsSource } = await setup();
-    for (let i = 0; i < 3; i += 1) await exportsSource.create("csv", {});
     await render(
       <I18nProvider translator={translator}>
         <ExportsSourceProvider source={exportsSource}>
@@ -119,6 +118,8 @@ describe("ExportsScreen on the contract mock", () => {
         </ExportsSourceProvider>
       </I18nProvider>,
     );
+    // Created after the (slow) render: the mock's jobs end 3 s after they start, on the real clock.
+    for (let i = 0; i < 3; i += 1) await exportsSource.create("csv", {});
     await fireEvent.press(screen.getByTestId("export-create"));
     expect(await screen.findByText(/Trop d'exports en cours/)).toBeOnTheScreen();
   });
