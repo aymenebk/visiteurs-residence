@@ -4,6 +4,15 @@ import { randomBytes } from "node:crypto";
 
 import { z } from "zod";
 
+function isTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const intFromEnv = (fallback: number) => z.coerce.number().int().positive().default(fallback);
 
 const EnvSchema = z.object({
@@ -27,6 +36,11 @@ const EnvSchema = z.object({
    * issued before a restart stop working, which is acceptable for 10-minute URLs but means
    * production should set it (≥ 32 characters).
    */
+  /** IANA time zone of the residence: decides what "today" is for the dashboard (003 research D-2). */
+  RESIDENCE_TIMEZONE: z
+    .string()
+    .min(1)
+    .refine(isTimeZone, { message: "not an IANA time zone name (e.g. Africa/Algiers)" }),
   PHOTO_SIGNING_SECRET: z.string().min(32).optional(),
 });
 
@@ -42,6 +56,7 @@ export interface Config {
   guardLockoutSeconds: number;
   photoDir: string;
   photoSigningSecret: string;
+  residenceTimezone: string;
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -62,6 +77,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     guardLockoutThreshold: e.GUARD_LOCKOUT_THRESHOLD,
     guardLockoutSeconds: e.GUARD_LOCKOUT_MINUTES * 60,
     photoDir: e.PHOTO_DIR,
+    residenceTimezone: e.RESIDENCE_TIMEZONE,
     photoSigningSecret: e.PHOTO_SIGNING_SECRET ?? randomBytes(32).toString("hex"),
   };
 }

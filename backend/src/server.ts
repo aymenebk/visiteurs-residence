@@ -2,6 +2,7 @@
 import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { createDb } from "./db/client.js";
+import { drainDeletionOutbox } from "./deletion/outbox.js";
 import { purgeIdempotencyRecords } from "./idempotency/idempotency.js";
 import { LocalDiskPhotoStore, sweepOrphanPhotos } from "./photos/photo-store.js";
 
@@ -14,12 +15,22 @@ const app = await buildApp({ db: handle.db, config, photoStore });
 const every = (ms: number, job: () => Promise<number>, name: string) =>
   setInterval(() => {
     job().then(
-      (count) => app.log.info({ count }, `${name} done`),
+      (count) => count > 0 && app.log.info({ count }, `${name} done`),
       (error: unknown) => app.log.error({ err: error }, `${name} failed`),
     );
   }, ms).unref();
 every(3600_000, () => sweepOrphanPhotos(handle.db, photoStore), "photo sweep");
 every(24 * 3600_000, () => purgeIdempotencyRecords(handle.db), "idempotency purge");
+// Files of deleted photos, visits and histories (003 research D-4): normally gone within seconds.
+every(
+  5_000,
+  async () => {
+    const { removed, failed } = await drainDeletionOutbox(handle.db, photoStore);
+    if (failed > 0) app.log.warn({ failed }, "some photo files could not be removed, will retry");
+    return removed;
+  },
+  "deletion outbox",
+);
 
 const shutdown = async () => {
   await app.close();
