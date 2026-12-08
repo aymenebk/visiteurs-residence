@@ -5,7 +5,9 @@ import { useT } from "../i18n";
 
 export interface FirstLoginScreenProps {
   /** Receives the new password once it meets the rules and matches its confirmation. */
-  onSubmit?: (values: { newPassword: string }) => void;
+  onSubmit?: (values: { currentPassword?: string; newPassword: string }) => void;
+  /** Ask for the current password too (the app was restarted since the sign-in, 004:T018). */
+  requireCurrent?: boolean;
   /** Already-translated error to display (server or network; wired in 004:T007/T018). */
   errorMessage?: string | null;
   /** While the request is running. */
@@ -16,10 +18,11 @@ export interface FirstLoginScreenProps {
 
 /**
  * Mandatory password change at the first login of a new guard, or after a reset (spec 004 FR-006).
- * Layout only (004:T006): the API call and the routing are added in T007 and T018.
+ * The routing is 004:T007, the API call 004:T018.
  */
 export function FirstLoginScreen({
   onSubmit,
+  requireCurrent,
   errorMessage,
   submitting,
   onLogout,
@@ -44,10 +47,11 @@ export function FirstLoginScreen({
       </Text>
       <PasswordChangeForm
         testID="first-login-form"
+        requireCurrent={requireCurrent}
         errorMessage={errorMessage}
         submitting={submitting}
         submitLabel={t("guard.firstLogin.submit")}
-        onSubmit={({ newPassword }) => onSubmit?.({ newPassword })}
+        onSubmit={(values) => onSubmit?.(values)}
       />
       <Button
         label={t("auth.logout")}

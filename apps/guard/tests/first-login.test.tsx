@@ -47,4 +47,18 @@ describe("FirstLoginScreen (guard, 004:T006)", () => {
     await fireEvent.press(screen.getByTestId("first-login-logout"));
     expect(onLogout).toHaveBeenCalledTimes(1);
   });
+
+  it("asks for the current password too after an app restart (004:T018)", async () => {
+    const onSubmit = jest.fn();
+    await renderWithI18n(<FirstLoginScreen requireCurrent onSubmit={onSubmit} />);
+    expect(screen.getByText("Mot de passe actuel")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("first-login-form-current"), "Initial01");
+    await fireEvent.changeText(screen.getByTestId("first-login-form-new"), "Gardien2026");
+    await fireEvent.changeText(screen.getByTestId("first-login-form-confirm"), "Gardien2026");
+    await fireEvent.press(screen.getByTestId("first-login-form-submit"));
+    expect(onSubmit).toHaveBeenCalledWith({
+      currentPassword: "Initial01",
+      newPassword: "Gardien2026",
+    });
+  });
 });
