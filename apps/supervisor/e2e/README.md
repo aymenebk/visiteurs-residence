@@ -1,6 +1,6 @@
 # Maestro flows — Gestion Visiteurs (001:T040)
 
-Flows on the contract mock: `login`, `throttle`, `manual-logout`, `idle-logout` (60 s on the mock), `admin` (004: guards, contacts, own password), `monitoring` (003: search, vehicle history, deletion, « À vérifier »).
+Flows on the contract mock: `login`, `throttle`, `manual-logout`, `idle-logout` (60 s on the mock), `admin` (004: guards, contacts, own password), `monitoring` (003: search, vehicle history, deletion, « À vérifier »), `quarantine` (005: item refused at sync, resolve).
 `subflows/` and `scripts/` are helpers, not run on their own.
 
 ## Run them
