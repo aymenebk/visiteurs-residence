@@ -12,7 +12,9 @@ const login = http.post(base + "/v1/auth/supervisor/login", {
 });
 if (login.status !== 200) throw new Error("Supervisor login failed: " + login.status);
 const token = JSON.parse(login.body).token;
-const res = http.patch(base + "/v1/blocs/5", {
+// Maestro's `http` has no `patch` shortcut: `request` takes the method.
+const res = http.request(base + "/v1/blocs/5", {
+  method: "PATCH",
   headers: Object.assign({ Authorization: "Bearer " + token }, json),
   body: JSON.stringify({ representativePhone: NEW_PHONE }),
 });

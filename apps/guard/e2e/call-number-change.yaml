@@ -35,11 +35,12 @@ name: Call after a number change
     timeout: 15000
 - assertVisible: "Numéro : 0661234567"
 - assertNotVisible: "Numéro : 0550000005"
-# The dialer opens on the new number (no call is placed): come back without calling.
+# The dialer opens on the new number (no call is placed): come back without calling, the call
+# is recorded.
 - tapOn:
     id: call-button
 - back
 - extendedWaitUntil:
     visible:
-      id: call-reason
+      id: call-saved
     timeout: 15000
