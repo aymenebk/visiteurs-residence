@@ -78,6 +78,9 @@ jobs:
       - name: Backend tests, including the database tests
         run: npm test -w backend
 
+      - name: Search performance on 12 months of data (003:T015, SC-004)
+        run: npm run perf:search -w backend
+
       - name: Migrate and seed the database
         run: npm run db:migrate -w backend && npm run db:seed -w backend
 
