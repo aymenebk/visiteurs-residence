@@ -12,6 +12,7 @@ export function toVisitSearch(f: SearchFilters): VisitSearch {
   if (f.plateContains) body.plateContains = f.plateContains;
   if (f.bloc !== undefined) body.bloc = f.bloc;
   if (f.apartment !== undefined) body.apartment = f.apartment;
+  if (f.guardId) body.guardId = f.guardId;
   if (f.status) body.status = f.status;
   if (f.presentForMoreThanHours !== undefined) {
     body.presentForMoreThanHours = f.presentForMoreThanHours;

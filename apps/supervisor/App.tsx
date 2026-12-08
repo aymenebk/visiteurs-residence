@@ -8,6 +8,8 @@ import { translator } from "./app/i18n";
 import { attemptLogin, type LoginOutcome } from "./app/login/attemptLogin";
 import { createApiAdmin } from "./app/api/adminApi";
 import { createApiMonitoring } from "./app/api/monitoringApi";
+import { createApiQuarantine } from "./app/api/quarantineApi";
+import { QuarantineSourceProvider } from "./app/fake/QuarantineSourceContext";
 import { MonitoringSourceProvider } from "./app/fake/MonitoringSourceContext";
 import { AdminSourceProvider } from "./app/fake/AdminSourceContext";
 import { LoginScreen } from "./app/login/LoginScreen";
@@ -64,6 +66,10 @@ export default function App() {
     () => createApiMonitoring(services.api, services.session),
     [services],
   );
+  const quarantineSource = useMemo(
+    () => createApiQuarantine(services.api, services.session),
+    [services],
+  );
   const login = useCallback(
     (password: string) => attemptLogin(services.api, services.session, password),
     [services],
@@ -101,7 +107,9 @@ export default function App() {
                   >
                     <MonitoringSourceProvider source={monitoringSource}>
                       <AdminSourceProvider source={adminSource}>
-                        <SignedInStack onLogout={() => logout("manual")} />
+                        <QuarantineSourceProvider source={quarantineSource}>
+                          <SignedInStack onLogout={() => logout("manual")} />
+                        </QuarantineSourceProvider>
                       </AdminSourceProvider>
                     </MonitoringSourceProvider>
                   </IdleGuard>

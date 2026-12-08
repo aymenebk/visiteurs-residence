@@ -14,6 +14,8 @@ import {
   type DateRange,
 } from "@visiteurs/mobile-core";
 import { apiErrorText } from "../api/errorText";
+import { useAdminSource } from "../fake/AdminSourceContext";
+import type { GuardAccount } from "../fake/admin";
 import { useMonitoringSource } from "../fake/MonitoringSourceContext";
 import type { MonitoredVisit, SearchFilters, SearchFlag, SearchResult } from "../fake/monitoring";
 import { formatDateTime, formatSpan } from "../format";
@@ -30,6 +32,7 @@ export interface SearchScreenProps {
 interface Draft {
   bloc?: number;
   apartment?: number;
+  guardId?: string;
   status?: "present" | "exited";
   presentHours: string;
   period: DateRange;
@@ -53,6 +56,7 @@ function toFilters(plate: string, d: Draft): SearchFilters {
   if (plate.trim().length >= PLATE_MIN) f.plateContains = plate.trim();
   if (d.bloc !== undefined) f.bloc = d.bloc;
   if (d.apartment !== undefined) f.apartment = d.apartment;
+  if (d.guardId) f.guardId = d.guardId;
   if (d.status) f.status = d.status;
   if (Number.isFinite(hours) && hours >= 1) f.presentForMoreThanHours = hours;
   if (d.period.from) f.enteredFrom = d.period.from;
@@ -68,6 +72,8 @@ export function SearchScreen({ onOpenVehicle }: SearchScreenProps) {
   const theme = useTheme();
   const t = useT();
   const source = useMonitoringSource();
+  const admin = useAdminSource();
+  const [guards, setGuards] = useState<GuardAccount[]>([]);
 
   const [plate, setPlate] = useState("");
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -100,6 +106,14 @@ export function SearchScreen({ onOpenVehicle }: SearchScreenProps) {
   useEffect(() => {
     run(toFilters("", EMPTY_DRAFT), false);
   }, [run]);
+
+  // Guards for the filter; a failure only hides the choice, the search still works.
+  useEffect(() => {
+    admin.listGuards().then(
+      (list) => setGuards(list.items),
+      () => undefined,
+    );
+  }, [admin]);
 
   const submit = (nextDraft: Draft) => {
     setApplied(nextDraft);
@@ -243,6 +257,28 @@ export function SearchScreen({ onOpenVehicle }: SearchScreenProps) {
           value={draft.apartment ?? null}
           onChange={(apartment) => setDraft((d) => ({ ...d, apartment }))}
         />
+        {guards.length > 0 ? (
+          <View style={{ gap: theme.spacing.sm }}>
+            <Text style={{ color: theme.colors.text, fontSize: theme.fontSizes.label }}>
+              {t("search.guard")}
+            </Text>
+            <Button
+              label={t("search.guardAny")}
+              variant={draft.guardId === undefined ? "primary" : "secondary"}
+              onPress={() => setDraft((d) => ({ ...d, guardId: undefined }))}
+              testID="guard-any"
+            />
+            {guards.map((g) => (
+              <Button
+                key={g.id}
+                label={g.identifier}
+                variant={draft.guardId === g.id ? "primary" : "secondary"}
+                onPress={() => setDraft((d) => ({ ...d, guardId: g.id }))}
+                testID={`guard-filter-${g.identifier}`}
+              />
+            ))}
+          </View>
+        ) : null}
         <View style={{ gap: theme.spacing.sm }}>
           <Text style={{ color: theme.colors.text, fontSize: theme.fontSizes.label }}>
             {t("search.status")}

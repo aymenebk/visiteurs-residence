@@ -1,0 +1,46 @@
+# 005 US4: open an item refused at sync from « À vérifier », read it, resolve it with a note.
+# Needs the rich mock (`npm run mock:rich`): it seeds two items kept at sync.
+appId: dz.residence.gestionvisiteurs
+name: Quarantine
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: Responsable01
+- extendedWaitUntil:
+    visible:
+      id: supervisor-dashboard
+    timeout: 15000
+- tapOn:
+    id: open-review
+- assertVisible:
+    id: review-screen
+- scrollUntilVisible:
+    element:
+      text: "Élément refusé à la synchronisation"
+- tapOn:
+    text: "Élément refusé à la synchronisation"
+    index: 0
+- tapOn:
+    id: review-open-quarantine
+- assertVisible:
+    id: quarantine-detail
+- assertVisible:
+    id: quarantine-reason
+- assertVisible:
+    id: quarantine-people
+- tapOn:
+    id: quarantine-note
+- inputText: Doublon, ignoré
+- hideKeyboard
+- tapOn:
+    id: quarantine-resolve
+# Resolving returns to « À vérifier »; the item is now in the resolved list.
+- assertVisible:
+    id: review-screen
+- tapOn:
+    id: review-toggle
+- assertVisible: ".*Doublon, ignoré.*"

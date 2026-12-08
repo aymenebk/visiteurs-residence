@@ -26,6 +26,8 @@ export interface SearchFilters {
   plateContains?: string;
   bloc?: number;
   apartment?: number;
+  /** Guard of the entry or of the exit. */
+  guardId?: string;
   status?: "present" | "exited";
   presentForMoreThanHours?: number;
   enteredFrom?: Date;
@@ -185,6 +187,7 @@ function matches(v: MonitoredVisit, f: SearchFilters, now: number): boolean {
     return false;
   if (f.bloc !== undefined && v.bloc !== f.bloc) return false;
   if (f.apartment !== undefined && v.apartment !== f.apartment) return false;
+  if (f.guardId && v.entry.guard.id !== f.guardId && v.exit?.guard.id !== f.guardId) return false;
   if (f.status === "present" && v.exit !== null) return false;
   if (f.status === "exited" && v.exit === null) return false;
   if (f.presentForMoreThanHours !== undefined) {
