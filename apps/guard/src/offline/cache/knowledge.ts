@@ -1,0 +1,79 @@
+// What the phone knows about a plate while offline (005:T020, spec US5, FR-011): the snapshots, plus
+// the effect of the items this phone has queued but the server has not applied yet. Always shown as
+// possibly out of date.
+import { normalizePlate, type Visit } from "@visiteurs/contract";
+
+import type { OfflineQueue } from "../db/queue";
+import type { OfflineCache } from "./snapshots";
+
+export interface PlateKnowledge {
+  /** The phone has information about this plate; false → handled as a first visit (US5-3). */
+  known: boolean;
+  /** The phone believes the vehicle is inside → the « déjà présent » warning (spec 002 US4). */
+  alreadyPresent: boolean;
+  /** The open visit as last seen, if the phone believes the vehicle is inside because of it. */
+  openVisit: Visit | null;
+  lastDestination: { bloc: number; apartment: number } | null;
+  /** Most recent first, as last fetched (may be missing recent visits). */
+  history: Visit[];
+  /** Oldest snapshot used, device clock ms: « données du HH:MM ». Null when nothing was used. */
+  dataFrom: number | null;
+  /** The answer also depends on items still waiting in the queue. */
+  includesQueuedItems: boolean;
+}
+
+export class OfflineKnowledge {
+  constructor(
+    private readonly cache: OfflineCache,
+    private readonly queue: OfflineQueue,
+  ) {}
+
+  async lookup(rawPlate: string): Promise<PlateKnowledge> {
+    const plate = normalizePlate(rawPlate);
+    const vehicle = await this.cache.vehicle(plate);
+    const present = await this.cache.present();
+
+    const inList = present?.data.find((v) => v.plate === plate) ?? null;
+    const record = vehicle?.data ?? null;
+    let alreadyPresent = inList !== null || record?.openVisit != null;
+    let openVisit: Visit | null = inList ?? record?.openVisit ?? null;
+    let lastDestination: PlateKnowledge["lastDestination"] =
+      record?.lastDestination ??
+      (inList ? { bloc: inList.bloc, apartment: inList.apartment } : null);
+    let known = record !== null || inList !== null;
+    const times = [vehicle?.fetchedAt, inList ? present?.fetchedAt : undefined].filter(
+      (t): t is number => t !== undefined,
+    );
+
+    // Items captured here and not yet applied by the server, in the order they will be sent.
+    let includesQueuedItems = false;
+    const waiting = [
+      ...(await this.queue.list("pending")),
+      ...(await this.queue.list("sending")),
+    ].sort((a, b) => a.seq - b.seq);
+    for (const item of waiting) {
+      if (item.kind === "call" || !("plate" in item.payload)) continue;
+      if (normalizePlate(item.payload.plate) !== plate) continue;
+      includesQueuedItems = true;
+      known = true;
+      if (item.kind === "entry" && "bloc" in item.payload) {
+        alreadyPresent = true;
+        openVisit = null; // the visit exists only in the queue
+        lastDestination = { bloc: item.payload.bloc, apartment: item.payload.apartment };
+      } else if (item.kind === "exit") {
+        alreadyPresent = false;
+        openVisit = null;
+      }
+    }
+
+    return {
+      known,
+      alreadyPresent,
+      openVisit,
+      lastDestination,
+      history: record?.history ?? [],
+      dataFrom: times.length > 0 ? Math.min(...times) : null,
+      includesQueuedItems,
+    };
+  }
+}

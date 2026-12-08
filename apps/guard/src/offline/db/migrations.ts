@@ -25,6 +25,26 @@ const MIGRATIONS: readonly string[] = [
   CREATE TABLE queue_meta (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
   INSERT INTO queue_meta (name, value) VALUES ('seq', 0);
   `,
+  // 2 — snapshots of what the server told us, for recognition and « déjà présent » offline (T020)
+  `
+  CREATE TABLE cache_present (
+    visit_id TEXT PRIMARY KEY,
+    plate    TEXT NOT NULL,
+    data     TEXT NOT NULL
+  );
+  CREATE INDEX idx_cache_present_plate ON cache_present (plate);
+  CREATE TABLE cache_vehicles (
+    plate      TEXT PRIMARY KEY,
+    data       TEXT NOT NULL,
+    fetched_at INTEGER NOT NULL
+  );
+  CREATE TABLE cache_blocs (
+    number INTEGER PRIMARY KEY,
+    data   TEXT NOT NULL
+  );
+  -- When each snapshot was taken (device clock, ms): shown as « données du HH:MM ».
+  CREATE TABLE cache_meta (name TEXT PRIMARY KEY, fetched_at INTEGER NOT NULL);
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
