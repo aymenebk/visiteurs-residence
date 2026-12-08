@@ -5,6 +5,7 @@ Flows on the contract mock:
 | Flow | Feature | What it proves |
 |---|---|---|
 | `login`, `lockout` (g02), `logout-everywhere`, `revoked-session` | 001 | sign-in, lockout, logout, revoked session |
+| `first-login` (gnew) | 004 US5 | a new guard must choose a password before Home; the old one is refused afterwards |
 | `entry-first-visit` | 002 US1 | « sans photo » entry of a new plate, Bloc + Apartment required, then in the present list |
 | `entry-known-with-photo` | 002 US1, US3 | real camera photo uploaded; last destination prefilled (`1234567.123.16`) |
 | `entry-already-present` | 002 US4 | « Déjà présent » for `7654321.456.16`, new entry closes the previous visit |

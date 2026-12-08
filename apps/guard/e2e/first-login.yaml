@@ -1,0 +1,73 @@
+# 004 US5 / FR-006: gnew (initial password Initial01) must choose a password before reaching Home.
+# The rules are shown, the two entries must match, then the old password no longer works.
+appId: com.visiteursresidence.guard
+name: First login (gnew)
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      IDENTIFIER: gnew
+      PASSWORD: Initial01
+- extendedWaitUntil:
+    visible: "Choisissez votre mot de passe"
+    timeout: 15000
+# No way to Home from here: the home actions are not on the screen, logout is.
+- assertNotVisible: "Entrée"
+- assertVisible:
+    id: first-login-logout
+# Too short: the button stays disabled, the rules say why.
+- tapOn:
+    id: first-login-form-new
+- inputText: court1
+- hideKeyboard
+- assertVisible: "au moins 8 caractères"
+- tapOn:
+    id: first-login-form-submit
+- assertVisible: "Choisissez votre mot de passe"
+# Valid, but the confirmation differs.
+- tapOn:
+    id: first-login-form-new
+- eraseText
+- inputText: Nouveau2026
+- hideKeyboard
+- tapOn:
+    id: first-login-form-confirm
+- inputText: Different2026
+- hideKeyboard
+- assertVisible: "Les deux mots de passe ne correspondent pas."
+# Matching: the password is changed and the guard reaches Home.
+- tapOn:
+    id: first-login-form-confirm
+- eraseText
+- inputText: Nouveau2026
+- hideKeyboard
+- tapOn:
+    id: first-login-form-submit
+- extendedWaitUntil:
+    visible: "Connecté : gnew"
+    timeout: 15000
+- assertVisible: "Entrée"
+- assertVisible: "Sortie"
+# The old password is refused, the new one works and goes straight to Home.
+- tapOn:
+    id: logout-button
+- extendedWaitUntil:
+    visible:
+      id: identifier-input
+    timeout: 15000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      IDENTIFIER: gnew
+      PASSWORD: Initial01
+- assertVisible: "Identifiant ou mot de passe incorrect."
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      IDENTIFIER: gnew
+      PASSWORD: Nouveau2026
+- extendedWaitUntil:
+    visible: "Connecté : gnew"
+    timeout: 15000
+- assertVisible: "Entrée"

@@ -40,6 +40,19 @@ export interface GuardSession {
    * `403 PASSWORD_CHANGE_REQUIRED` from any request.
    */
   mustChangePassword: boolean;
+  /**
+   * The password typed at login is still in memory, so first-login need not ask for the current
+   * one. False after an app restart in a restricted session: the screen then asks for it.
+   */
+  currentPasswordKnown: boolean;
+  /**
+   * Chooses the new password in a restricted session (POST /auth/password, 004 FR-006). On success
+   * the restriction ends and the guard stays signed in; on failure `message` is the French text.
+   */
+  changePassword: (values: {
+    currentPassword?: string;
+    newPassword: string;
+  }) => Promise<LoginResult>;
   /** Why the previous session ended (expired, revoked…), shown on the login screen. */
   endedMessage: string | null;
   login: (identifier: string, password: string) => Promise<LoginResult>;
@@ -87,6 +100,13 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
   const [guard, setGuard] = useState<GuardRef | null>(null);
   const [endedMessage, setEndedMessage] = useState<string | null>(null);
   const [mustChangePassword, setMustChangePassword] = useState(false);
+  // Kept only in memory, only while the session is restricted, and never written anywhere.
+  const loginPassword = useRef<string | null>(null);
+  const [currentPasswordKnown, setCurrentPasswordKnown] = useState(false);
+  const forgetLoginPassword = useCallback(() => {
+    loginPassword.current = null;
+    setCurrentPasswordKnown(false);
+  }, []);
   const loaded = useRef(false);
 
   // Global session-ended handler: any request that gets one of these codes lands here.
@@ -95,10 +115,11 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
       store.onUnauthorized((code) => {
         setGuard(null);
         setMustChangePassword(false);
+        forgetLoginPassword();
         setStatus("signedOut");
         setEndedMessage(errorMessage(code, {}, translator));
       }),
-    [store],
+    [store, forgetLoginPassword],
   );
 
   const authenticated = useCallback(
@@ -165,6 +186,8 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
         await store.setToken(result.token);
         setGuard(result.guard);
         setMustChangePassword(result.mustChangePassword);
+        loginPassword.current = result.mustChangePassword ? password : null;
+        setCurrentPasswordKnown(result.mustChangePassword);
         setEndedMessage(null);
         setStatus("signedIn");
         return { ok: true };
@@ -185,22 +208,58 @@ export function SessionProvider({ store, baseUrl, api: givenApi, children }: Ses
     await store.clear();
     setGuard(null);
     setMustChangePassword(false);
+    forgetLoginPassword();
     setEndedMessage(null);
     setStatus("signedOut");
-  }, [api, store]);
+  }, [api, store, forgetLoginPassword]);
+
+  const changePassword = useCallback(
+    async (values: { currentPassword?: string; newPassword: string }): Promise<LoginResult> => {
+      const currentPassword = values.currentPassword ?? loginPassword.current;
+      if (currentPassword === null)
+        return { ok: false, message: errorMessage("unknown", {}, translator) };
+      try {
+        await authenticated((client) =>
+          client.changeOwnPassword(
+            { currentPassword, newPassword: values.newPassword },
+            { userInteraction: true },
+          ),
+        );
+        forgetLoginPassword();
+        setMustChangePassword(false);
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, message: messageFor(error) };
+      }
+    },
+    [authenticated, forgetLoginPassword],
+  );
 
   const value = useMemo<GuardSession>(
     () => ({
       status,
       guard,
       mustChangePassword,
+      currentPasswordKnown,
+      changePassword,
       endedMessage,
       login,
       logout,
       refresh,
       authenticated,
     }),
-    [status, guard, mustChangePassword, endedMessage, login, logout, refresh, authenticated],
+    [
+      status,
+      guard,
+      mustChangePassword,
+      currentPasswordKnown,
+      changePassword,
+      endedMessage,
+      login,
+      logout,
+      refresh,
+      authenticated,
+    ],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

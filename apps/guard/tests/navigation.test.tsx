@@ -126,4 +126,68 @@ describe("guard navigation", () => {
     await renderRouter(setup("t0").routes, { initialUrl: "/first-login" });
     await waitFor(() => expect(screen).toHavePathname("/home"));
   });
+
+  it("changes the password on first-login and lands on home (004:T018)", async () => {
+    const { routes, api } = setup(null);
+    (api.guardLogin as jest.Mock).mockResolvedValueOnce({
+      ...session,
+      mustChangePassword: true,
+      token: "t1",
+    });
+    (api as unknown as { changeOwnPassword: jest.Mock }).changeOwnPassword = jest
+      .fn()
+      .mockResolvedValue(undefined);
+    await renderRouter(routes, { initialUrl: "/login" });
+    await waitFor(() => screen.getByTestId("identifier-input"));
+    await fireEvent.changeText(screen.getByTestId("identifier-input"), "gnew");
+    await fireEvent.changeText(screen.getByTestId("password-input"), "Initial01");
+    await fireEvent.press(screen.getByTestId("login-button"));
+    await waitFor(() => expect(screen).toHavePathname("/first-login"));
+    // The password typed at login is remembered: no « mot de passe actuel » field.
+    expect(screen.queryByTestId("first-login-form-current")).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("first-login-form-new"), "Nouveau2026");
+    await fireEvent.changeText(screen.getByTestId("first-login-form-confirm"), "Nouveau2026");
+    await fireEvent.press(screen.getByTestId("first-login-form-submit"));
+    await waitFor(() => expect(screen).toHavePathname("/home"));
+    expect(
+      (api as unknown as { changeOwnPassword: jest.Mock }).changeOwnPassword,
+    ).toHaveBeenCalledWith(
+      { currentPassword: "Initial01", newPassword: "Nouveau2026" },
+      { userInteraction: true },
+    );
+  });
+
+  it("shows the server's French error on first-login and stays there (004:T018)", async () => {
+    const { routes, api } = setup(null);
+    (api.guardLogin as jest.Mock).mockResolvedValueOnce({
+      ...session,
+      mustChangePassword: true,
+      token: "t1",
+    });
+    (api as unknown as { changeOwnPassword: jest.Mock }).changeOwnPassword = jest
+      .fn()
+      .mockRejectedValue(
+        new ApiError(400, {
+          type: "about:blank",
+          title: "Bad Request",
+          status: 400,
+          code: "PASSWORD_UNCHANGED",
+        }),
+      );
+    await renderRouter(routes, { initialUrl: "/login" });
+    await waitFor(() => screen.getByTestId("identifier-input"));
+    await fireEvent.changeText(screen.getByTestId("identifier-input"), "gnew");
+    await fireEvent.changeText(screen.getByTestId("password-input"), "Initial01");
+    await fireEvent.press(screen.getByTestId("login-button"));
+    await waitFor(() => expect(screen).toHavePathname("/first-login"));
+    await fireEvent.changeText(screen.getByTestId("first-login-form-new"), "Initial01");
+    await fireEvent.changeText(screen.getByTestId("first-login-form-confirm"), "Initial01");
+    await fireEvent.press(screen.getByTestId("first-login-form-submit"));
+    await waitFor(() =>
+      expect(screen.getByTestId("first-login-form-error")).toHaveTextContent(
+        "Le nouveau mot de passe doit être différent de l'actuel.",
+      ),
+    );
+    expect(screen).toHavePathname("/first-login");
+  });
 });
