@@ -8,6 +8,11 @@ export interface MockConfig {
   supervisorSessionTtlSeconds: number;
   /** Shortened to 60 s in the mock (quickstart) so idle logout can be tried by hand. */
   supervisorIdleSeconds: number;
+  /**
+   * 003 seed: about 200 visits over 60 days, photos, flagged items. Off by default so the guard
+   * app (002) keeps the small seed its tests count on; on for the supervisor app and the suites.
+   */
+  richSeed: boolean;
 }
 
 export const DEFAULT_MOCK_CONFIG: MockConfig = {
@@ -16,6 +21,7 @@ export const DEFAULT_MOCK_CONFIG: MockConfig = {
   guardSessionTtlSeconds: 12 * 3600, // research R-2 [REC]
   supervisorSessionTtlSeconds: 12 * 3600,
   supervisorIdleSeconds: 60,
+  richSeed: false,
 };
 
 export interface MockGuard {

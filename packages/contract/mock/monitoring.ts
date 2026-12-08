@@ -109,6 +109,7 @@ export function registerMonitoringRoutes(
   });
 
   function seed(): void {
+    if (!state.config.richSeed) return;
     const guards = ["g01", "g02", "g03"].flatMap((id) => {
       const g = state.guards.get(id);
       return g ? [g.id] : [];

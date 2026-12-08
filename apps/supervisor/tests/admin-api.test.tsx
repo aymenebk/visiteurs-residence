@@ -13,7 +13,7 @@ import { translator } from "../app/i18n";
 const BASE = "http://mock.test";
 
 function setup() {
-  const mock = createMockServer();
+  const mock = createMockServer({ richSeed: true });
   const fetchViaMock: typeof fetch = async (input, init) => {
     const url = new URL(
       typeof input === "string" ? input : input instanceof URL ? input.href : input.url,

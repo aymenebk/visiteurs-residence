@@ -13,7 +13,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
     return async () => {};
   }
 
-  const { app } = createMockServer();
+  const { app } = createMockServer({ richSeed: true });
   const address = await app.listen({ port: 0, host: "127.0.0.1" });
   project.provide("baseUrl", address);
   return async () => {

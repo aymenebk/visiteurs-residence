@@ -5,7 +5,7 @@ Flows on the contract mock: `login`, `throttle`, `manual-logout`, `idle-logout` 
 
 ## Run them
 
-1. Mock on the computer: `npm run mock` (port 4010).
+1. Mock on the computer: `npm run mock` (port 4010); `npm run mock:rich` for the `monitoring` flow (60 days of history, flagged items).
 2. Android emulator running, development build installed and connected to Metro:
    `npm run android -w @visiteurs/supervisor -- --api=mock` (the app reaches the mock at `10.0.2.2:4010`).
 3. Install Maestro (https://maestro.mobile.dev), then from the repository root:

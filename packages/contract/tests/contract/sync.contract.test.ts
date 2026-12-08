@@ -14,6 +14,7 @@ import {
   client,
   expectProblem,
   mockOnly,
+  target,
   newDeviceId,
   rawRequest,
   resetTarget,
@@ -101,7 +102,10 @@ beforeEach(async () => {
   guardId = session.guard!.id;
 });
 
-describe("GET /quarantined-items/{id}", () => {
+// The backend does not serve this route yet (005:T013): mock only until it does, then use `describe`.
+const quarantineSuite = target === "real" ? describe.skip : describe;
+
+quarantineSuite("GET /quarantined-items/{id}", () => {
   it("gives the Responsable the detail of a quarantined offline exit", async () => {
     const { data, quarantineId } = await quarantineAnExit();
     const item = await (await supervisor()).getQuarantinedItem(quarantineId);

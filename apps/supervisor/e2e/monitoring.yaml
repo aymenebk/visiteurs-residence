@@ -1,5 +1,5 @@
 # 003 US1–US4: dashboard figures, search, vehicle history with a deletion, « À vérifier ».
-# Needs the mock (`npm run mock`): 60 days of history, a vehicle present for 30 h, flagged items.
+# Needs the rich mock (`npm run mock:rich`): 60 days of history, a vehicle present for 30 h, flagged items.
 appId: dz.residence.gestionvisiteurs
 name: Monitoring
 env:

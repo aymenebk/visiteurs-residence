@@ -16,7 +16,7 @@ const BASE = "http://mock.test";
 const DEVICE = "11111111-1111-4111-8111-111111111111";
 
 async function setup() {
-  const mock = createMockServer();
+  const mock = createMockServer({ richSeed: true });
   const fetchViaMock: typeof fetch = async (input, init) => {
     const url = new URL(
       typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
