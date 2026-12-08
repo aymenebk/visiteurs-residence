@@ -27,7 +27,7 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 ## Before freeze
 
 - [X] T002 [P] @Elhassane — Migrations: `pg_trgm` + indexes, `review_items` + triggers on 002 tables, `file_deletion_outbox`, `monitoring_version` sequence + triggers, `*_photo_deleted` columns and updated CHECKs, `idempotency_records.resource_id`, in `backend/src/db/` · deps: 002:T002
-- [ ] T003 [P] @Elhassane — 12-month dataset generator for performance tests in `backend/scripts/generate-dataset.ts` · deps: T002
+- [X] T003 [P] @Elhassane — 12-month dataset generator for performance tests in `backend/scripts/generate-dataset.ts` · deps: T002
 - [X] T004 [P] [US3] @Elhassane — Signed URL module (HMAC, 10 min) and thumbnail generation with `sharp` cached in the `PhotoStore`, in `backend/src/photos/signing.ts`, `thumbnails.ts` + unit tests · deps: 002:T003
 - [X] T005 [P] [US1] [US2] [US3] @Samer — Dashboard, present list, search and vehicle history screens with fake data in `apps/supervisor/app/` · deps: 001:T009, 001:T012
 - [X] T006 [P] @Samer — `mobile-core`: DataTable row, FilterSheet, DateRangePicker, ConfirmDialog, PhotoViewer in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
@@ -48,12 +48,12 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 
 ### Elhassane — backend
 
-- [ ] T010 [US1] @Elhassane — `GET /v1/monitoring/summary` with ETag/304 and `RESIDENCE_TIMEZONE` "today", + tests, in `backend/src/monitoring/` · deps: T001, T002, 001:T022
-- [ ] T011 [US2] @Elhassane — Tests first then `POST /v1/visits/search`: filter → SQL builder (reused by 006), keyset cursor, total; filter-matrix test (SC-005) and stable paging under inserts, in `backend/src/search/`, `backend/tests/integration/search.test.ts` · deps: T001, T002
-- [ ] T012 [US3] @Elhassane — `GET /v1/vehicles/{id}` with photo links, `GET /v1/photos/{id}` (signature, thumb/full) + tests, in `backend/src/history/`, `backend/src/photos/routes.ts` · deps: T001, T004
-- [ ] T013 [US4] @Elhassane — Tests first then deletion of photo / visit / vehicle history in one transaction + outbox worker; files gone, idempotency records removed, audit without plate (SC-006), in `backend/src/deletion/`, `backend/tests/integration/deletion.test.ts` · deps: T001, T002, T012
-- [ ] T014 @Elhassane — `GET /v1/review-items`, `POST /v1/review-items/{id}/resolve` + tests in `backend/src/review/` · deps: T001, T002
-- [ ] T015 [US2] @Elhassane — Search performance test ≤ 2 s p95 on the 12-month dataset (SC-004) in `backend/tests/perf/search.perf.ts` · deps: T003, T011
+- [X] T010 [US1] @Elhassane — `GET /v1/monitoring/summary` with ETag/304 and `RESIDENCE_TIMEZONE` "today", + tests, in `backend/src/monitoring/` · deps: T001, T002, 001:T022
+- [X] T011 [US2] @Elhassane — Tests first then `POST /v1/visits/search`: filter → SQL builder (reused by 006), keyset cursor, total; filter-matrix test (SC-005) and stable paging under inserts, in `backend/src/search/`, `backend/tests/integration/search.test.ts` · deps: T001, T002
+- [X] T012 [US3] @Elhassane — `GET /v1/vehicles/{id}` with photo links, `GET /v1/photos/{id}` (signature, thumb/full) + tests, in `backend/src/history/`, `backend/src/photos/routes.ts` · deps: T001, T004
+- [X] T013 [US4] @Elhassane — Tests first then deletion of photo / visit / vehicle history in one transaction + outbox worker; files gone, idempotency records removed, audit without plate (SC-006), in `backend/src/deletion/`, `backend/tests/integration/deletion.test.ts` · deps: T001, T002, T012
+- [X] T014 @Elhassane — `GET /v1/review-items`, `POST /v1/review-items/{id}/resolve` + tests in `backend/src/review/` · deps: T001, T002
+- [X] T015 [US2] @Elhassane — Search performance test ≤ 2 s p95 on the 12-month dataset (SC-004) in `backend/tests/perf/search.perf.ts` · deps: T003, T011
 - [ ] T016 @Elhassane — Contract suite `--target=real` green for the 9 endpoints; RBAC rows covered · deps: T008, T010, T011, T012, T013, T014
 
 ### Samer — Gestion Visiteurs

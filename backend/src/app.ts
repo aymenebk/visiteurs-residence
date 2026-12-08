@@ -9,6 +9,12 @@ import { registerCallRoutes } from "./calls/routes.js";
 import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { sendProblem } from "./http/problem.js";
+import { registerMonitoringRoutes } from "./monitoring/routes.js";
+import { registerDeletionRoutes } from "./deletion/routes.js";
+import { registerHistoryRoutes } from "./history/routes.js";
+import { registerPhotoRoutes } from "./photos/routes.js";
+import { registerSearchRoutes } from "./search/routes.js";
+import { registerReviewRoutes } from "./review/routes.js";
 import { LocalDiskPhotoStore, type PhotoStore } from "./photos/photo-store.js";
 import { registerRbac } from "./rbac/rbac.js";
 import { registerVisitRoutes } from "./visits/routes.js";
@@ -53,6 +59,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerVisitRoutes(app, { ...deps, photoStore });
   registerBlocRoutes(app, deps);
   registerCallRoutes(app, deps);
+  registerReviewRoutes(app, deps);
+  registerMonitoringRoutes(app, deps);
+  registerSearchRoutes(app, deps);
+  registerHistoryRoutes(app, deps);
+  registerPhotoRoutes(app, { ...deps, photoStore });
+  registerDeletionRoutes(app, deps);
 
   await app.ready();
   return app;

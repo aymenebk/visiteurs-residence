@@ -21,6 +21,8 @@ export interface IdempotencyContext {
 export interface StoredAnswer {
   status: number;
   response: unknown;
+  /** Visit, exit-without-entry event or quarantined item created: lets 003's deletions find the record. */
+  resourceId?: string;
 }
 
 /** The key was already used for a different request (error code IDEMPOTENCY_KEY_REUSED). */
@@ -89,6 +91,7 @@ export async function withIdempotency(
         status: answer.status,
         // A body-less answer (e.g. a recorded call) is stored as JSON null, not SQL NULL.
         response: answer.response ?? sql`'null'::jsonb`,
+        resourceId: answer.resourceId ?? null,
       });
     }
     return { replay: false, ...answer };

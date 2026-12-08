@@ -59,6 +59,8 @@ jobs:
     env:
       DATABASE_URL: postgres://visiteurs:visiteurs@localhost:5432/visiteurs
       TEST_DATABASE_URL: postgres://visiteurs:visiteurs@localhost:5432/visiteurs_test
+      # Required by the server (003): decides "today" on the dashboard.
+      RESIDENCE_TIMEZONE: Africa/Algiers
     steps:
       - uses: actions/checkout@v5
 
@@ -75,6 +77,9 @@ jobs:
 
       - name: Backend tests, including the database tests
         run: npm test -w backend
+
+      - name: Search performance on 12 months of data (003:T015, SC-004)
+        run: npm run perf:search -w backend
 
       - name: Migrate and seed the database
         run: npm run db:migrate -w backend && npm run db:seed -w backend
