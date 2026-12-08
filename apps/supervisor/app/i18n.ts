@@ -112,6 +112,9 @@ const supervisorCatalogs = {
     "admin.error.VALIDATION_FAILED": "Données invalides.",
     "supervisor.dashboard.openGuards": "Gardiens",
     "supervisor.dashboard.openBlocs": "Contacts des blocs",
+    "supervisor.dashboard.openAccount": "Mon mot de passe",
+    "admin.account.title": "Mon mot de passe",
+    "admin.account.done": "Mot de passe modifié. Vos autres sessions ont été fermées.",
   },
 } satisfies Catalogs<string>;
 

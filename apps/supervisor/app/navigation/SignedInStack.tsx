@@ -3,6 +3,7 @@ import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
 } from "@react-navigation/native-stack";
+import { AccountScreen } from "../admin/account/AccountScreen";
 import { BlocEditScreen } from "../admin/blocs/BlocEditScreen";
 import { BlocsListScreen } from "../admin/blocs/BlocsListScreen";
 import { CreateGuardScreen } from "../admin/guards/CreateGuardScreen";
@@ -26,6 +27,7 @@ export type SignedInParamList = {
   CreateGuard: undefined;
   Blocs: undefined;
   BlocEdit: { number: number };
+  Account: undefined;
 };
 
 const Stack = createNativeStackNavigator<SignedInParamList>();
@@ -51,6 +53,7 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
             onOpenSearch={() => navigation.navigate("Search")}
             onOpenGuards={() => navigation.navigate("Guards")}
             onOpenBlocs={() => navigation.navigate("Blocs")}
+            onOpenAccount={() => navigation.navigate("Account")}
             onLogout={onLogout}
           />
         )}
@@ -102,6 +105,9 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
       <Stack.Screen name="BlocEdit" options={{ title: t("admin.blocs.title") }}>
         {({ route }: ScreenProps<"BlocEdit">) => <BlocEditScreen number={route.params.number} />}
       </Stack.Screen>
+      <Stack.Screen name="Account" options={{ title: t("admin.account.title") }}>
+        {() => <AccountScreen />}
+      </Stack.Screen>
     </Stack.Navigator>
   );
 }
@@ -111,6 +117,7 @@ function DashboardRoute(props: {
   onOpenSearch: () => void;
   onOpenGuards: () => void;
   onOpenBlocs: () => void;
+  onOpenAccount: () => void;
   onLogout: () => void;
 }) {
   const source = useMonitoringSource();

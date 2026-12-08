@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
@@ -6,6 +6,8 @@ import type { SessionInfo } from "@visiteurs/contract";
 import { I18nProvider, IdleGuard, ThemeProvider } from "@visiteurs/mobile-core";
 import { translator } from "./app/i18n";
 import { attemptLogin, type LoginOutcome } from "./app/login/attemptLogin";
+import { createApiAdmin } from "./app/api/adminApi";
+import { AdminSourceProvider } from "./app/fake/AdminSourceContext";
 import { LoginScreen } from "./app/login/LoginScreen";
 import { useSupervisorLogin } from "./app/login/useSupervisorLogin";
 import { SignedInStack } from "./app/navigation/SignedInStack";
@@ -55,6 +57,10 @@ export default function App() {
     });
   }, [services]);
 
+  const adminSource = useMemo(
+    () => createApiAdmin(services.api, services.session),
+    [services],
+  );
   const login = useCallback(
     (password: string) => attemptLogin(services.api, services.session, password),
     [services],
@@ -90,7 +96,9 @@ export default function App() {
                     timeoutSeconds={session.idleTimeoutSeconds ?? undefined}
                     onIdle={() => logout("idle")}
                   >
-                    <SignedInStack onLogout={() => logout("manual")} />
+                    <AdminSourceProvider source={adminSource}>
+                      <SignedInStack onLogout={() => logout("manual")} />
+                    </AdminSourceProvider>
                   </IdleGuard>
                 )}
               </Stack.Screen>

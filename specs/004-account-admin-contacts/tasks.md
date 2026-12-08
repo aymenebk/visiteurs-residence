@@ -62,9 +62,9 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ### Samer — Gestion Visiteurs
 
-- [ ] T020 [US1] [US3] [US5] @Samer — Guards admin wired to the mock: list with active count/limit and lock state, create, reset, deactivate (warning on last active guard), reactivate, unlock, in `apps/supervisor/app/admin/guards/` · deps: T005, T009, T010
-- [ ] T021 [US2] @Samer — Contacts wired to the mock, Bloc without representative shown, in `apps/supervisor/app/admin/blocs/` · deps: T005, T009
-- [ ] T022 [US4] @Samer — Own password change in `apps/supervisor/app/admin/account/` · deps: T009, T010
+- [X] T020 [US1] [US3] [US5] @Samer — Guards admin wired to the mock: list with active count/limit and lock state, create, reset, deactivate (warning on last active guard), reactivate, unlock, in `apps/supervisor/app/admin/guards/` · deps: T005, T009, T010
+- [X] T021 [US2] @Samer — Contacts wired to the mock, Bloc without representative shown, in `apps/supervisor/app/admin/blocs/` · deps: T005, T009
+- [X] T022 [US4] @Samer — Own password change in `apps/supervisor/app/admin/account/` · deps: T009, T010
 - [ ] T023 @Samer — Jest + Maestro `admin` flows on the mock · deps: T020, T021, T022
 
 **Checkpoint CP2**: T017 green →

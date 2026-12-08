@@ -1,0 +1,89 @@
+# 004 US2, US4, US5: guard accounts and the 10-active limit, a Bloc contact, own password change.
+# Needs the mock (`npm run mock`): accounts g01–g07, glocked, gnew active (9 of 10), g08 and g09 inactive.
+appId: dz.residence.gestionvisiteurs
+name: Admin
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: Responsable01
+- extendedWaitUntil:
+    visible:
+      id: supervisor-dashboard
+    timeout: 15000
+
+# Guards: 9 / 10 active, locked account shown, one creation then the limit.
+- tapOn:
+    id: open-guards
+- assertVisible: "9 / 10 gardiens actifs"
+- assertVisible:
+    id: guard-glocked
+- tapOn:
+    id: guard-create
+- tapOn:
+    id: create-identifier
+- inputText: g10
+- tapOn:
+    id: create-password-new
+- inputText: Motdepasse1
+- tapOn:
+    id: create-password-confirm
+- inputText: Motdepasse1
+- hideKeyboard
+- tapOn:
+    id: create-password-submit
+- assertVisible: "Gardien g10 créé. Il devra changer son mot de passe à sa première connexion."
+- tapOn:
+    id: create-identifier
+- inputText: g11
+- tapOn:
+    id: create-password-new
+- inputText: Motdepasse1
+- tapOn:
+    id: create-password-confirm
+- inputText: Motdepasse1
+- hideKeyboard
+- tapOn:
+    id: create-password-submit
+- assertVisible: "Limite atteinte : 10 gardiens actifs au maximum."
+- back
+- assertVisible: "10 / 10 gardiens actifs"
+- back
+
+# Contacts: Bloc 07 has no representative; give it one.
+- tapOn:
+    id: open-blocs
+- tapOn:
+    id: bloc-7
+- tapOn:
+    id: bloc-name
+- inputText: M. Test
+- tapOn:
+    id: bloc-phone
+- inputText: 0555 12 34 56
+- hideKeyboard
+- tapOn:
+    id: bloc-save
+- assertVisible: "Contact enregistré."
+- back
+- back
+
+# Own password: wrong current password refused, then changed.
+- tapOn:
+    id: open-account
+- tapOn:
+    id: account-password-current
+- inputText: mauvais
+- tapOn:
+    id: account-password-new
+- inputText: Nouveau0001
+- tapOn:
+    id: account-password-confirm
+- inputText: Nouveau0001
+- hideKeyboard
+- tapOn:
+    id: account-password-submit
+- assertVisible: "Mot de passe actuel incorrect."
