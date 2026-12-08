@@ -10,6 +10,6 @@
     "android": {
       "package": "dz.residence.gestionvisiteurs"
     },
-    "plugins": ["expo-secure-store", "expo-status-bar"]
+    "plugins": ["expo-secure-store", "expo-status-bar", "expo-sharing"]
   }
 }

@@ -14,6 +14,7 @@ import { PresentListScreen } from "../(home)/PresentListScreen";
 import { useMonitoringSource } from "../fake/MonitoringSourceContext";
 import { useAppForeground, useMonitoring } from "../hooks/useMonitoring";
 import { useT } from "../i18n";
+import { ExportsScreen } from "../exports/ExportsScreen";
 import { ReviewScreen } from "../review/ReviewScreen";
 import { SearchScreen } from "../search/SearchScreen";
 import { VehicleHistoryScreen } from "../vehicle/VehicleHistoryScreen";
@@ -30,6 +31,7 @@ export type SignedInParamList = {
   BlocEdit: { number: number };
   Account: undefined;
   Review: undefined;
+  Exports: undefined;
 };
 
 const Stack = createNativeStackNavigator<SignedInParamList>();
@@ -57,6 +59,7 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
             onOpenBlocs={() => navigation.navigate("Blocs")}
             onOpenAccount={() => navigation.navigate("Account")}
             onOpenReview={() => navigation.navigate("Review")}
+            onOpenExports={() => navigation.navigate("Exports")}
             onLogout={onLogout}
           />
         )}
@@ -119,6 +122,11 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
           />
         )}
       </Stack.Screen>
+      <Stack.Screen name="Exports" options={{ title: t("exports.title") }}>
+        {({ navigation }: ScreenProps<"Exports">) => (
+          <ExportsScreen focused={navigation.isFocused()} />
+        )}
+      </Stack.Screen>
       <Stack.Screen name="Account" options={{ title: t("admin.account.title") }}>
         {() => <AccountScreen />}
       </Stack.Screen>
@@ -133,6 +141,7 @@ function DashboardRoute(props: {
   onOpenBlocs: () => void;
   onOpenAccount: () => void;
   onOpenReview: () => void;
+  onOpenExports: () => void;
   onLogout: () => void;
 }) {
   const source = useMonitoringSource();
