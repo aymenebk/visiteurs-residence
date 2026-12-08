@@ -37,8 +37,8 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 
 ## CP1 — Contract frozen, mock and suite green
 
-- [ ] T008 @Samer — Contract tests for the 9 endpoints (304 on unchanged version, search paging, signature 403, deleted photo 404, guard token never gets photo links) in `packages/contract/tests/contract/monitoring.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T009 [P] @Samer — Mock extension: 60-day history, review items of every type incl. `sync_quarantined` and `offline_clock_drift`, a vehicle present 30 h, sample photos, version counter driven by the mock's guard endpoints, in `packages/contract/mock/monitoring.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
+- [X] T008 @Samer — Contract tests for the 9 endpoints (304 on unchanged version, search paging, signature 403, deleted photo 404, guard token never gets photo links) in `packages/contract/tests/contract/monitoring.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
+- [X] T009 [P] @Samer — Mock extension: 60-day history, review items of every type incl. `sync_quarantined` and `offline_clock_drift`, a vehicle present 30 h, sample photos, version counter driven by the mock's guard endpoints, in `packages/contract/mock/monitoring.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
 
 **Checkpoint CP1**: T008 green on the mock → Samer wires screens to the mock.
 

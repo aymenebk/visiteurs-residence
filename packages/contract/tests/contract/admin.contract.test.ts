@@ -73,17 +73,20 @@ describe("GET /guards", () => {
     expect(g01?.lock.locked).toBe(false);
   });
 
-  mockOnly("shows the scenario accounts: g08/g09 inactive, gnew must change, glocked locked", async () => {
-    const list = await client(await supervisorToken()).listGuards();
-    const byId = Object.fromEntries(list.items.map((g) => [g.identifier, g]));
-    expect(byId["g08"]).toMatchObject({ active: false });
-    expect(byId["g09"]).toMatchObject({ active: false });
-    expect(byId["g09"]?.deactivatedAt).not.toBeNull();
-    expect(byId["gnew"]).toMatchObject({ active: true, mustChangePassword: true });
-    expect(byId["glocked"]?.lock.locked).toBe(true);
-    expect(byId["glocked"]?.lock.lockedUntil).not.toBeNull();
-    expect(list.activeCount).toBe(9);
-  });
+  mockOnly(
+    "shows the scenario accounts: g08/g09 inactive, gnew must change, glocked locked",
+    async () => {
+      const list = await client(await supervisorToken()).listGuards();
+      const byId = Object.fromEntries(list.items.map((g) => [g.identifier, g]));
+      expect(byId["g08"]).toMatchObject({ active: false });
+      expect(byId["g09"]).toMatchObject({ active: false });
+      expect(byId["g09"]?.deactivatedAt).not.toBeNull();
+      expect(byId["gnew"]).toMatchObject({ active: true, mustChangePassword: true });
+      expect(byId["glocked"]?.lock.locked).toBe(true);
+      expect(byId["glocked"]?.lock.lockedUntil).not.toBeNull();
+      expect(list.activeCount).toBe(9);
+    },
+  );
 });
 
 describe("POST /guards", () => {
@@ -119,40 +122,46 @@ describe("POST /guards", () => {
     );
   });
 
-  mockOnly("answers ACTIVE_GUARD_LIMIT at 10 active guards, then accepts one again after a deactivation", async () => {
-    const supervisor = client(await supervisorToken());
-    const first = await createTemporaryGuard(await supervisorToken()); // 9 → 10 active
-    await expectProblem(
-      supervisor.createGuard({ identifier: "overflow", initialPassword: GOOD }),
-      409,
-      "ACTIVE_GUARD_LIMIT",
-    );
-    await supervisor.deactivateGuard(first.guard.id);
-    await createTemporaryGuard(await supervisorToken());
-  });
+  mockOnly(
+    "answers ACTIVE_GUARD_LIMIT at 10 active guards, then accepts one again after a deactivation",
+    async () => {
+      const supervisor = client(await supervisorToken());
+      const first = await createTemporaryGuard(await supervisorToken()); // 9 → 10 active
+      await expectProblem(
+        supervisor.createGuard({ identifier: "overflow", initialPassword: GOOD }),
+        409,
+        "ACTIVE_GUARD_LIMIT",
+      );
+      await supervisor.deactivateGuard(first.guard.id);
+      await createTemporaryGuard(await supervisorToken());
+    },
+  );
 });
 
 describe("PUT /guards/{id}/password", () => {
-  mockOnly("sets a new password the guard must change, ends sessions, clears the lock (SC-001)", async () => {
-    const supervisor = client(await supervisorToken());
-    const oldToken = await guardToken("g02", "Gardien02");
-    const list = await supervisor.listGuards();
-    const g02 = list.items.find((g) => g.identifier === "g02")!;
-    await supervisor.resetGuardPassword(g02.id, { newPassword: GOOD });
+  mockOnly(
+    "sets a new password the guard must change, ends sessions, clears the lock (SC-001)",
+    async () => {
+      const supervisor = client(await supervisorToken());
+      const oldToken = await guardToken("g02", "Gardien02");
+      const list = await supervisor.listGuards();
+      const g02 = list.items.find((g) => g.identifier === "g02")!;
+      await supervisor.resetGuardPassword(g02.id, { newPassword: GOOD });
 
-    await expectProblem(client(oldToken).getSession(), 401, "SESSION_REVOKED");
-    await expectProblem(
-      client().guardLogin({ identifier: "g02", password: "Gardien02", deviceId: newDeviceId() }),
-      401,
-      "INVALID_CREDENTIALS",
-    );
-    const session = await client().guardLogin({
-      identifier: "g02",
-      password: GOOD,
-      deviceId: newDeviceId(),
-    });
-    expect(session.mustChangePassword).toBe(true);
-  });
+      await expectProblem(client(oldToken).getSession(), 401, "SESSION_REVOKED");
+      await expectProblem(
+        client().guardLogin({ identifier: "g02", password: "Gardien02", deviceId: newDeviceId() }),
+        401,
+        "INVALID_CREDENTIALS",
+      );
+      const session = await client().guardLogin({
+        identifier: "g02",
+        password: GOOD,
+        deviceId: newDeviceId(),
+      });
+      expect(session.mustChangePassword).toBe(true);
+    },
+  );
 
   it("answers PASSWORD_POLICY and GUARD_NOT_FOUND", async () => {
     const supervisor = client(await supervisorToken());
@@ -246,7 +255,10 @@ describe("PATCH /blocs/{number}", () => {
     expect(seen?.representativePhone).toBe("0550123456");
     // a partial update keeps the other field; null clears one
     const cleared = await supervisor.updateBloc(3, { representativePhone: null });
-    expect(cleared).toMatchObject({ representativeName: "Représentant Bloc 03", representativePhone: null });
+    expect(cleared).toMatchObject({
+      representativeName: "Représentant Bloc 03",
+      representativePhone: null,
+    });
   });
 
   it("answers PHONE_INVALID and VALIDATION_FAILED", async () => {
@@ -288,7 +300,10 @@ describe("POST /auth/password", () => {
       "CURRENT_PASSWORD_WRONG",
     );
     await expectProblem(
-      supervisor.changeOwnPassword({ currentPassword: "Responsable01", newPassword: "Responsable01" }),
+      supervisor.changeOwnPassword({
+        currentPassword: "Responsable01",
+        newPassword: "Responsable01",
+      }),
       400,
       "PASSWORD_UNCHANGED",
     );

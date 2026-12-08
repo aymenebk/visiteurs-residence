@@ -1,6 +1,6 @@
 // Stateful mock server (001:T019, research 001 PWD-6). Same contract, same rules as the backend,
 // so both apps can be built before the real backend exists. Feature modules register their routes:
-// mock/auth.ts (001), mock/visits.ts (002), mock/admin.ts (004).
+// mock/auth.ts (001), mock/visits.ts (002), mock/admin.ts (004), mock/monitoring.ts (003).
 import multipart from "@fastify/multipart";
 import Fastify, { type FastifyInstance } from "fastify";
 
@@ -10,6 +10,7 @@ import { registerAdminRoutes } from "./admin";
 import { authenticate, registerAuthRoutes } from "./auth";
 import { sendProblem } from "./problem";
 import { MockState, type MockConfig } from "./state";
+import { registerMonitoringRoutes } from "./monitoring";
 import { registerVisitRoutes, type VisitsData } from "./visits";
 import { PHOTO_MAX_BYTES } from "../src/visits";
 
@@ -59,6 +60,7 @@ export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
   registerAuthRoutes(app, state);
   const visits = registerVisitRoutes(app, state);
   registerAdminRoutes(app, state);
+  registerMonitoringRoutes(app, state, visits);
   registerControlRoutes(app, state);
   return { app, state, visits };
 }
