@@ -235,3 +235,79 @@ describe("restricted session (004:T007)", () => {
     expect(current.mustChangePassword).toBe(false);
   });
 });
+
+describe("first login of gnew on the mock (004:T018)", () => {
+  async function signedInAsGnew(): Promise<Mock> {
+    const mock = setupMock();
+    await start(mock);
+    expect((await login("gnew", "Initial01")).ok).toBe(true);
+    return mock;
+  }
+  const change = async (values: { currentPassword?: string; newPassword: string }) => {
+    let result: Awaited<ReturnType<GuardSession["changePassword"]>> = { ok: false };
+    await act(async () => {
+      result = await current.changePassword(values);
+    });
+    return result;
+  };
+
+  it("signs in restricted, with the typed password kept in memory", async () => {
+    await signedInAsGnew();
+    expect(current.status).toBe("signedIn");
+    expect(current.mustChangePassword).toBe(true);
+    expect(current.currentPasswordKnown).toBe(true);
+  });
+
+  it("never sends a weak password: refused before the request, still restricted", async () => {
+    // The typed client applies the contract's passwordPolicy; the form blocks it earlier still.
+    await signedInAsGnew();
+    const result = await change({ newPassword: "abcdefgh" });
+    expect(result.ok).toBe(false);
+    expect(current.mustChangePassword).toBe(true);
+  });
+
+  it("refuses the same password as the current one", async () => {
+    await signedInAsGnew();
+    const result = await change({ newPassword: "Initial01" });
+    expect(result).toEqual({
+      ok: false,
+      message: "Le nouveau mot de passe doit être différent de l'actuel.",
+    });
+  });
+
+  it("changes the password: no longer restricted, still signed in, old password refused", async () => {
+    const mock = await signedInAsGnew();
+    expect(await change({ newPassword: "Nouveau2026" })).toEqual({ ok: true });
+    expect(current.mustChangePassword).toBe(false);
+    expect(current.currentPasswordKnown).toBe(false);
+    expect(current.status).toBe("signedIn");
+    // The session is usable now: a request that was refused while restricted goes through.
+    await act(async () => {
+      await current.authenticated((api) => api.listPresentVisits());
+    });
+    expect(current.mustChangePassword).toBe(false);
+
+    await act(async () => {
+      await current.logout();
+    });
+    expect((await login("gnew", "Initial01")).message).toBe(MSG.invalid);
+    const again = await login("gnew", "Nouveau2026");
+    expect(again.ok).toBe(true);
+    expect(current.mustChangePassword).toBe(false);
+    expect(mock.store.getToken()).not.toBeNull();
+  });
+
+  it("asks for the current password when the app was restarted (no password in memory)", async () => {
+    const mock = await signedInAsGnew();
+    const token = mock.store.getToken();
+    // Fresh provider on the same stored token: the typed password is gone.
+    await start({ ...mock, store: mock.store });
+    expect(token).not.toBeNull();
+    expect(current.mustChangePassword).toBe(true);
+    expect(current.currentPasswordKnown).toBe(false);
+    expect((await change({ newPassword: "Nouveau2026" })).ok).toBe(false);
+    expect(await change({ currentPassword: "Initial01", newPassword: "Nouveau2026" })).toEqual({
+      ok: true,
+    });
+  });
+});
