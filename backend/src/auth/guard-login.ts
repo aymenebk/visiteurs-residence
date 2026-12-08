@@ -64,6 +64,7 @@ export async function guardLogin(
       role: "guard",
       guardId: guard.id,
       deviceId: input.deviceId,
+      restricted: guard.mustChangePassword,
     });
     await writeAudit(db, {
       actorRole: "guard",
