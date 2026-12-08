@@ -77,7 +77,7 @@ export const fr = {
   "error.VISIT_NOT_FOUND": "Visite introuvable.",
   "error.PHOTO_NOT_FOUND": "Photo introuvable.",
   "error.REVIEW_ITEM_NOT_FOUND": "Élément à vérifier introuvable.",
-  "error.SIGNATURE_INVALID": "Lien expiré ou invalide. Rechargez la page.",
+  "error.SIGNATURE_INVALID": "Lien expiré ou invalide. Actualisez l'écran.",
   "error.SEARCH_INVALID": "Critères de recherche invalides.",
   "error.PASSWORD_CHANGE_REQUIRED": "Vous devez changer votre mot de passe pour continuer.",
   "error.PASSWORD_POLICY":
