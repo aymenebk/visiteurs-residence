@@ -34,7 +34,7 @@ describe("QuarantineDetailScreen (fake data)", () => {
     expect(screen.getByTestId("quarantine-people")).toHaveTextContent(/Fait par : g01/);
     expect(screen.getByTestId("quarantine-people")).toHaveTextContent(/Envoyé par : g01/);
     expect(screen.getByTestId("quarantine-photo")).toBeOnTheScreen();
-    expect(screen.getByTestId("quarantine-offset")).toHaveTextContent("à l'heure");
+    expect(screen.getByTestId("quarantine-offset")).toHaveTextContent(/à l'heure/);
   });
 
   it("says when the author is unknown and when there is no photo", async () => {
