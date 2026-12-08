@@ -89,12 +89,8 @@
           "name": "audit_log_actor_guard_id_guards_id_fk",
           "tableFrom": "audit_log",
           "tableTo": "guards",
-          "columnsFrom": [
-            "actor_guard_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_guard_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -214,12 +210,8 @@
           "name": "calls_vehicle_id_vehicles_id_fk",
           "tableFrom": "calls",
           "tableTo": "vehicles",
-          "columnsFrom": [
-            "vehicle_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["vehicle_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -227,12 +219,8 @@
           "name": "calls_guard_id_guards_id_fk",
           "tableFrom": "calls",
           "tableTo": "guards",
-          "columnsFrom": [
-            "guard_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guard_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -240,12 +228,8 @@
           "name": "calls_bloc_blocs_number_fk",
           "tableFrom": "calls",
           "tableTo": "blocs",
-          "columnsFrom": [
-            "bloc"
-          ],
-          "columnsTo": [
-            "number"
-          ],
+          "columnsFrom": ["bloc"],
+          "columnsTo": ["number"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -321,12 +305,8 @@
           "name": "exit_without_entry_events_vehicle_id_vehicles_id_fk",
           "tableFrom": "exit_without_entry_events",
           "tableTo": "vehicles",
-          "columnsFrom": [
-            "vehicle_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["vehicle_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -334,12 +314,8 @@
           "name": "exit_without_entry_events_guard_id_guards_id_fk",
           "tableFrom": "exit_without_entry_events",
           "tableTo": "guards",
-          "columnsFrom": [
-            "guard_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guard_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -347,12 +323,8 @@
           "name": "exit_without_entry_events_photo_id_photos_id_fk",
           "tableFrom": "exit_without_entry_events",
           "tableTo": "photos",
-          "columnsFrom": [
-            "photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -502,9 +474,7 @@
         "guards_identifier_unique": {
           "name": "guards_identifier_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "identifier"
-          ]
+          "columns": ["identifier"]
         }
       },
       "policies": {},
@@ -729,12 +699,8 @@
           "name": "quarantined_items_photo_id_photos_id_fk",
           "tableFrom": "quarantined_items",
           "tableTo": "photos",
-          "columnsFrom": [
-            "photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -742,12 +708,8 @@
           "name": "quarantined_items_made_by_guard_id_guards_id_fk",
           "tableFrom": "quarantined_items",
           "tableTo": "guards",
-          "columnsFrom": [
-            "made_by_guard_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["made_by_guard_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -755,12 +717,8 @@
           "name": "quarantined_items_submitted_by_guard_id_guards_id_fk",
           "tableFrom": "quarantined_items",
           "tableTo": "guards",
-          "columnsFrom": [
-            "submitted_by_guard_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["submitted_by_guard_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -770,9 +728,7 @@
         "quarantined_items_idempotency_key_unique": {
           "name": "quarantined_items_idempotency_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "idempotency_key"
-          ]
+          "columns": ["idempotency_key"]
         }
       },
       "policies": {},
@@ -864,12 +820,8 @@
           "name": "review_items_visit_id_visits_id_fk",
           "tableFrom": "review_items",
           "tableTo": "visits",
-          "columnsFrom": [
-            "visit_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["visit_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -877,12 +829,8 @@
           "name": "review_items_vehicle_id_vehicles_id_fk",
           "tableFrom": "review_items",
           "tableTo": "vehicles",
-          "columnsFrom": [
-            "vehicle_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["vehicle_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -890,12 +838,8 @@
           "name": "review_items_event_id_exit_without_entry_events_id_fk",
           "tableFrom": "review_items",
           "tableTo": "exit_without_entry_events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -903,12 +847,8 @@
           "name": "review_items_quarantine_id_quarantined_items_id_fk",
           "tableFrom": "review_items",
           "tableTo": "quarantined_items",
-          "columnsFrom": [
-            "quarantine_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["quarantine_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1019,12 +959,8 @@
           "name": "sessions_guard_id_guards_id_fk",
           "tableFrom": "sessions",
           "tableTo": "guards",
-          "columnsFrom": [
-            "guard_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guard_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1034,9 +970,7 @@
         "sessions_token_hash_unique": {
           "name": "sessions_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -1178,9 +1112,7 @@
         "vehicles_plate_unique": {
           "name": "vehicles_plate_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "plate"
-          ]
+          "columns": ["plate"]
         }
       },
       "policies": {},
@@ -1432,12 +1364,8 @@
           "name": "visits_vehicle_id_vehicles_id_fk",
           "tableFrom": "visits",
           "tableTo": "vehicles",
-          "columnsFrom": [
-            "vehicle_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["vehicle_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1445,12 +1373,8 @@
           "name": "visits_bloc_blocs_number_fk",
           "tableFrom": "visits",
           "tableTo": "blocs",
-          "columnsFrom": [
-            "bloc"
-          ],
-          "columnsTo": [
-            "number"
-          ],
+          "columnsFrom": ["bloc"],
+          "columnsTo": ["number"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1458,12 +1382,8 @@
           "name": "visits_entry_guard_id_guards_id_fk",
           "tableFrom": "visits",
           "tableTo": "guards",
-          "columnsFrom": [
-            "entry_guard_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entry_guard_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1471,12 +1391,8 @@
           "name": "visits_entry_photo_id_photos_id_fk",
           "tableFrom": "visits",
           "tableTo": "photos",
-          "columnsFrom": [
-            "entry_photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entry_photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1484,12 +1400,8 @@
           "name": "visits_exit_guard_id_guards_id_fk",
           "tableFrom": "visits",
           "tableTo": "guards",
-          "columnsFrom": [
-            "exit_guard_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["exit_guard_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1497,12 +1409,8 @@
           "name": "visits_exit_photo_id_photos_id_fk",
           "tableFrom": "visits",
           "tableTo": "photos",
-          "columnsFrom": [
-            "exit_photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["exit_photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1543,28 +1451,17 @@
     "public.audit_actor_role": {
       "name": "audit_actor_role",
       "schema": "public",
-      "values": [
-        "guard",
-        "supervisor",
-        "anonymous"
-      ]
+      "values": ["guard", "supervisor", "anonymous"]
     },
     "public.audit_outcome": {
       "name": "audit_outcome",
       "schema": "public",
-      "values": [
-        "success",
-        "failure",
-        "denied"
-      ]
+      "values": ["success", "failure", "denied"]
     },
     "public.quarantine_kind": {
       "name": "quarantine_kind",
       "schema": "public",
-      "values": [
-        "entry",
-        "exit"
-      ]
+      "values": ["entry", "exit"]
     },
     "public.review_item_type": {
       "name": "review_item_type",
@@ -1581,21 +1478,12 @@
     "public.session_end_reason": {
       "name": "session_end_reason",
       "schema": "public",
-      "values": [
-        "logout",
-        "idle_timeout",
-        "expired",
-        "password_changed",
-        "deactivated"
-      ]
+      "values": ["logout", "idle_timeout", "expired", "password_changed", "deactivated"]
     },
     "public.session_role": {
       "name": "session_role",
       "schema": "public",
-      "values": [
-        "guard",
-        "supervisor"
-      ]
+      "values": ["guard", "supervisor"]
     }
   },
   "schemas": {},
