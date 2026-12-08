@@ -20,7 +20,8 @@ function translate(error: unknown): unknown {
   // The client checks requests with the contract schemas before sending them.
   const issues = (error as { name?: string; issues?: { path: unknown[] }[] } | null)?.issues;
   if ((error as Error | null)?.name === "ZodError" && issues) {
-    const path = String(issues[0]?.path[0] ?? "");
+    const first = issues[0]?.path[0];
+    const path = typeof first === "string" ? first : "";
     if (path === "representativePhone") return new AdminError("PHONE_INVALID");
     if (/password/i.test(path)) return new AdminError("PASSWORD_POLICY");
     return new AdminError("VALIDATION_FAILED");

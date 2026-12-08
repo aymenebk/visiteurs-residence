@@ -18,7 +18,9 @@ const DEVICE = "11111111-1111-4111-8111-111111111111";
 async function setup() {
   const mock = createMockServer();
   const fetchViaMock: typeof fetch = async (input, init) => {
-    const url = new URL(String(input));
+    const url = new URL(
+      typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
+    );
     const response = await mock.app.inject({
       method: (init?.method ?? "GET") as "GET",
       url: url.pathname + url.search,

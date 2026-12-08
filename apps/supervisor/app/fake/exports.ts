@@ -48,6 +48,9 @@ const QUEUED_MS = 500;
 const RUNNING_MS = 2500;
 const FILE_LIFETIME_MS = 3_600_000; // [REC] FR-011: files are purged one hour later
 
+/** U+FEFF, written as an escape so no invisible character sits in the source. */
+const BOM = String.fromCharCode(0xfeff);
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** `passages_2026-12-01_1430.csv`, as the draft's example. */
@@ -66,7 +69,7 @@ export function fixtureCsv(at: Date): string {
     "7654321.456.16;09;41;2026-12-03 08:05;",
     "ع ب ج 123;05;12;2026-12-02 18:30;2026-12-02 19:10",
   ];
-  return `﻿${lines.join("\r\n")}\r\n`;
+  return `${BOM}${lines.join("\r\n")}\r\n`;
 }
 
 /** In-memory `ExportsSource`: jobs advance with the clock (queued, running, done in ~3 s). */

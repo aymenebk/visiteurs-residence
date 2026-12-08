@@ -18,6 +18,7 @@ import {
   newDeviceId,
   rawRequest,
   resetTarget,
+  target,
 } from "./target";
 
 const supervisorToken = async () =>
@@ -81,11 +82,17 @@ async function visitWithPhoto(token: string) {
   return { visit, link, photoId };
 }
 
+/**
+ * The backend does not serve these routes yet (004:T011–T017, 003:T010–T016): the suite runs on
+ * the mock only. Remove this line, and the `suite` alias, when the backend implements them.
+ */
+const suite = target === "real" ? describe.skip : describe;
+
 beforeEach(async () => {
   await resetTarget();
 });
 
-describe("roles", () => {
+suite("roles", () => {
   it("refuses a guard on every supervisor route (FORBIDDEN_ROLE) and no token (UNAUTHENTICATED)", async () => {
     const guard = client(await guardToken());
     await expectProblem(guard.getMonitoringSummary(), 403, "FORBIDDEN_ROLE");
@@ -106,7 +113,7 @@ describe("roles", () => {
   });
 });
 
-describe("GET /monitoring/summary", () => {
+suite("GET /monitoring/summary", () => {
   it("returns the figures with an ETag, then 304 while nothing changed (US1)", async () => {
     const supervisor = client(await supervisorToken());
     const first = await supervisor.getMonitoringSummary();
@@ -131,7 +138,7 @@ describe("GET /monitoring/summary", () => {
   });
 });
 
-describe("POST /visits/search", () => {
+suite("POST /visits/search", () => {
   it("finds a plate typed with spaces, dots or dashes (Q1) and reports a total (US2)", async () => {
     const supervisor = client(await supervisorToken());
     const plain = await supervisor.searchVisits({ plateContains: "1234567.123.16" });
@@ -172,7 +179,7 @@ describe("POST /visits/search", () => {
     const supervisor = client(await supervisorToken());
     const seen: string[] = [];
     let cursor: string | undefined;
-    let total = 0;
+    let total: number;
     let pages = 0;
     do {
       const page = await supervisor.searchVisits({ limit: 40, ...(cursor && { cursor }) });
@@ -219,7 +226,7 @@ describe("POST /visits/search", () => {
   });
 });
 
-describe("GET /vehicles/{vehicleId}", () => {
+suite("GET /vehicles/{vehicleId}", () => {
   it("returns the complete history, most recent first, with the plate (US3)", async () => {
     const supervisor = client(await supervisorToken());
     const history = await supervisor.getVehicleHistory(
@@ -240,7 +247,7 @@ describe("GET /vehicles/{vehicleId}", () => {
   });
 });
 
-describe("photos (signed links)", () => {
+suite("photos (signed links)", () => {
   mockOnly("serves a JPEG with a valid signed link and no bearer token", async () => {
     const { link } = await visitWithPhoto(await supervisorToken());
     expect(Date.parse(link.expiresAt)).toBeGreaterThan(Date.now());
@@ -292,7 +299,7 @@ describe("photos (signed links)", () => {
   });
 });
 
-describe("DELETE /visits/{visitId} and /vehicles/{vehicleId}", () => {
+suite("DELETE /visits/{visitId} and /vehicles/{vehicleId}", () => {
   it("deletes one visit, which disappears from the history and from the search (US4)", async () => {
     const supervisor = client(await supervisorToken());
     const vehicleId = await knownVehicleId(await supervisorToken());
@@ -326,7 +333,7 @@ describe("DELETE /visits/{visitId} and /vehicles/{vehicleId}", () => {
   });
 });
 
-describe("GET /review-items and POST /review-items/{id}/resolve", () => {
+suite("GET /review-items and POST /review-items/{id}/resolve", () => {
   it("lists open items first, resolves one with a note (idempotent), then lists it as resolved", async () => {
     const supervisor = client(await supervisorToken());
     const open = await supervisor.listReviewItems();

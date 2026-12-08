@@ -15,7 +15,9 @@ const BASE = "http://mock.test";
 function setup() {
   const mock = createMockServer();
   const fetchViaMock: typeof fetch = async (input, init) => {
-    const url = new URL(String(input));
+    const url = new URL(
+      typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
+    );
     const response = await mock.app.inject({
       method: (init?.method ?? "GET") as "GET",
       url: url.pathname + url.search,
@@ -32,7 +34,12 @@ function setup() {
   const api = createApiClient({ baseUrl: BASE, fetch: fetchViaMock, getToken: () => token });
   const source = createApiAdmin(api, { handleError } as never);
   const signIn = async () => {
-    token = (await api.supervisorLogin({ password: "Responsable01", deviceId: "11111111-1111-4111-8111-111111111111" })).token;
+    token = (
+      await api.supervisorLogin({
+        password: "Responsable01",
+        deviceId: "11111111-1111-4111-8111-111111111111",
+      })
+    ).token;
   };
   return { mock, source, signIn, handleError, signOut: () => (token = null) };
 }
@@ -61,12 +68,12 @@ describe("createApiAdmin on the contract mock", () => {
     await signIn();
     const created = await source.createGuard({ identifier: "g10", initialPassword: "Motdepasse1" });
     expect(created).toMatchObject({ identifier: "g10", mustChangePassword: true });
-    expect(await code(source.createGuard({ identifier: "G10", initialPassword: "Motdepasse1" }))).toBe(
-      "IDENTIFIER_TAKEN",
-    );
-    expect(await code(source.createGuard({ identifier: "g11", initialPassword: "Motdepasse1" }))).toBe(
-      "ACTIVE_GUARD_LIMIT",
-    );
+    expect(
+      await code(source.createGuard({ identifier: "G10", initialPassword: "Motdepasse1" })),
+    ).toBe("IDENTIFIER_TAKEN");
+    expect(
+      await code(source.createGuard({ identifier: "g11", initialPassword: "Motdepasse1" })),
+    ).toBe("ACTIVE_GUARD_LIMIT");
   });
 
   it("deactivates, unlocks, resets and updates a Bloc contact", async () => {

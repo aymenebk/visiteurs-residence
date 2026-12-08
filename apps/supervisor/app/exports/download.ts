@@ -19,7 +19,7 @@ export const defaultDeps: DownloadDeps = {
     const file = new File(new Directory(Paths.cache), download.fileName);
     if (download.url.startsWith(FIXTURE_SCHEME)) {
       file.create({ overwrite: true });
-      file.write(fixtureCsv(new Date()));
+      await file.write(fixtureCsv(new Date()));
       return file.uri;
     }
     const saved = await File.downloadFileAsync(download.url, file, { idempotent: true });
