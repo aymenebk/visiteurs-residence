@@ -1,12 +1,22 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { I18nProvider } from "@visiteurs/mobile-core";
 import type { ReactElement } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { translator } from "../src/i18n";
 import { FirstLoginScreen } from "../src/screens/FirstLoginScreen";
 
+const metrics = {
+  frame: { x: 0, y: 0, width: 360, height: 640 },
+  insets: { top: 24, left: 0, right: 0, bottom: 0 },
+};
+
 function renderWithI18n(ui: ReactElement) {
-  return render(<I18nProvider translator={translator}>{ui}</I18nProvider>);
+  return render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <I18nProvider translator={translator}>{ui}</I18nProvider>
+    </SafeAreaProvider>,
+  );
 }
 
 describe("FirstLoginScreen (guard, 004:T006)", () => {

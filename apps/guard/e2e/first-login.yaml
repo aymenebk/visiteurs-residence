@@ -21,7 +21,8 @@ name: First login (gnew)
     id: first-login-form-new
 - inputText: court1
 - hideKeyboard
-- assertVisible: "au moins 8 caractères"
+# The rule is shown as « ✗ au moins 8 caractères »: a Maestro text must match the whole line.
+- assertVisible: ".*au moins 8 caractères"
 - tapOn:
     id: first-login-form-submit
 - assertVisible: "Choisissez votre mot de passe"
