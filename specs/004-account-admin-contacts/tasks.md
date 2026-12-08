@@ -35,8 +35,8 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ## CP1 — Contract frozen, mock and suite green
 
-- [ ] T008 @Samer — Contract tests for the 8 endpoints + restricted-session behaviour in `packages/contract/tests/contract/admin.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T009 [P] @Samer — Mock extension: `g01`–`g09`, `gnew` (`Initial01`), 10-active limit, restricted sessions, Bloc 07 without representative, in `packages/contract/mock/admin.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
+- [X] T008 @Samer — Contract tests for the 8 endpoints + restricted-session behaviour in `packages/contract/tests/contract/admin.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
+- [X] T009 [P] @Samer — Mock extension: `g01`–`g09`, `gnew` (`Initial01`), 10-active limit, restricted sessions, Bloc 07 without representative, in `packages/contract/mock/admin.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
 - [ ] T010 @Samer — Replace the local rule copy with `passwordPolicy` from the contract in `packages/mobile-core/src/ui/` · deps: T001, T004 · review: Aymene
 
 **Checkpoint CP1**: T008 green on the mock.

@@ -1,11 +1,12 @@
 // Stateful mock server (001:T019, research 001 PWD-6). Same contract, same rules as the backend,
 // so both apps can be built before the real backend exists. Feature modules register their routes:
-// mock/auth.ts (001), mock/visits.ts (002).
+// mock/auth.ts (001), mock/visits.ts (002), mock/admin.ts (004).
 import multipart from "@fastify/multipart";
 import Fastify, { type FastifyInstance } from "fastify";
 
 import { findRoute } from "../src/permissions";
 import { BASE_PATH } from "../src/routes";
+import { registerAdminRoutes } from "./admin";
 import { authenticate, registerAuthRoutes } from "./auth";
 import { sendProblem } from "./problem";
 import { MockState, type MockConfig } from "./state";
@@ -36,6 +37,10 @@ export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
     if (!session) return reply;
     if (!route.roles.includes(session.role)) return sendProblem(reply, 403, "FORBIDDEN_ROLE");
     request.mockSession = session;
+    // 004: a session opened with mustChangePassword only reaches the own-password routes.
+    if (session.restricted && !route.allowedWhenRestricted) {
+      return sendProblem(reply, 403, "PASSWORD_CHANGE_REQUIRED");
+    }
   });
 
   // Malformed requests (e.g. invalid JSON) → 400 VALIDATION_FAILED; anything else → 500.
@@ -53,6 +58,7 @@ export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
 
   registerAuthRoutes(app, state);
   const visits = registerVisitRoutes(app, state);
+  registerAdminRoutes(app, state);
   registerControlRoutes(app, state);
   return { app, state, visits };
 }

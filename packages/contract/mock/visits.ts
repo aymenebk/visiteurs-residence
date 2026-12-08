@@ -56,11 +56,6 @@ interface IdempotencyRecord extends StoredAnswer {
   hash: string;
 }
 
-/** Bloc representatives in the mock: Bloc 05 has one, the others show « aucun numéro ». */
-const MOCK_REPRESENTATIVES: Record<number, { name: string; phone: string }> = {
-  5: { name: "Représentant Bloc 05", phone: "0550000005" },
-};
-
 export class VisitsData {
   vehicles = new Map<string, VehicleRow>(); // by normalized plate
   visits: VisitRow[] = [];
@@ -468,7 +463,7 @@ export function registerVisitRoutes(app: FastifyInstance, state: MockState): Vis
 
   app.get(`/v1${routes.listBlocs.path}`, (_request, reply) => {
     const list = Array.from({ length: 11 }, (_, i) => {
-      const rep = MOCK_REPRESENTATIVES[i + 1];
+      const rep = state.representatives.get(i + 1);
       return {
         number: i + 1,
         representativeName: rep?.name ?? null,
