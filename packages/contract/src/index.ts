@@ -7,6 +7,7 @@ export * from "./calls";
 export * from "./client";
 export * from "./common";
 export * from "./errors";
+export * from "./exports";
 export * from "./monitoring";
 export * from "./openapi";
 export * from "./permissions";

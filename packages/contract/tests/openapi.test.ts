@@ -10,13 +10,14 @@ import { routeList } from "../src/routes";
 
 const fromRoot = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url));
 
-// The frozen design files of batches 1 and 2. CI fails if the code drifts from them (PWD-3).
+// The frozen design files of batches 1, 2 and 3. CI fails if the code drifts from them (PWD-3).
 const DESIGN_FILES = [
   "specs/001-auth-rbac/contracts/auth.openapi.yaml",
   "specs/002-vehicle-entry-exit/contracts/visits.openapi.yaml",
   "specs/003-monitoring-search-history/contracts/monitoring.openapi.yaml",
   "specs/004-account-admin-contacts/contracts/admin.openapi.yaml",
   "specs/005-offline-sync/contracts/sync.openapi.yaml",
+  "specs/006-reports-exports/contracts/exports.openapi.yaml",
 ];
 
 interface DesignOperation {

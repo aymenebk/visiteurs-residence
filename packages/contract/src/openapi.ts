@@ -120,6 +120,7 @@ export function buildOpenApi(): Json {
       { name: "003", description: "Monitoring, search & history" },
       { name: "004", description: "Account administration & contacts" },
       { name: "005", description: "Offline sync" },
+      { name: "006", description: "Exports of search results" },
     ],
     paths,
     components: {

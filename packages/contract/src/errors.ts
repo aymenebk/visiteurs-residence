@@ -45,6 +45,9 @@ export const ERROR_CODES = [
   // 005
   "GUARD_INACTIVE", // quarantine reason: the author exists but is deactivated (batch 2 Q6)
   "QUARANTINED_ITEM_NOT_FOUND",
+  // 006
+  "EXPORT_NOT_FOUND", // also after the file expired
+  "EXPORT_QUEUE_FULL", // 3 jobs already queued or running
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

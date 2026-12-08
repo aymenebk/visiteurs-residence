@@ -90,6 +90,9 @@ export const fr = {
   "error.PHONE_INVALID": "Numéro de téléphone invalide.",
   "error.GUARD_INACTIVE": "Opération refusée : le compte du gardien est désactivé.",
   "error.QUARANTINED_ITEM_NOT_FOUND": "Élément en quarantaine introuvable.",
+  "error.EXPORT_NOT_FOUND": "Export introuvable ou expiré.",
+  "error.EXPORT_QUEUE_FULL":
+    "Trop d'exports en cours (3 au maximum). Réessayez quand l'un d'eux est terminé.",
   "error.NETWORK_UNREACHABLE": "Serveur injoignable. Vérifiez la connexion.",
 } as const;
 
