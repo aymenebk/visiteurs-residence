@@ -26,7 +26,7 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 
 ## Before freeze
 
-- [ ] T002 [P] @Elhassane — Migrations: `pg_trgm` + indexes, `review_items` + triggers on 002 tables, `file_deletion_outbox`, `monitoring_version` sequence + triggers, `*_photo_deleted` columns and updated CHECKs, `idempotency_records.resource_id`, in `backend/src/db/` · deps: 002:T002
+- [X] T002 [P] @Elhassane — Migrations: `pg_trgm` + indexes, `review_items` + triggers on 002 tables, `file_deletion_outbox`, `monitoring_version` sequence + triggers, `*_photo_deleted` columns and updated CHECKs, `idempotency_records.resource_id`, in `backend/src/db/` · deps: 002:T002
 - [ ] T003 [P] @Elhassane — 12-month dataset generator for performance tests in `backend/scripts/generate-dataset.ts` · deps: T002
 - [ ] T004 [P] [US3] @Elhassane — Signed URL module (HMAC, 10 min) and thumbnail generation with `sharp` cached in the `PhotoStore`, in `backend/src/photos/signing.ts`, `thumbnails.ts` + unit tests · deps: 002:T003
 - [X] T005 [P] [US1] [US2] [US3] @Samer — Dashboard, present list, search and vehicle history screens with fake data in `apps/supervisor/app/` · deps: 001:T009, 001:T012
