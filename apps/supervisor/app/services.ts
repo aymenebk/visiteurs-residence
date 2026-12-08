@@ -8,6 +8,8 @@ import {
 export type SupervisorApi = ReturnType<typeof createApiClient>;
 
 export interface Services {
+  /** Server root, no `/v1`: export download links are relative to it. */
+  baseUrl: string;
   session: SessionStore;
   api: SupervisorApi;
 }
@@ -19,5 +21,9 @@ export interface Services {
 export function createServices(): Services {
   const { baseUrl } = resolveApiConfig();
   const session = createSessionStore();
-  return { session, api: createApiClient({ baseUrl, getToken: () => session.getToken() }) };
+  return {
+    baseUrl,
+    session,
+    api: createApiClient({ baseUrl, getToken: () => session.getToken() }),
+  };
 }

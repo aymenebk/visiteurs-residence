@@ -4,34 +4,11 @@
 // `ExportsSource`, so the contract mock (006:T008) or the backend replaces the fake without
 // touching them. A fake job takes about 3 s and its progress is computed from the clock, so tests
 // drive it with a controllable `now`.
+import type { ExportDownload, ExportJob, ExportSearch } from "@visiteurs/contract";
 import { fakeProblem } from "./monitoring";
 
+export type { ExportDownload, ExportJob, ExportSearch };
 export type ExportFormat = "csv" | "pdf";
-
-/** Open enum (research 002 D-8): other statuses may appear later. */
-export type ExportStatus = "queued" | "running" | "done" | "failed" | "cancelled" | (string & {});
-
-export interface ExportDownload {
-  url: string;
-  fileName: string;
-  expiresAt: string;
-  bytes: number;
-}
-
-export interface ExportJob {
-  id: string;
-  format: ExportFormat;
-  status: ExportStatus;
-  totalRows: number | null;
-  doneRows: number;
-  createdAt: string;
-  expiresAt: string | null;
-  error?: string | null;
-  download: ExportDownload | null;
-}
-
-/** 003's `VisitSearch` without cursor and limit; the export carries exactly these filters. */
-export type ExportSearch = Record<string, unknown>;
 
 export interface ExportsSource {
   /** Queues an export of the visits matched by `search`. `EXPORT_QUEUE_FULL` (409) at 3 active jobs. */
@@ -42,7 +19,7 @@ export interface ExportsSource {
   remove: (exportId: string) => Promise<void>;
 }
 
-/** Jobs queued or running at once, at most (draft: `EXPORT_QUEUE_FULL`). */
+/** Jobs queued or running at once, at most (`EXPORT_QUEUE_FULL` beyond). */
 export const MAX_ACTIVE_EXPORTS = 3;
 const QUEUED_MS = 500;
 const RUNNING_MS = 2500;

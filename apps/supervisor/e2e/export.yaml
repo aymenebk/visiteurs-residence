@@ -1,0 +1,48 @@
+# 006 US1: export the results of a search as CSV, watch the progress, download and share.
+# Needs the rich mock (`npm run mock:rich`); a job takes about 3 s on the mock's clock.
+appId: dz.residence.gestionvisiteurs
+name: Export
+env:
+  MOCK_URL: http://localhost:4010
+  API: mock
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: Responsable01
+- extendedWaitUntil:
+    visible:
+      id: supervisor-dashboard
+    timeout: 15000
+- tapOn:
+    id: open-search
+- tapOn:
+    id: search-plate
+- inputText: 1234567
+- hideKeyboard
+- tapOn:
+    id: search-run
+- assertVisible:
+    id: search-total
+- tapOn:
+    id: search-export
+- assertVisible:
+    id: exports-screen
+- assertVisible:
+    id: exports-excel-help
+- tapOn:
+    id: export-create
+- assertVisible: "En attente|En cours.*"
+- extendedWaitUntil:
+    visible: "Prêt.*"
+    timeout: 20000
+# The share sheet is the phone's own: the flow only checks that it opens.
+- tapOn: "Télécharger et partager"
+- extendedWaitUntil:
+    notVisible:
+      id: exports-error
+    timeout: 5000
+- pressKey: back
+- assertVisible:
+    id: exports-screen

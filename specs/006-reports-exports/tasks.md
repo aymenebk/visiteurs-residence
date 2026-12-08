@@ -51,7 +51,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 
 ### Samer — Gestion Visiteurs
 
-- [ ] T013 [US1] @Samer — Export from the search screen wired to the mock: create, progress, cancel, download, share · deps: T005, T006, T008
+- [X] T013 [US1] @Samer — Export from the search screen wired to the mock: create, progress, cancel, download, share · deps: T005, T006, T008
 - [ ] T014 [US1] @Samer — Jest + Maestro `export` flow on the mock · deps: T013
 
 **Checkpoint CP2**: T012 green →
