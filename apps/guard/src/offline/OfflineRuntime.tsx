@@ -5,7 +5,8 @@
 // online-only, as before.
 import NetInfo from "@react-native-community/netinfo";
 import * as SQLite from "expo-sqlite";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AppState } from "react-native";
 
 import { OfflineKnowledge } from "./cache/knowledge";
 import { OfflineCache } from "./cache/snapshots";
@@ -14,16 +15,26 @@ import { createFilePhotoStore } from "./capture/photoStore";
 import { createExpoSqliteDriver } from "./db/expoSqliteDriver";
 import { migrate } from "./db/migrations";
 import { OfflineQueue } from "./db/queue";
+import { useSession } from "../session/SessionContext";
+import { SyncEngine } from "./sync/engine";
+import { createSyncScheduler } from "./sync/scheduler";
 import { OfflineModeProvider, ONLINE_ONLY, type OfflineMode } from "./OfflineContext";
 
 const DATABASE = "offline.db";
 
 export function OfflineRuntime({ children }: { children: ReactNode }) {
+  const { authenticated, status } = useSession();
   const [offline, setOffline] = useState(false);
-  const [parts, setParts] = useState<Pick<OfflineMode, "capture" | "knowledge">>({
+  const [parts, setParts] = useState<Pick<OfflineMode, "capture" | "knowledge" | "sync">>({
     capture: null,
     knowledge: null,
+    sync: null,
   });
+  // The engine runs requests with whichever session is current, without being rebuilt.
+  const authRef = useRef(authenticated);
+  authRef.current = authenticated;
+  const offlineRef = useRef(offline);
+  offlineRef.current = offline;
 
   // Offline = NetInfo says there is no connection, or no internet behind it (Wi-Fi without access).
   useEffect(() => {
@@ -40,10 +51,14 @@ export function OfflineRuntime({ children }: { children: ReactNode }) {
       const driver = createExpoSqliteDriver(db);
       await migrate(driver);
       const queue = new OfflineQueue(driver);
+      const photos = createFilePhotoStore();
+      const sync = new SyncEngine({ queue, photos, run: (request) => authRef.current(request) });
+      await sync.recover(); // items left « sending » by a crash go back to pending
       if (cancelled) return;
       setParts({
-        capture: new OfflineCapture(queue, createFilePhotoStore()),
+        capture: new OfflineCapture(queue, photos),
         knowledge: new OfflineKnowledge(new OfflineCache(driver), queue),
+        sync,
       });
     })().catch(() => {
       // The database could not be opened: the flows stay online-only rather than crash the app.
@@ -52,6 +67,34 @@ export function OfflineRuntime({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  // The sync triggers (research D-2): a 30 s timer, the network coming back, the app in the
+  // foreground. Only while a guard is signed in: without a session the server would refuse.
+  const { sync } = parts;
+  const signedIn = status === "signedIn";
+  const wasOffline = useRef(false);
+  const schedulerRef = useRef<ReturnType<typeof createSyncScheduler> | null>(null);
+  useEffect(() => {
+    if (!sync || !signedIn) return;
+    const scheduler = createSyncScheduler({
+      sync: (options) => sync.sync(options),
+      isOnline: () => !offlineRef.current,
+    });
+    schedulerRef.current = scheduler;
+    scheduler.start();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") scheduler.notifyForeground();
+    });
+    return () => {
+      subscription.remove();
+      scheduler.stop();
+      schedulerRef.current = null;
+    };
+  }, [sync, signedIn]);
+  useEffect(() => {
+    if (wasOffline.current && !offline) schedulerRef.current?.notifyReconnected();
+    wasOffline.current = offline;
+  }, [offline]);
 
   const value = useMemo<OfflineMode>(
     () => (parts.capture ? { offline, ...parts } : ONLINE_ONLY),

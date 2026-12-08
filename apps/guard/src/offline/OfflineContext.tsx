@@ -5,15 +5,23 @@ import { createContext, useContext } from "react";
 
 import type { OfflineKnowledge } from "./cache/knowledge";
 import type { OfflineCapture } from "./capture/capture";
+import type { SyncEngine } from "./sync/engine";
 
 export interface OfflineMode {
   /** NetInfo reports no connection: new items go to the queue instead of the server. */
   offline: boolean;
   capture: OfflineCapture | null;
   knowledge: OfflineKnowledge | null;
+  /** Sends the queue to the server (005:T017); the header and the background task use it. */
+  sync: SyncEngine | null;
 }
 
-export const ONLINE_ONLY: OfflineMode = { offline: false, capture: null, knowledge: null };
+export const ONLINE_ONLY: OfflineMode = {
+  offline: false,
+  capture: null,
+  knowledge: null,
+  sync: null,
+};
 
 const OfflineContext = createContext<OfflineMode>(ONLINE_ONLY);
 

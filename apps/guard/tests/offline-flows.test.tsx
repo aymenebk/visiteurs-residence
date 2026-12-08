@@ -91,6 +91,7 @@ function renderWithOffline(offline: boolean, mock: Mock, children: React.ReactNo
     offline,
     capture: new OfflineCapture(queue, photos),
     knowledge: new OfflineKnowledge(cache, queue),
+    sync: null,
   };
   return render(
     <SessionProvider store={mock.store} api={mock.api}>
