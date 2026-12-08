@@ -13,7 +13,13 @@ describe.skipIf(!hasTestDatabase)("003 schema", () => {
   const rows = async <T>(query: ReturnType<typeof sql>) => (await q(query)).rows as T[];
   const first = async <T>(query: ReturnType<typeof sql>) => (await rows<T>(query))[0] as T;
   const version = async () =>
-    Number((await first<{ v: string }>(sql`SELECT last_value AS v FROM monitoring_version`)).v);
+    Number(
+      (
+        await first<{ v: string }>(
+          sql`SELECT (CASE WHEN is_called THEN last_value ELSE 0 END) AS v FROM monitoring_version`,
+        )
+      ).v,
+    );
   const reviewTypes = async () =>
     (await rows<{ type: string }>(sql`SELECT type FROM review_items ORDER BY type`)).map(
       (r) => r.type,
