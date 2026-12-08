@@ -1,11 +1,14 @@
 import { AppShell } from "../src/AppShell";
+import { OfflineRuntime } from "../src/offline/OfflineRuntime";
 import { AppSessionProvider } from "../src/session/AppSessionProvider";
 
 // Root: guard session (T032/T033), then French texts, theme and navigation.
 export default function RootLayout() {
   return (
     <AppSessionProvider>
-      <AppShell />
+      <OfflineRuntime>
+        <AppShell />
+      </OfflineRuntime>
     </AppSessionProvider>
   );
 }

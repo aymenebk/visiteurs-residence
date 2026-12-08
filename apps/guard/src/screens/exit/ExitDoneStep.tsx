@@ -26,7 +26,17 @@ export function ExitDoneStep({ flow, onHome }: { flow: ExitFlow; onHome: () => v
         justifyContent: "center",
       }}
     >
-      {result.kind === "closed" ? (
+      {result.kind === "queued" ? (
+        <>
+          <Text testID="exit-done-queued" style={[text, title]}>
+            {t("guard.exit.doneOffline")}
+          </Text>
+          <Text testID="exit-done-detail" style={text}>
+            {result.plate}
+          </Text>
+          <Text style={muted}>{t("guard.exit.doneOfflineHint")}</Text>
+        </>
+      ) : result.kind === "closed" ? (
         <>
           <Text style={[text, title]}>{t("guard.exit.done")}</Text>
           <Text testID="exit-done-detail" style={text}>

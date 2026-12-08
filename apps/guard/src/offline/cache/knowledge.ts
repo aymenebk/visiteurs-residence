@@ -20,6 +20,13 @@ export interface PlateKnowledge {
   dataFrom: number | null;
   /** The answer also depends on items still waiting in the queue. */
   includesQueuedItems: boolean;
+  /** The entry still in the queue that makes the phone believe the vehicle is inside, if any. */
+  queuedEntry: {
+    idempotencyKey: string;
+    capturedAt: string;
+    bloc: number;
+    apartment: number;
+  } | null;
 }
 
 export class OfflineKnowledge {
@@ -47,6 +54,7 @@ export class OfflineKnowledge {
 
     // Items captured here and not yet applied by the server, in the order they will be sent.
     let includesQueuedItems = false;
+    let queuedEntry: PlateKnowledge["queuedEntry"] = null;
     const waiting = [
       ...(await this.queue.list("pending")),
       ...(await this.queue.list("sending")),
@@ -59,10 +67,17 @@ export class OfflineKnowledge {
       if (item.kind === "entry" && "bloc" in item.payload) {
         alreadyPresent = true;
         openVisit = null; // the visit exists only in the queue
+        queuedEntry = {
+          idempotencyKey: item.idempotencyKey,
+          capturedAt: item.capturedAt,
+          bloc: item.payload.bloc,
+          apartment: item.payload.apartment,
+        };
         lastDestination = { bloc: item.payload.bloc, apartment: item.payload.apartment };
       } else if (item.kind === "exit") {
         alreadyPresent = false;
         openVisit = null;
+        queuedEntry = null;
       }
     }
 
@@ -74,6 +89,7 @@ export class OfflineKnowledge {
       history: record?.history ?? [],
       dataFrom: times.length > 0 ? Math.min(...times) : null,
       includesQueuedItems,
+      queuedEntry,
     };
   }
 }
