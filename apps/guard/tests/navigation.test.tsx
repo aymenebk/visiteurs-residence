@@ -6,6 +6,7 @@ import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-li
 
 import SignedInLayout from "../app/(home)/_layout";
 import HomeRoute from "../app/(home)/home";
+import FirstLoginRoute from "../app/first-login/index";
 import Index from "../app/index";
 import LoginRoute from "../app/login/index";
 import { AppShell } from "../src/AppShell";
@@ -39,6 +40,7 @@ function setup(token: string | null) {
     "login/index": LoginRoute,
     "(home)/_layout": SignedInLayout,
     "(home)/home": HomeRoute,
+    "first-login/index": FirstLoginRoute,
   };
   return { routes, api, store };
 }
@@ -95,5 +97,33 @@ describe("guard navigation", () => {
       ),
     );
     expect(screen).toHavePathname("/login");
+  });
+
+  it("sends a guard who must change the password to first-login at login (004:T007)", async () => {
+    const { routes, api } = setup(null);
+    (api.guardLogin as jest.Mock).mockResolvedValueOnce({
+      ...session,
+      mustChangePassword: true,
+      token: "t1",
+    });
+    await renderRouter(routes, { initialUrl: "/login" });
+    await waitFor(() => screen.getByTestId("identifier-input"));
+    await fireEvent.changeText(screen.getByTestId("identifier-input"), "gnew");
+    await fireEvent.changeText(screen.getByTestId("password-input"), "Initial01");
+    await fireEvent.press(screen.getByTestId("login-button"));
+    await waitFor(() => expect(screen).toHavePathname("/first-login"));
+    expect(screen.getByTestId("guard-first-login")).toBeOnTheScreen();
+  });
+
+  it("restores a restricted session on first-login, not on home (004:T007)", async () => {
+    const { routes, api } = setup("t0");
+    (api.getSession as jest.Mock).mockResolvedValue({ ...session, mustChangePassword: true });
+    await renderRouter(routes, { initialUrl: "/" });
+    await waitFor(() => expect(screen).toHavePathname("/first-login"));
+  });
+
+  it("does not show first-login to a guard who may use the app (004:T007)", async () => {
+    await renderRouter(setup("t0").routes, { initialUrl: "/first-login" });
+    await waitFor(() => expect(screen).toHavePathname("/home"));
   });
 });
