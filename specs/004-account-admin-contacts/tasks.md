@@ -29,7 +29,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 - [X] T004 [P] [US4] @Samer — `mobile-core` PasswordChangeForm + PasswordRulesHint (temporary local rule copy) in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
 - [X] T005 [P] [US1] [US2] [US3] [US5] @Samer — Admin screens with fake data: guards list/detail and actions, contacts list/edit, in `apps/supervisor/app/admin/` · deps: 001:T009, 001:T012
 - [X] T006 [P] @Aymene — First-login screen layout using PasswordChangeForm (fake API) in `apps/guard/app/first-login/` · deps: T004, 001:T008
-- [ ] T007 @Aymene — Route to first-login on `mustChangePassword` or `403 PASSWORD_CHANGE_REQUIRED` in `apps/guard/app/_layout.tsx` · deps: T006, 001:T033
+- [X] T007 @Aymene — Route to first-login on `mustChangePassword` or `403 PASSWORD_CHANGE_REQUIRED` in `apps/guard/app/_layout.tsx` · deps: T006, 001:T033
 
 ---
 
