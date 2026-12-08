@@ -25,7 +25,7 @@ export async function resetTestDb(handle: DbHandle): Promise<void> {
   await handle.db.execute(sql`
     SET session_replication_role = replica;
     TRUNCATE audit_log, sessions, guard_login_attempts, supervisor_login_throttle, supervisor,
-      quarantined_items, idempotency_records, calls, exit_without_entry_events, visits, photos,
+      file_deletion_outbox, review_items, quarantined_items, idempotency_records, calls, exit_without_entry_events, visits, photos,
       vehicles, guards
       RESTART IDENTITY CASCADE;
     UPDATE blocs SET representative_name = NULL, representative_phone = NULL;
