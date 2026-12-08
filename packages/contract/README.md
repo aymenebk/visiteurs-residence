@@ -1,7 +1,7 @@
 # @visiteurs/contract
 
 The shared API contract (research 001 PWD-3): the single TypeScript source used by the backend and
-both apps. **Batch 1 (features 001 + 002) is frozen as version 1.0.0.** Any change needs the
+both apps. **Batch 1 (001 + 002) is frozen as 1.0.0; batch 2 (003 + 004 + 005) as 1.1.0.** Any change needs the
 agreement of all three developers (CODEOWNERS) and must be additive.
 
 ## What is in it
@@ -10,10 +10,13 @@ agreement of all three developers (CODEOWNERS) and must be additive.
 |---|---|
 | `src/auth.ts` | 001 schemas: guard and supervisor login, `SessionInfo`, `LoginResponse` |
 | `src/visits.ts`, `src/blocs.ts`, `src/calls.ts` | 002 schemas: lookup, entry, exit, present list, Blocs, calls, `Quarantined` |
+| `src/monitoring.ts` | 003 schemas: dashboard summary, search, vehicle history with photo links, review items |
+| `src/admin.ts` | 004 schemas: `passwordPolicy`, guard accounts, own password change, Bloc update, `normalizePhone` |
+| `src/quarantine.ts` | 005 schema: quarantined item detail (002's endpoints are reused unchanged) |
 | `src/plates.ts` | `normalizePlate`, `isStandardPlate` — tested against every row of `specs/002-vehicle-entry-exit/contracts/plate-cases.md` |
 | `src/errors.ts` | `Problem` (RFC 9457) and the error codes |
 | `src/routes.ts` | the route table: operationId, method, path, roles, request, responses |
-| `src/permissions.ts` | deny-by-default permission table derived from the routes; `isAllowed()` |
+| `src/permissions.ts` | deny-by-default permission table derived from the routes; `isAllowed()`, `findRoute()`, `isAllowedWhenRestricted()`, `toFastifyPath()` / `fromFastifyPath()` |
 | `src/client.ts` | typed `fetch` client: `createApiClient({ baseUrl, getToken })` |
 | `src/openapi.ts` → `openapi.json` | the generated OpenAPI 3.1 document (`npm run openapi:generate -w packages/contract`) |
 
@@ -66,6 +69,13 @@ Tests that need the mock's clock or revoke controls are skipped with `--target=r
 covers those cases in its own integration tests.
 
 ## Conventions
+
+- Paths write parameters as `{name}` (`/vehicles/{vehicleId}`); Fastify uses `:name`. Register
+  routes with `toFastifyPath(route.path)` and look them up with `findRoute(method, url)`, which
+  accepts both forms, so the role check also covers routes with parameters.
+- `signed-url` routes (photo files) take no bearer token: the handler checks the signature.
+- `allowedWhenRestricted` routes stay reachable while `mustChangePassword` restricts a session
+  (004): session, logout, own password change.
 
 - **Response enums are open** (`Problem.code`, `role`, `status`…): unknown values must be handled as
   a generic case, so later features can add values without breaking older apps.

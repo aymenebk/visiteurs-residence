@@ -20,7 +20,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — **Batch 2** (with 003:T001, 005:T001) — Freeze `contracts/admin.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/{admin,password}.ts` (`passwordPolicy`), `allowedWhenRestricted` column in `permissions.ts`, new error codes → next contract minor version (merge order) · deps: 002:T001 · review: all three
+- [X] T001 @Elhassane — **Batch 2** (with 003:T001, 005:T001) — Freeze `contracts/admin.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/{admin,password}.ts` (`passwordPolicy`), `allowedWhenRestricted` column in `permissions.ts`, new error codes → next contract minor version (merge order) · deps: 002:T001 · review: all three
 
 ## Before freeze
 

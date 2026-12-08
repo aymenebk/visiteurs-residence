@@ -27,6 +27,24 @@ export const ERROR_CODES = [
   "IDEMPOTENCY_KEY_REUSED",
   "ATTRIBUTION_REJECTED",
   "EXIT_BEFORE_ENTRY", // quarantine reason only (offline exit earlier than the entry)
+  // 003
+  "VISIT_NOT_FOUND",
+  "PHOTO_NOT_FOUND",
+  "REVIEW_ITEM_NOT_FOUND",
+  "SIGNATURE_INVALID",
+  "SEARCH_INVALID",
+  // 004
+  "PASSWORD_CHANGE_REQUIRED",
+  "PASSWORD_POLICY",
+  "CURRENT_PASSWORD_WRONG",
+  "PASSWORD_UNCHANGED",
+  "IDENTIFIER_TAKEN",
+  "ACTIVE_GUARD_LIMIT",
+  "GUARD_NOT_FOUND",
+  "PHONE_INVALID",
+  // 005
+  "GUARD_INACTIVE", // quarantine reason: the author exists but is deactivated (batch 2 Q6)
+  "QUARANTINED_ITEM_NOT_FOUND",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

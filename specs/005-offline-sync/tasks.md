@@ -20,7 +20,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — **Batch 2** (with 003:T001, 004:T001; uses 003's review types from the same batch) — Freeze `contracts/sync.md`; add `packages/contract/src/quarantine.ts`, reasons `ATTRIBUTION_REJECTED` / `GUARD_INACTIVE`, `QUARANTINED_ITEM_NOT_FOUND`, permission row; CI check failing if `visits.ts` changes → next contract minor version (merge order) · deps: 002:T001 · review: all three
+- [X] T001 @Elhassane — **Batch 2** (with 003:T001, 004:T001; uses 003's review types from the same batch) — Freeze `contracts/sync.md`; add `packages/contract/src/quarantine.ts`, reasons `ATTRIBUTION_REJECTED` / `GUARD_INACTIVE`, `QUARANTINED_ITEM_NOT_FOUND`, permission row; CI check failing if `visits.ts` changes → next contract minor version (merge order) · deps: 002:T001 · review: all three
 
 ## Before freeze
 

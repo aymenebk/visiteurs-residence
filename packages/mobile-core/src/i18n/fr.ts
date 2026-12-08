@@ -74,6 +74,22 @@ export const fr = {
   "error.ATTRIBUTION_REJECTED":
     "Opération refusée : elle doit être enregistrée par le gardien connecté.",
   "error.EXIT_BEFORE_ENTRY": "L'heure de sortie est antérieure à l'entrée.",
+  "error.VISIT_NOT_FOUND": "Visite introuvable.",
+  "error.PHOTO_NOT_FOUND": "Photo introuvable.",
+  "error.REVIEW_ITEM_NOT_FOUND": "Élément à vérifier introuvable.",
+  "error.SIGNATURE_INVALID": "Lien expiré ou invalide. Rechargez la page.",
+  "error.SEARCH_INVALID": "Critères de recherche invalides.",
+  "error.PASSWORD_CHANGE_REQUIRED": "Vous devez changer votre mot de passe pour continuer.",
+  "error.PASSWORD_POLICY":
+    "Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.",
+  "error.CURRENT_PASSWORD_WRONG": "Mot de passe actuel incorrect.",
+  "error.PASSWORD_UNCHANGED": "Le nouveau mot de passe doit être différent de l'actuel.",
+  "error.IDENTIFIER_TAKEN": "Cet identifiant est déjà utilisé.",
+  "error.ACTIVE_GUARD_LIMIT": "Limite atteinte : 10 gardiens actifs au maximum.",
+  "error.GUARD_NOT_FOUND": "Gardien introuvable.",
+  "error.PHONE_INVALID": "Numéro de téléphone invalide.",
+  "error.GUARD_INACTIVE": "Opération refusée : le compte du gardien est désactivé.",
+  "error.QUARANTINED_ITEM_NOT_FOUND": "Élément en quarantaine introuvable.",
   "error.NETWORK_UNREACHABLE": "Serveur injoignable. Vérifiez la connexion.",
 } as const;
 
