@@ -56,17 +56,33 @@ interface IdempotencyRecord extends StoredAnswer {
   hash: string;
 }
 
-/** Bloc representatives in the mock: Bloc 05 has one, the others show « aucun numéro ». */
-const MOCK_REPRESENTATIVES: Record<number, { name: string; phone: string }> = {
-  5: { name: "Représentant Bloc 05", phone: "0550000005" },
-};
+/** Plate whose offline items are always quarantined by the mock (005:T011), to test the queue. */
+export const SYNC_QUARANTINE_PLATE = "0000000.000.00";
+
+/** An offline item kept for the Responsable (005 `GET /quarantined-items/{id}`). */
+export interface QuarantinedRow {
+  id: string;
+  kind: "entry" | "exit";
+  reason: string;
+  /** The original request as the phone sent it. */
+  payload: Record<string, unknown>;
+  /** Author named by the phone; null when that guard is unknown. */
+  madeById: string | null;
+  submittedById: string;
+  capturedAt: string;
+  receivedAt: number;
+  /** Server clock minus phone clock at send time, in seconds (005 research D-3). */
+  clockOffsetSeconds: number;
+  hasPhoto: boolean;
+  reviewItemId: string;
+}
 
 export class VisitsData {
   vehicles = new Map<string, VehicleRow>(); // by normalized plate
   visits: VisitRow[] = [];
   exitWithoutEntry: { id: string; vehicleId: string; at: number; guardId: string }[] = [];
   calls: { id: string; bloc: number; guardId: string; at: number }[] = [];
-  quarantined: { id: string; kind: string; reason: string }[] = [];
+  quarantined: QuarantinedRow[] = [];
   idempotency = new Map<string, IdempotencyRecord>();
 
   /**
@@ -138,6 +154,7 @@ class RuleViolation extends Error {
       | "NO_OPEN_VISIT"
       | "PLATE_NONSTANDARD_UNCONFIRMED"
       | "ATTRIBUTION_REJECTED"
+      | "GUARD_INACTIVE"
       | "EXIT_BEFORE_ENTRY",
     readonly openVisit?: VisitRow,
   ) {
@@ -263,6 +280,9 @@ export function registerVisitRoutes(app: FastifyInstance, state: MockState): Vis
 
   function registerEntry(item: EntryRequest, authorId: string, hasPhoto: boolean): StoredAnswer {
     const { plate, nonStandard } = checkPlate(item.plate, item.plateNonStandardConfirmed);
+    if (item.capturedOffline && plate === SYNC_QUARANTINE_PLATE) {
+      throw new RuleViolation("EXIT_BEFORE_ENTRY");
+    }
     const open = data.vehicles.get(plate) && data.openVisitOf(data.vehicles.get(plate)!.id);
     if (open) {
       if (!item.closePreviousOpenVisit) throw new RuleViolation("VISIT_ALREADY_OPEN", open);
@@ -305,6 +325,9 @@ export function registerVisitRoutes(app: FastifyInstance, state: MockState): Vis
 
   function registerExit(item: ExitRequest, authorId: string, hasPhoto: boolean): StoredAnswer {
     const { plate, nonStandard } = checkPlate(item.plate, item.plateNonStandardConfirmed);
+    if (item.capturedOffline && plate === SYNC_QUARANTINE_PLATE) {
+      throw new RuleViolation("EXIT_BEFORE_ENTRY");
+    }
     const known = data.vehicles.get(plate);
     const open = known ? data.openVisitOf(known.id) : undefined;
     if (open) {
@@ -396,9 +419,11 @@ export function registerVisitRoutes(app: FastifyInstance, state: MockState): Vis
     let answer: StoredAnswer;
     try {
       if (authorId !== sessionGuardId) {
-        // 005 adds the device–guard rules; until then only an existing, active guard qualifies.
+        // Offline attribution (sync.md): an unknown author is ATTRIBUTION_REJECTED, a deactivated
+        // one GUARD_INACTIVE; both end in quarantine. (The 30-day device rule is backend-only.)
         const author = state.guardById(authorId);
-        if (!author?.active) throw new RuleViolation("ATTRIBUTION_REJECTED");
+        if (!author) throw new RuleViolation("ATTRIBUTION_REJECTED");
+        if (!author.active) throw new RuleViolation("GUARD_INACTIVE");
       }
       answer =
         kind === "entry"
@@ -416,7 +441,21 @@ export function registerVisitRoutes(app: FastifyInstance, state: MockState): Vis
       }
       // Offline: kept for the Responsable instead of refused (consumed by 005).
       const quarantineId = randomUUID();
-      data.quarantined.push({ id: quarantineId, kind, reason: error.code });
+      const receivedAt = state.now();
+      data.quarantined.push({
+        id: quarantineId,
+        kind,
+        reason: error.code,
+        payload: item,
+        madeById: state.guardById(authorId) ? authorId : null,
+        submittedById: sessionGuardId,
+        capturedAt: item.capturedAt,
+        receivedAt,
+        // Device clock at send time vs the mock clock (drift check, research D-3).
+        clockOffsetSeconds: Math.round((receivedAt - Date.parse(item.sentAt)) / 1000),
+        hasPhoto: parts.photo !== undefined,
+        reviewItemId: randomUUID(),
+      });
       answer = {
         status: 202,
         response: { status: "quarantined", quarantineId, reason: error.code },
@@ -468,7 +507,7 @@ export function registerVisitRoutes(app: FastifyInstance, state: MockState): Vis
 
   app.get(`/v1${routes.listBlocs.path}`, (_request, reply) => {
     const list = Array.from({ length: 11 }, (_, i) => {
-      const rep = MOCK_REPRESENTATIVES[i + 1];
+      const rep = state.representatives.get(i + 1);
       return {
         number: i + 1,
         representativeName: rep?.name ?? null,

@@ -1,3 +1,4 @@
+import { NetworkError } from "@visiteurs/contract";
 import { AdminError } from "../fake/admin";
 import type { AppMessageKey } from "../i18n";
 
@@ -7,6 +8,8 @@ const KEYS = {
   GUARD_NOT_FOUND: "admin.error.GUARD_NOT_FOUND",
   PASSWORD_POLICY: "admin.error.PASSWORD_POLICY",
   PHONE_INVALID: "admin.error.PHONE_INVALID",
+  CURRENT_PASSWORD_WRONG: "error.CURRENT_PASSWORD_WRONG",
+  PASSWORD_UNCHANGED: "error.PASSWORD_UNCHANGED",
   VALIDATION_FAILED: "admin.error.VALIDATION_FAILED",
 } as const satisfies Record<AdminError["code"], AppMessageKey>;
 
@@ -16,5 +19,6 @@ const KEYS = {
  */
 export function adminErrorKey(error: unknown): AppMessageKey {
   if (error instanceof AdminError) return KEYS[error.code];
+  if (error instanceof NetworkError) return "error.NETWORK_UNREACHABLE";
   return "error.generic";
 }

@@ -35,9 +35,9 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ## CP1 — Contract frozen, mock and suite green
 
-- [ ] T008 @Samer — Contract tests for the 8 endpoints + restricted-session behaviour in `packages/contract/tests/contract/admin.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T009 [P] @Samer — Mock extension: `g01`–`g09`, `gnew` (`Initial01`), 10-active limit, restricted sessions, Bloc 07 without representative, in `packages/contract/mock/admin.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T010 @Samer — Replace the local rule copy with `passwordPolicy` from the contract in `packages/mobile-core/src/ui/` · deps: T001, T004 · review: Aymene
+- [X] T008 @Samer — Contract tests for the 8 endpoints + restricted-session behaviour in `packages/contract/tests/contract/admin.contract.test.ts` · deps: T001, 001:T018 · review: Elhassane (+ all three, `packages/contract`)
+- [X] T009 [P] @Samer — Mock extension: `g01`–`g09`, `gnew` (`Initial01`), 10-active limit, restricted sessions, Bloc 07 without representative, in `packages/contract/mock/admin.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
+- [X] T010 @Samer — Replace the local rule copy with `passwordPolicy` from the contract in `packages/mobile-core/src/ui/` · deps: T001, T004 · review: Aymene
 
 **Checkpoint CP1**: T008 green on the mock.
 
@@ -62,9 +62,9 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ### Samer — Gestion Visiteurs
 
-- [ ] T020 [US1] [US3] [US5] @Samer — Guards admin wired to the mock: list with active count/limit and lock state, create, reset, deactivate (warning on last active guard), reactivate, unlock, in `apps/supervisor/app/admin/guards/` · deps: T005, T009, T010
-- [ ] T021 [US2] @Samer — Contacts wired to the mock, Bloc without representative shown, in `apps/supervisor/app/admin/blocs/` · deps: T005, T009
-- [ ] T022 [US4] @Samer — Own password change in `apps/supervisor/app/admin/account/` · deps: T009, T010
+- [X] T020 [US1] [US3] [US5] @Samer — Guards admin wired to the mock: list with active count/limit and lock state, create, reset, deactivate (warning on last active guard), reactivate, unlock, in `apps/supervisor/app/admin/guards/` · deps: T005, T009, T010
+- [X] T021 [US2] @Samer — Contacts wired to the mock, Bloc without representative shown, in `apps/supervisor/app/admin/blocs/` · deps: T005, T009
+- [X] T022 [US4] @Samer — Own password change in `apps/supervisor/app/admin/account/` · deps: T009, T010
 - [ ] T023 @Samer — Jest + Maestro `admin` flows on the mock · deps: T020, T021, T022
 
 **Checkpoint CP2**: T017 green →

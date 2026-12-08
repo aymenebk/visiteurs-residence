@@ -25,7 +25,7 @@ export function sessionInfo(state: MockState, session: MockSession): SessionInfo
     guard: guard ? { id: guard.id, identifier: guard.identifier } : null,
     expiresAt: new Date(session.expiresAt).toISOString(),
     idleTimeoutSeconds: session.role === "supervisor" ? state.config.supervisorIdleSeconds : null,
-    mustChangePassword: false,
+    mustChangePassword: guard?.mustChangePassword ?? false,
   };
 }
 

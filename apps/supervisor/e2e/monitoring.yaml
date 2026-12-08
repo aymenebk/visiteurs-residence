@@ -1,0 +1,71 @@
+# 003 US1–US4: dashboard figures, search, vehicle history with a deletion, « À vérifier ».
+# Needs the rich mock (`npm run mock:rich`): 60 days of history, a vehicle present for 30 h, flagged items.
+appId: dz.residence.gestionvisiteurs
+name: Monitoring
+env:
+  MOCK_URL: http://localhost:4010
+---
+- runFlow: subflows/start-signed-out.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PASSWORD: Responsable01
+- extendedWaitUntil:
+    visible:
+      id: supervisor-dashboard
+    timeout: 15000
+- assertVisible:
+    id: figure-present
+- assertVisible:
+    id: figure-review
+
+# Search by plate, open the vehicle, delete the oldest visit after confirming.
+- tapOn:
+    id: open-search
+- tapOn:
+    id: search-plate
+- inputText: 1234567
+- hideKeyboard
+- tapOn:
+    id: search-run
+- assertVisible:
+    id: search-total
+- tapOn:
+    text: "1234567.123.16"
+    index: 0
+- assertVisible:
+    id: vehicle-plate
+- scrollUntilVisible:
+    element:
+      id: vehicle-delete-all
+- tapOn:
+    text: "Supprimer ce passage"
+    index: 0
+- assertVisible: "Supprimer ce passage ?"
+- tapOn: "Annuler"
+- tapOn:
+    text: "Supprimer ce passage"
+    index: 0
+- tapOn: "Supprimer"
+- assertVisible:
+    id: vehicle-plate
+- back
+- back
+
+# « À vérifier »: open the first item, resolve it with a note.
+- tapOn:
+    id: open-review
+- assertVisible:
+    id: review-screen
+- tapOn:
+    text: "Passage sans photo"
+    index: 0
+- tapOn:
+    id: review-note
+- inputText: Vu avec le gardien
+- hideKeyboard
+- tapOn:
+    id: review-resolve
+- tapOn:
+    id: review-toggle
+- assertVisible: ".*Vu avec le gardien.*"

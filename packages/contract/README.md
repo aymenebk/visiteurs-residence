@@ -42,6 +42,7 @@ try {
 
 ```bash
 npm run mock          # http://localhost:4010/v1 — point the apps at it with --api=mock
+npm run mock:rich     # same, with the 60-day history and flagged items of 003 (supervisor app)
 ```
 
 Same contract and rules as the backend (lockout, throttling, sessions, idle logout), in memory.

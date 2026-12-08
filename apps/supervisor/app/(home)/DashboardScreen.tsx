@@ -12,6 +12,9 @@ export interface DashboardScreenProps {
   onOpenSearch?: () => void;
   onOpenGuards?: () => void;
   onOpenBlocs?: () => void;
+  onOpenAccount?: () => void;
+  onOpenReview?: () => void;
+  onOpenExports?: () => void;
   /** Manual logout (wired in App, 001:T038). */
   onLogout?: () => void;
 }
@@ -24,6 +27,9 @@ export function DashboardScreen({
   onOpenSearch,
   onOpenGuards,
   onOpenBlocs,
+  onOpenAccount,
+  onOpenReview,
+  onOpenExports,
   onLogout,
 }: DashboardScreenProps) {
   const theme = useTheme();
@@ -85,6 +91,18 @@ export function DashboardScreen({
         testID="open-search"
       />
       <Button
+        label={t("supervisor.dashboard.openReview")}
+        variant="secondary"
+        onPress={() => onOpenReview?.()}
+        testID="open-review"
+      />
+      <Button
+        label={t("supervisor.dashboard.openExports")}
+        variant="secondary"
+        onPress={() => onOpenExports?.()}
+        testID="open-exports"
+      />
+      <Button
         label={t("supervisor.dashboard.openGuards")}
         variant="secondary"
         onPress={() => onOpenGuards?.()}
@@ -95,6 +113,12 @@ export function DashboardScreen({
         variant="secondary"
         onPress={() => onOpenBlocs?.()}
         testID="open-blocs"
+      />
+      <Button
+        label={t("supervisor.dashboard.openAccount")}
+        variant="secondary"
+        onPress={() => onOpenAccount?.()}
+        testID="open-account"
       />
       <LogoutButton onPress={() => onLogout?.()} />
     </ScrollView>

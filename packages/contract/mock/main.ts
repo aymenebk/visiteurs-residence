@@ -3,7 +3,9 @@ import { createMockServer } from "./server";
 import { MOCK_ACCOUNTS } from "./state";
 
 const port = Number(process.env["PORT"] ?? 4010);
-const { app, state } = createMockServer();
+// `--rich` (npm run mock:rich): the 60-day history of feature 003 for the supervisor app.
+const richSeed = process.argv.includes("--rich") || process.env["MOCK_SEED"] === "rich";
+const { app, state } = createMockServer({ richSeed });
 await app.listen({ port, host: "0.0.0.0" });
 
 console.log(`Contract mock on http://localhost:${port}/v1 — scenarios:
@@ -13,4 +15,4 @@ console.log(`Contract mock on http://localhost:${port}/v1 — scenarios:
   supervisor / ${MOCK_ACCOUNTS.supervisorPassword}  idle timeout ${state.config.supervisorIdleSeconds} s
   plate 1234567.123.16          known, exited (3 past visits, last Bloc 05 / Apt 12)
   plate 7654321.456.16          inside (Bloc 09 / Apt 41)
-Controls: POST /v1/__mock/reset · /v1/__mock/clock?advance=N · /v1/__mock/revoke?guard=g01`);
+Controls: POST /v1/__mock/reset · /v1/__mock/clock?advance=N · /v1/__mock/revoke?guard=g01 · /v1/__mock/network?down=true`);

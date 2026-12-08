@@ -1,14 +1,18 @@
 // Stateful mock server (001:T019, research 001 PWD-6). Same contract, same rules as the backend,
 // so both apps can be built before the real backend exists. Feature modules register their routes:
-// mock/auth.ts (001), mock/visits.ts (002).
+// mock/auth.ts (001), mock/visits.ts (002), mock/monitoring.ts (003), mock/admin.ts (004),
+// mock/sync.ts (005).
 import multipart from "@fastify/multipart";
 import Fastify, { type FastifyInstance } from "fastify";
 
 import { findRoute } from "../src/permissions";
 import { BASE_PATH } from "../src/routes";
+import { registerAdminRoutes } from "./admin";
 import { authenticate, registerAuthRoutes } from "./auth";
 import { sendProblem } from "./problem";
 import { MockState, type MockConfig } from "./state";
+import { registerMonitoringRoutes } from "./monitoring";
+import { registerSyncRoutes } from "./sync";
 import { registerVisitRoutes, type VisitsData } from "./visits";
 import { PHOTO_MAX_BYTES } from "../src/visits";
 
@@ -36,6 +40,10 @@ export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
     if (!session) return reply;
     if (!route.roles.includes(session.role)) return sendProblem(reply, 403, "FORBIDDEN_ROLE");
     request.mockSession = session;
+    // 004: a session opened with mustChangePassword only reaches the own-password routes.
+    if (session.restricted && !route.allowedWhenRestricted) {
+      return sendProblem(reply, 403, "PASSWORD_CHANGE_REQUIRED");
+    }
   });
 
   // Malformed requests (e.g. invalid JSON) → 400 VALIDATION_FAILED; anything else → 500.
@@ -53,6 +61,9 @@ export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
 
   registerAuthRoutes(app, state);
   const visits = registerVisitRoutes(app, state);
+  registerAdminRoutes(app, state);
+  registerMonitoringRoutes(app, state, visits);
+  registerSyncRoutes(app, state, visits);
   registerControlRoutes(app, state);
   return { app, state, visits };
 }
@@ -62,6 +73,7 @@ export function createMockServer(config: Partial<MockConfig> = {}): MockServer {
  * - POST /v1/__mock/reset            → back to the quickstart scenarios
  * - POST /v1/__mock/clock?advance=N  → move the mock clock N seconds forward
  * - POST /v1/__mock/revoke?guard=g01 → end g01's sessions (simulates a password change)
+ * - POST /v1/__mock/network?down=true|false → drop every connection (offline phone), see mock/sync.ts
  */
 function registerControlRoutes(app: FastifyInstance, state: MockState): void {
   app.post(`${BASE_PATH}/__mock/reset`, (_request, reply) => {

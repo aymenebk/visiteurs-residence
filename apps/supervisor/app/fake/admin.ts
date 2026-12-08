@@ -11,6 +11,8 @@ export type AdminErrorCode =
   | "GUARD_NOT_FOUND"
   | "PASSWORD_POLICY"
   | "PHONE_INVALID"
+  | "CURRENT_PASSWORD_WRONG"
+  | "PASSWORD_UNCHANGED"
   | "VALIDATION_FAILED";
 
 export class AdminError extends Error {
@@ -33,7 +35,7 @@ export interface GuardAccount {
 export interface GuardList {
   activeCount: number;
   /** CDC §10: 10 active guards at most. */
-  activeLimit: 10;
+  activeLimit: number;
   items: GuardAccount[];
 }
 
@@ -55,6 +57,8 @@ export interface AdminSource {
   deactivateGuard: (guardId: string) => Promise<void>;
   reactivateGuard: (guardId: string) => Promise<void>;
   unlockGuard: (guardId: string) => Promise<void>;
+  /** The Responsable's own password (004:T022); the other sessions of the account end. */
+  changeOwnPassword: (input: { currentPassword: string; newPassword: string }) => Promise<void>;
   listBlocs: () => Promise<BlocContact[]>;
   updateBloc: (number: number, patch: BlocPatch) => Promise<BlocContact>;
 }
@@ -124,6 +128,7 @@ export function createFakeAdmin(now: () => number = Date.now): AdminSource {
   blocs[6] = { number: 7, representativeName: null, representativePhone: null };
   blocs[8] = { number: 9, representativeName: "Mme Benali", representativePhone: null };
 
+  let ownPassword = "Responsable01";
   const activeCount = () => guards.filter((g) => g.active).length;
   const clone = <T>(v: T): T => structuredClone(v);
 
@@ -191,6 +196,15 @@ export function createFakeAdmin(now: () => number = Date.now): AdminSource {
       const g = guards.find((x) => x.id === id);
       if (!g) return Promise.reject(new AdminError("GUARD_NOT_FOUND"));
       g.lock = unlocked;
+      return Promise.resolve();
+    },
+    changeOwnPassword: ({ currentPassword, newPassword }) => {
+      if (!checkPasswordRules(newPassword).ok)
+        return Promise.reject(new AdminError("PASSWORD_POLICY"));
+      if (currentPassword !== ownPassword)
+        return Promise.reject(new AdminError("CURRENT_PASSWORD_WRONG"));
+      if (newPassword === ownPassword) return Promise.reject(new AdminError("PASSWORD_UNCHANGED"));
+      ownPassword = newPassword;
       return Promise.resolve();
     },
     listBlocs: () => Promise.resolve(clone(blocs)),

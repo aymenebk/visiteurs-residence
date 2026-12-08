@@ -2,7 +2,7 @@
 // specs/003-monitoring-search-history/contracts/monitoring.openapi.yaml (draft 1.2.0). The Zod
 // schemas arrive with 003:T001; until then the types below mirror the draft. Screens read data
 // through `MonitoringSource`, so the mock/real source replaces `fakeSource` without touching them.
-import type { Visit } from "@visiteurs/contract";
+import { ApiError, type ReviewItem, type Visit } from "@visiteurs/contract";
 import type { MonitoringSummary } from "../hooks/useMonitoring";
 
 export interface PhotoLinks {
@@ -30,6 +30,8 @@ export interface SearchFilters {
   presentForMoreThanHours?: number;
   enteredFrom?: Date;
   enteredTo?: Date;
+  exitedFrom?: Date;
+  exitedTo?: Date;
   flags?: SearchFlag[];
   cursor?: string;
   limit?: number;
@@ -45,12 +47,23 @@ export interface VehicleHistory {
   vehicleId: string;
   plate: string;
   plateNonStandard: boolean;
-  status: "present" | "exited";
+  /** Open enum in the contract: "present" or "exited", other values possible later. */
+  status: string;
   /** Complete history, most recent first. */
   visits: MonitoredVisit[];
 }
 
-/** Where the screens get their data: fake now, the contract mock or backend later. */
+/** Id of a photo, read from its signed link (`…/photos/{id}?v=…`), for the delete route. */
+export function photoIdOf(url: string): string | null {
+  return /\/photos\/([^/?]+)/.exec(url)?.[1] ?? null;
+}
+
+/** A problem answer built like the server's, for the fake source's failures. */
+export function fakeProblem(status: number, code: string): ApiError {
+  return new ApiError(status, { type: "about:blank", title: code, status, code });
+}
+
+/** Where the screens get their data: the contract mock or the backend (fake in tests). */
 export interface MonitoringSource {
   fetchSummary: (
     etag: string | null,
@@ -58,6 +71,13 @@ export interface MonitoringSource {
   listPresent: () => Promise<MonitoredVisit[]>;
   search: (filters: SearchFilters) => Promise<SearchResult>;
   getVehicle: (vehicleId: string) => Promise<VehicleHistory | null>;
+  /** Deletions (003 US4). A visit or photo already gone answers 404 (`ApiError`). */
+  deletePhoto: (photoId: string) => Promise<void>;
+  deleteVisit: (visitId: string) => Promise<void>;
+  deleteVehicleHistory: (vehicleId: string) => Promise<void>;
+  /** « À vérifier » (003 US2): flagged items, open or resolved. */
+  listReview: (status: "open" | "resolved") => Promise<ReviewItem[]>;
+  resolveReview: (id: string, note: string | null) => Promise<ReviewItem>;
 }
 
 const HOUR = 3_600_000;
@@ -174,6 +194,9 @@ function matches(v: MonitoredVisit, f: SearchFilters, now: number): boolean {
   const entered = Date.parse(v.entry.at);
   if (f.enteredFrom && entered < f.enteredFrom.getTime()) return false;
   if (f.enteredTo && entered > f.enteredTo.getTime()) return false;
+  const exited = v.exit ? Date.parse(v.exit.at) : null;
+  if (f.exitedFrom && (exited === null || exited < f.exitedFrom.getTime())) return false;
+  if (f.exitedTo && (exited === null || exited > f.exitedTo.getTime())) return false;
   for (const flag of f.flags ?? []) {
     const hit =
       (flag === "without_photo" && (v.entry.withoutPhoto || v.exit?.withoutPhoto === true)) ||
@@ -192,7 +215,68 @@ export function createFakeSource(now: () => number = Date.now) {
   const present = () =>
     visits.filter((v) => v.exit === null).sort((a, b) => a.entry.at.localeCompare(b.entry.at));
 
+  const reviewId = (n: number) => `00000000-0000-4000-8000-00000000d${String(n).padStart(3, "0")}`;
+  const nullRef = { visitId: null, vehicleId: null, eventId: null, quarantineId: null };
+  const review: ReviewItem[] = [
+    { type: "visit_without_photo", ref: { ...nullRef, visitId: visits[0]!.id } },
+    { type: "exit_without_entry", ref: { ...nullRef, eventId: visitId(900) } },
+    { type: "offline_clock_drift", ref: { ...nullRef, visitId: visits[1]!.id } },
+    { type: "sync_quarantined", ref: { ...nullRef, quarantineId: visitId(901) } },
+  ].map((item, i) => ({
+    id: reviewId(i + 1),
+    type: item.type,
+    createdAt: new Date(now() - (i + 1) * HOUR).toISOString(),
+    resolvedAt: null,
+    note: null,
+    ref: item.ref,
+  }));
+  const movementOfPhoto = (photoId: string) => {
+    const visit = visits.find((v) => photoId === `${v.id}-in` || photoId === `${v.id}-out`);
+    const side = visit && photoId.endsWith("-in") ? visit.entry : visit?.exit;
+    return side?.photo ? side : null;
+  };
+
   const source: MonitoringSource = {
+    deletePhoto: (photoId) => {
+      const m = movementOfPhoto(photoId);
+      if (!m) return Promise.reject(fakeProblem(404, "PHOTO_NOT_FOUND"));
+      m.photo = undefined;
+      m.hasPhoto = false;
+      m.photoDeleted = true;
+      version += 1;
+      return Promise.resolve();
+    },
+    deleteVisit: (id) => {
+      const at = visits.findIndex((v) => v.id === id);
+      if (at < 0) return Promise.reject(fakeProblem(404, "VISIT_NOT_FOUND"));
+      visits.splice(at, 1);
+      version += 1;
+      return Promise.resolve();
+    },
+    deleteVehicleHistory: (id) => {
+      if (!visits.some((v) => v.vehicleId === id)) {
+        return Promise.reject(fakeProblem(404, "VEHICLE_NOT_FOUND"));
+      }
+      for (let i = visits.length - 1; i >= 0; i -= 1) {
+        if (visits[i]!.vehicleId === id) visits.splice(i, 1);
+      }
+      version += 1;
+      return Promise.resolve();
+    },
+    listReview: (status) =>
+      Promise.resolve(
+        structuredClone(review.filter((r) => (r.resolvedAt === null) === (status === "open"))),
+      ),
+    resolveReview: (id, note) => {
+      const item = review.find((r) => r.id === id);
+      if (!item) return Promise.reject(fakeProblem(404, "REVIEW_ITEM_NOT_FOUND"));
+      if (item.resolvedAt === null) {
+        item.resolvedAt = new Date(now()).toISOString();
+        item.note = note;
+        version += 1;
+      }
+      return Promise.resolve(structuredClone(item));
+    },
     fetchSummary: (etag) => {
       if (etag === String(version)) return Promise.resolve({ status: 304 });
       const startOfDay = new Date(now());
@@ -203,7 +287,7 @@ export function createFakeSource(now: () => number = Date.now) {
           version: String(version),
           presentCount: present().length,
           entriesToday: visits.filter((v) => Date.parse(v.entry.at) >= startOfDay.getTime()).length,
-          reviewOpenCount: 4,
+          reviewOpenCount: review.filter((r) => r.resolvedAt === null).length,
         },
       });
     },

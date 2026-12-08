@@ -8,6 +8,11 @@ export interface MockConfig {
   supervisorSessionTtlSeconds: number;
   /** Shortened to 60 s in the mock (quickstart) so idle logout can be tried by hand. */
   supervisorIdleSeconds: number;
+  /**
+   * 003 seed: about 200 visits over 60 days, photos, flagged items. Off by default so the guard
+   * app (002) keeps the small seed its tests count on; on for the supervisor app and the suites.
+   */
+  richSeed: boolean;
 }
 
 export const DEFAULT_MOCK_CONFIG: MockConfig = {
@@ -16,6 +21,7 @@ export const DEFAULT_MOCK_CONFIG: MockConfig = {
   guardSessionTtlSeconds: 12 * 3600, // research R-2 [REC]
   supervisorSessionTtlSeconds: 12 * 3600,
   supervisorIdleSeconds: 60,
+  richSeed: false,
 };
 
 export interface MockGuard {
@@ -23,6 +29,10 @@ export interface MockGuard {
   identifier: string;
   password: string;
   active: boolean;
+  /** Feature 004: set by creation and by the Responsable's reset; cleared by the guard's own change. */
+  mustChangePassword: boolean;
+  createdAt: number;
+  deactivatedAt: number | null;
 }
 
 export interface LoginAttempts {
@@ -47,17 +57,35 @@ export interface MockSession {
   expiresAt: number;
   endedAt: number | null;
   endReason: EndReason | null;
+  /** Feature 004: opened while the guard must change the password; only own-password routes work. */
+  restricted: boolean;
 }
 
-/** Quickstart scenario accounts (same as the backend seed, 001:T007). */
+/** Quickstart scenario accounts (same as the backend seed, 001:T007; extended by 004:T009). */
 export const MOCK_ACCOUNTS = {
   guards: [
     { identifier: "g01", password: "Gardien01" },
     { identifier: "g02", password: "Gardien02" },
+    { identifier: "g03", password: "Gardien03" },
+    { identifier: "g04", password: "Gardien04" },
+    { identifier: "g05", password: "Gardien05" },
+    { identifier: "g06", password: "Gardien06" },
+    { identifier: "g07", password: "Gardien07" },
+    { identifier: "g08", password: "Gardien08", active: false },
+    { identifier: "g09", password: "Gardien09", active: false },
+    // 004: must change the initial password at the first sign-in.
+    { identifier: "gnew", password: "Initial01", mustChangePassword: true },
+    // 001 scenario, locked for 15 minutes. It counts as an active guard, so g08 is deactivated
+    // too (changes.md has g01–g08 active): 9 active guards, room for exactly one creation.
     { identifier: "glocked", password: "Gardien03" },
   ],
   supervisorPassword: "Responsable01",
 } as const;
+
+/** Bloc representatives (004): Bloc 05 has one, Bloc 07 and the others show « aucun numéro ». */
+export const MOCK_REPRESENTATIVES: Record<number, { name: string; phone: string }> = {
+  5: { name: "Représentant Bloc 05", phone: "0550000005" },
+};
 
 /** Lockout counters are keyed by the normalized identifier, existing or not (research R-4). */
 export function identifierKey(identifier: string): string {
@@ -72,6 +100,8 @@ export class MockState {
   guardAttempts = new Map<string, LoginAttempts>();
   supervisorThrottle = new Map<string, Throttle>();
   sessions = new Map<string, MockSession>();
+  /** Bloc number → representative; edited by 004's PATCH /blocs/{number}. */
+  representatives = new Map<number, { name: string | null; phone: string | null }>();
   /** Feature modules (e.g. mock/visits.ts for 002) reset their own data with the scenarios. */
   private readonly resetHooks: (() => void)[] = [];
 
@@ -96,9 +126,22 @@ export class MockState {
     this.supervisorThrottle.clear();
     this.sessions.clear();
     this.supervisorPassword = MOCK_ACCOUNTS.supervisorPassword;
+    this.representatives.clear();
+    for (const [bloc, rep] of Object.entries(MOCK_REPRESENTATIVES)) {
+      this.representatives.set(Number(bloc), { name: rep.name, phone: rep.phone });
+    }
     for (const account of MOCK_ACCOUNTS.guards) {
       const id = globalThis.crypto.randomUUID();
-      this.guards.set(account.identifier, { id, ...account, active: true });
+      const active = !("active" in account) || account.active;
+      this.guards.set(account.identifier, {
+        id,
+        identifier: account.identifier,
+        password: account.password,
+        active,
+        mustChangePassword: "mustChangePassword" in account && account.mustChangePassword,
+        createdAt: this.now(),
+        deactivatedAt: active ? null : this.now(),
+      });
     }
     this.guardAttempts.set("g02", { failedCount: 4, lockedUntil: null });
     this.guardAttempts.set("glocked", {
@@ -112,6 +155,10 @@ export class MockState {
   onReset(hook: () => void): void {
     this.resetHooks.push(hook);
     hook();
+  }
+
+  activeGuardCount(): number {
+    return [...this.guards.values()].filter((g) => g.active).length;
   }
 
   guardById(id: string): MockGuard | undefined {
@@ -134,6 +181,7 @@ export class MockState {
       expiresAt: now + ttl * 1000,
       endedAt: null,
       endReason: null,
+      restricted: role === "guard" && (this.guardById(guardId ?? "")?.mustChangePassword ?? false),
     };
     this.sessions.set(session.token, session);
     return session;
@@ -147,13 +195,13 @@ export class MockState {
   }
 
   /** Simulates a password change (feature 004): every open session of the guard ends. */
-  revokeGuard(identifier: string): number {
+  revokeGuard(identifier: string, reason: EndReason = "password_changed"): number {
     const guard = this.guards.get(identifierKey(identifier));
     if (!guard) return 0;
     let count = 0;
     for (const session of this.sessions.values()) {
       if (session.guardId === guard.id && session.endedAt === null) {
-        this.endSession(session, "password_changed");
+        this.endSession(session, reason);
         count++;
       }
     }

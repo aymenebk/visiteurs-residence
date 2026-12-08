@@ -10,6 +10,7 @@
     "test": "vitest run --passWithNoTests",
     "test:contract": "tsx scripts/test-contract.ts",
     "mock": "tsx mock/main.ts",
+    "mock:rich": "tsx mock/main.ts --rich",
     "openapi:generate": "tsx scripts/generate-openapi.ts"
   },
   "devDependencies": {
