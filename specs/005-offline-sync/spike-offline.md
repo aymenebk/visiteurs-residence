@@ -107,7 +107,7 @@ the server, or the 3 s rule above is the only protection.
 | Task registered (minimum interval 15 min) | yes; WorkManager job created, next run planned in 15 min |
 | Test trigger writes a row | **no while the app is in the foreground**: the log says « App is in the foreground » and the task is only rescheduled. This is the module's behaviour, not a failure |
 | Wake-up with the app in the background | **yes**: with the app in the background the WorkManager job was run from the PC (`cmd jobscheduler run -f`): « Executing task », « Task successfully finished », one row written, visible in the app afterwards and after a force-stop |
-| Real wake-up, screen off, ≥ 30 min, on its own | **not done yet** |
+| Real wake-up, screen off, ≥ 30 min, on its own | **not measured** (decided 2026-12-09: spike closed with this reserve; recheck at the T012 sign-off) |
 | Xiaomi battery restrictions (MIUI) change the result | not tested (needs the 30-min run above) |
 
 Reading: the module works and shares the same database as the app. Whether MIUI wakes it by itself,
