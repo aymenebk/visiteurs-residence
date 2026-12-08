@@ -1,0 +1,45 @@
+# 004 US2 / SC-002: the Responsable changes Bloc 05's number; the next time the guard opens the call
+# screen it shows (and dials) the new number, without restarting the app.
+appId: com.visiteursresidence.guard
+name: Call after a number change
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn:
+    id: home-blocs
+- extendedWaitUntil:
+    visible:
+      id: bloc-5
+    timeout: 15000
+- tapOn:
+    id: bloc-5
+- extendedWaitUntil:
+    visible:
+      id: call-phone
+    timeout: 15000
+- assertVisible: "Numéro : 0550000005"
+- back
+- extendedWaitUntil:
+    visible:
+      id: bloc-5
+    timeout: 15000
+# The Responsable changes the number while the guard stays signed in.
+- runScript:
+    file: scripts/change-bloc5-number.js
+    env:
+      NEW_PHONE: "0661234567"
+- tapOn:
+    id: bloc-5
+- extendedWaitUntil:
+    visible:
+      id: call-phone
+    timeout: 15000
+- assertVisible: "Numéro : 0661234567"
+- assertNotVisible: "Numéro : 0550000005"
+# The dialer opens on the new number (no call is placed): come back without calling.
+- tapOn:
+    id: call-button
+- back
+- extendedWaitUntil:
+    visible:
+      id: call-reason
+    timeout: 15000
