@@ -12,6 +12,10 @@ const guardCatalogs = {
   fr: {
     "guard.appName": "Suivi Visiteurs",
     "guard.login.apiMode": "API : {mode}",
+    "guard.firstLogin.title": "Choisissez votre mot de passe",
+    "guard.firstLogin.intro":
+      "C'est votre première connexion : choisissez un mot de passe personnel pour continuer.",
+    "guard.firstLogin.submit": "Enregistrer et continuer",
     "guard.home.title": "Accueil",
     "guard.home.signedInAs": "Connecté : {identifier}",
     "guard.home.entry": "Entrée",

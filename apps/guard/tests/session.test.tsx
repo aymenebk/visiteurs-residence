@@ -1,6 +1,7 @@
 // 001:T034 — guard session and error mapping against the contract mock's quickstart scenarios
 // (in-process, real rules). Screens and redirects are covered in navigation.test.tsx.
 import { act, render } from "@testing-library/react-native";
+import { ApiError } from "@visiteurs/contract";
 
 import { SessionProvider, useSession, type GuardSession } from "../src/session/SessionContext";
 import { setupMock } from "./support/mockApi";
@@ -183,5 +184,54 @@ describe("ending the session (T033)", () => {
     await start(mock);
     expect(current.status).toBe("signedOut");
     expect(current.endedMessage).toBe(MSG.revoked);
+  });
+});
+
+describe("restricted session (004:T007)", () => {
+  it("is not restricted for a normal guard", async () => {
+    await signedInAsG01();
+    expect(current.mustChangePassword).toBe(false);
+  });
+
+  it("becomes restricted when any request answers 403 PASSWORD_CHANGE_REQUIRED, and stays signed in", async () => {
+    await signedInAsG01();
+    await act(async () => {
+      await current
+        .authenticated(() =>
+          Promise.reject(
+            new ApiError(403, {
+              type: "about:blank",
+              title: "Forbidden",
+              status: 403,
+              code: "PASSWORD_CHANGE_REQUIRED",
+            }),
+          ),
+        )
+        .catch(() => undefined);
+    });
+    expect(current.mustChangePassword).toBe(true);
+    expect(current.status).toBe("signedIn");
+  });
+
+  it("clears the restriction on logout", async () => {
+    await signedInAsG01();
+    await act(async () => {
+      await current
+        .authenticated(() =>
+          Promise.reject(
+            new ApiError(403, {
+              type: "about:blank",
+              title: "Forbidden",
+              status: 403,
+              code: "PASSWORD_CHANGE_REQUIRED",
+            }),
+          ),
+        )
+        .catch(() => undefined);
+    });
+    await act(async () => {
+      await current.logout();
+    });
+    expect(current.mustChangePassword).toBe(false);
   });
 });
