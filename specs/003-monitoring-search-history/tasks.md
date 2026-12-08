@@ -48,11 +48,11 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 
 ### Elhassane — backend
 
-- [ ] T010 [US1] @Elhassane — `GET /v1/monitoring/summary` with ETag/304 and `RESIDENCE_TIMEZONE` "today", + tests, in `backend/src/monitoring/` · deps: T001, T002, 001:T022
-- [ ] T011 [US2] @Elhassane — Tests first then `POST /v1/visits/search`: filter → SQL builder (reused by 006), keyset cursor, total; filter-matrix test (SC-005) and stable paging under inserts, in `backend/src/search/`, `backend/tests/integration/search.test.ts` · deps: T001, T002
-- [ ] T012 [US3] @Elhassane — `GET /v1/vehicles/{id}` with photo links, `GET /v1/photos/{id}` (signature, thumb/full) + tests, in `backend/src/history/`, `backend/src/photos/routes.ts` · deps: T001, T004
-- [ ] T013 [US4] @Elhassane — Tests first then deletion of photo / visit / vehicle history in one transaction + outbox worker; files gone, idempotency records removed, audit without plate (SC-006), in `backend/src/deletion/`, `backend/tests/integration/deletion.test.ts` · deps: T001, T002, T012
-- [ ] T014 @Elhassane — `GET /v1/review-items`, `POST /v1/review-items/{id}/resolve` + tests in `backend/src/review/` · deps: T001, T002
+- [X] T010 [US1] @Elhassane — `GET /v1/monitoring/summary` with ETag/304 and `RESIDENCE_TIMEZONE` "today", + tests, in `backend/src/monitoring/` · deps: T001, T002, 001:T022
+- [X] T011 [US2] @Elhassane — Tests first then `POST /v1/visits/search`: filter → SQL builder (reused by 006), keyset cursor, total; filter-matrix test (SC-005) and stable paging under inserts, in `backend/src/search/`, `backend/tests/integration/search.test.ts` · deps: T001, T002
+- [X] T012 [US3] @Elhassane — `GET /v1/vehicles/{id}` with photo links, `GET /v1/photos/{id}` (signature, thumb/full) + tests, in `backend/src/history/`, `backend/src/photos/routes.ts` · deps: T001, T004
+- [X] T013 [US4] @Elhassane — Tests first then deletion of photo / visit / vehicle history in one transaction + outbox worker; files gone, idempotency records removed, audit without plate (SC-006), in `backend/src/deletion/`, `backend/tests/integration/deletion.test.ts` · deps: T001, T002, T012
+- [X] T014 @Elhassane — `GET /v1/review-items`, `POST /v1/review-items/{id}/resolve` + tests in `backend/src/review/` · deps: T001, T002
 - [ ] T015 [US2] @Elhassane — Search performance test ≤ 2 s p95 on the 12-month dataset (SC-004) in `backend/tests/perf/search.perf.ts` · deps: T003, T011
 - [ ] T016 @Elhassane — Contract suite `--target=real` green for the 9 endpoints; RBAC rows covered · deps: T008, T010, T011, T012, T013, T014
 

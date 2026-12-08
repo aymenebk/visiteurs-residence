@@ -17,7 +17,12 @@ export type AuditAction =
   | "visit.exit_without_entry"
   | "vehicle.lookup"
   | "call.started"
-  | "item.quarantined";
+  | "item.quarantined"
+  // 003: ids and counts only (spec Q3); `photo.viewed` is deliberately not logged.
+  | "review.resolved"
+  | "deletion.photo"
+  | "deletion.visit"
+  | "deletion.vehicle_history";
 
 export interface AuditEvent {
   actorRole: "guard" | "supervisor" | "anonymous";

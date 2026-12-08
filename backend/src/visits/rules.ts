@@ -142,7 +142,7 @@ export async function registerEntry(
       nonStandardPlate: nonStandard,
     },
   });
-  return { status: 201, response: await loadVisit(tx, created!.id) };
+  return { status: 201, response: await loadVisit(tx, created!.id), resourceId: created!.id };
 }
 
 export async function registerExit(
@@ -186,7 +186,7 @@ export async function registerExit(
       outcome: "success",
       details: { visitId: open.id, offline: data.capturedOffline, withoutPhoto: data.withoutPhoto },
     });
-    return { status: 200, response: await loadVisit(tx, open.id) };
+    return { status: 200, response: await loadVisit(tx, open.id), resourceId: open.id };
   }
 
   if (!data.recordWithoutEntry) throw new RuleViolation("NO_OPEN_VISIT");
@@ -223,5 +223,5 @@ export async function registerExit(
     at: event!.occurredAt.toISOString(),
     guard: { id: context.authorId, identifier: guard!.identifier },
   };
-  return { status: 201, response };
+  return { status: 201, response, resourceId: event!.id };
 }

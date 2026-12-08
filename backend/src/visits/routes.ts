@@ -77,7 +77,7 @@ async function quarantine(
     details: { quarantineId: item!.id, kind, reason },
   });
   const response: Quarantined = { status: "quarantined", quarantineId: item!.id, reason };
-  return { status: 202, response };
+  return { status: 202, response, resourceId: item!.id };
 }
 
 async function handleItem(

@@ -36,3 +36,36 @@ export function sendOk(
   if (!response.schema) return reply.code(status).send();
   return reply.code(status).send(response.schema.parse(body));
 }
+
+function parseValue<S extends z.ZodType>(
+  schema: S,
+  value: unknown,
+  reply: FastifyReply,
+): z.output<S> | undefined {
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+  void sendProblem(reply, 400, "VALIDATION_FAILED", {
+    fields: result.error.issues.map((issue) => ({
+      path: issue.path.join("."),
+      message: issue.message,
+    })),
+  });
+  return undefined;
+}
+
+/** Path parameters (`/vehicles/:vehicleId`): a malformed id is a 400, not a database error. */
+export function parseParams<S extends z.ZodType>(
+  schema: S,
+  request: FastifyRequest,
+  reply: FastifyReply,
+): z.output<S> | undefined {
+  return parseValue(schema, request.params, reply);
+}
+
+export function parseQuery<S extends z.ZodType>(
+  schema: S,
+  request: FastifyRequest,
+  reply: FastifyReply,
+): z.output<S> | undefined {
+  return parseValue(schema, request.query, reply);
+}

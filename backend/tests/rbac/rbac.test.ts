@@ -18,7 +18,8 @@ import { hasTestDatabase } from "../helpers/db.js";
 // 001:T029 — generated role check (research R-8, spec 001 FR-014, SC-002, CDC §9 criterion 7).
 // Every API route registered in the backend is called with every role it does not allow: anonymous
 // gets 401, a signed-in role gets 403 FORBIDDEN_ROLE, and no data changes. New routes of later
-// features are covered automatically.
+// features are covered automatically. `signed-url` routes (003 photos) accept no bearer token at
+// all: whoever calls them, and with whatever token, 403 SIGNATURE_INVALID until the URL is signed.
 describe.skipIf(!hasTestDatabase)("role check (deny by default)", () => {
   let t: TestApp;
   const tokens: Partial<Record<RouteRole, string>> = {};
@@ -69,7 +70,11 @@ describe.skipIf(!hasTestDatabase)("role check (deny by default)", () => {
           headers: token ? { authorization: `Bearer ${token}` } : {},
           ...(method !== "GET" && { payload: {} }),
         });
-        const expected = role === "anonymous" ? [401, "UNAUTHENTICATED"] : [403, "FORBIDDEN_ROLE"];
+        const expected = allowed.includes("signed-url")
+          ? [403, "SIGNATURE_INVALID"]
+          : role === "anonymous"
+            ? [401, "UNAUTHENTICATED"]
+            : [403, "FORBIDDEN_ROLE"];
         expect([response.statusCode, json(response)["code"]], `${role} → ${key}`).toEqual(expected);
         expect(await counts(), `${role} → ${key} changed data`).toEqual(before);
         checked++;
