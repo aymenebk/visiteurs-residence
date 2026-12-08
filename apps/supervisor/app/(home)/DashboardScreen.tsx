@@ -13,6 +13,7 @@ export interface DashboardScreenProps {
   onOpenGuards?: () => void;
   onOpenBlocs?: () => void;
   onOpenAccount?: () => void;
+  onOpenReview?: () => void;
   /** Manual logout (wired in App, 001:T038). */
   onLogout?: () => void;
 }
@@ -26,6 +27,7 @@ export function DashboardScreen({
   onOpenGuards,
   onOpenBlocs,
   onOpenAccount,
+  onOpenReview,
   onLogout,
 }: DashboardScreenProps) {
   const theme = useTheme();
@@ -85,6 +87,12 @@ export function DashboardScreen({
         variant="secondary"
         onPress={() => onOpenSearch?.()}
         testID="open-search"
+      />
+      <Button
+        label={t("supervisor.dashboard.openReview")}
+        variant="secondary"
+        onPress={() => onOpenReview?.()}
+        testID="open-review"
       />
       <Button
         label={t("supervisor.dashboard.openGuards")}

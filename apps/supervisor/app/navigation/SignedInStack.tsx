@@ -14,6 +14,7 @@ import { PresentListScreen } from "../(home)/PresentListScreen";
 import { useMonitoringSource } from "../fake/MonitoringSourceContext";
 import { useAppForeground, useMonitoring } from "../hooks/useMonitoring";
 import { useT } from "../i18n";
+import { ReviewScreen } from "../review/ReviewScreen";
 import { SearchScreen } from "../search/SearchScreen";
 import { VehicleHistoryScreen } from "../vehicle/VehicleHistoryScreen";
 
@@ -28,6 +29,7 @@ export type SignedInParamList = {
   Blocs: undefined;
   BlocEdit: { number: number };
   Account: undefined;
+  Review: undefined;
 };
 
 const Stack = createNativeStackNavigator<SignedInParamList>();
@@ -54,6 +56,7 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
             onOpenGuards={() => navigation.navigate("Guards")}
             onOpenBlocs={() => navigation.navigate("Blocs")}
             onOpenAccount={() => navigation.navigate("Account")}
+            onOpenReview={() => navigation.navigate("Review")}
             onLogout={onLogout}
           />
         )}
@@ -73,8 +76,11 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
         )}
       </Stack.Screen>
       <Stack.Screen name="Vehicle" options={{ title: t("vehicle.title") }}>
-        {({ route }: ScreenProps<"Vehicle">) => (
-          <VehicleHistoryScreen vehicleId={route.params.vehicleId} />
+        {({ route, navigation }: ScreenProps<"Vehicle">) => (
+          <VehicleHistoryScreen
+            vehicleId={route.params.vehicleId}
+            onDeleted={() => navigation.goBack()}
+          />
         )}
       </Stack.Screen>
       <Stack.Screen name="Guards" options={{ title: t("admin.guards.title") }}>
@@ -105,6 +111,14 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
       <Stack.Screen name="BlocEdit" options={{ title: t("admin.blocs.title") }}>
         {({ route }: ScreenProps<"BlocEdit">) => <BlocEditScreen number={route.params.number} />}
       </Stack.Screen>
+      <Stack.Screen name="Review" options={{ title: t("review.title") }}>
+        {({ navigation }: ScreenProps<"Review">) => (
+          <ReviewScreen
+            focused={navigation.isFocused()}
+            onOpenVehicle={(vehicleId) => navigation.navigate("Vehicle", { vehicleId })}
+          />
+        )}
+      </Stack.Screen>
       <Stack.Screen name="Account" options={{ title: t("admin.account.title") }}>
         {() => <AccountScreen />}
       </Stack.Screen>
@@ -118,6 +132,7 @@ function DashboardRoute(props: {
   onOpenGuards: () => void;
   onOpenBlocs: () => void;
   onOpenAccount: () => void;
+  onOpenReview: () => void;
   onLogout: () => void;
 }) {
   const source = useMonitoringSource();

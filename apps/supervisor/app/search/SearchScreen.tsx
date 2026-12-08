@@ -6,12 +6,14 @@ import {
   Button,
   DataTableRow,
   DateRangePicker,
+  ErrorBanner,
   FilterSheet,
   FlagBadge,
   TextField,
   useTheme,
   type DateRange,
 } from "@visiteurs/mobile-core";
+import { apiErrorText } from "../api/errorText";
 import { useMonitoringSource } from "../fake/MonitoringSourceContext";
 import type { MonitoredVisit, SearchFilters, SearchFlag, SearchResult } from "../fake/monitoring";
 import { formatDateTime, formatSpan } from "../format";
@@ -31,10 +33,19 @@ interface Draft {
   status?: "present" | "exited";
   presentHours: string;
   period: DateRange;
+  exitPeriod: DateRange;
   flags: SearchFlag[];
 }
 
-const EMPTY_DRAFT: Draft = { presentHours: "", period: { from: null, to: null }, flags: [] };
+const NO_PERIOD: DateRange = { from: null, to: null };
+const EMPTY_DRAFT: Draft = {
+  presentHours: "",
+  period: NO_PERIOD,
+  exitPeriod: NO_PERIOD,
+  flags: [],
+};
+/** The typed end date is a day: the search runs until the end of that day. */
+const endOfDay = (d: Date) => new Date(d.getTime() + 24 * 3_600_000 - 1);
 
 function toFilters(plate: string, d: Draft): SearchFilters {
   const hours = Number.parseInt(d.presentHours, 10);
@@ -45,7 +56,9 @@ function toFilters(plate: string, d: Draft): SearchFilters {
   if (d.status) f.status = d.status;
   if (Number.isFinite(hours) && hours >= 1) f.presentForMoreThanHours = hours;
   if (d.period.from) f.enteredFrom = d.period.from;
-  if (d.period.to) f.enteredTo = d.period.to;
+  if (d.period.to) f.enteredTo = endOfDay(d.period.to);
+  if (d.exitPeriod.from) f.exitedFrom = d.exitPeriod.from;
+  if (d.exitPeriod.to) f.exitedTo = endOfDay(d.exitPeriod.to);
   if (d.flags.length > 0) f.flags = d.flags;
   return f;
 }
@@ -62,17 +75,24 @@ export function SearchScreen({ onOpenVehicle }: SearchScreenProps) {
   const [sheet, setSheet] = useState(false);
   const [result, setResult] = useState<SearchResult | null>(null);
   const [items, setItems] = useState<MonitoredVisit[]>([]);
+  const [error, setError] = useState<string | null>(null);
   // Ignores the answer of a search that a newer one has replaced.
   const latest = useRef(0);
 
   const run = useCallback(
     (filters: SearchFilters, append: boolean) => {
       const id = (latest.current += 1);
-      void source.search(filters).then((res) => {
-        if (id !== latest.current) return;
-        setResult(res);
-        setItems((prev) => (append ? [...prev, ...res.items] : res.items));
-      });
+      void source.search(filters).then(
+        (res) => {
+          if (id !== latest.current) return;
+          setError(null);
+          setResult(res);
+          setItems((prev) => (append ? [...prev, ...res.items] : res.items));
+        },
+        (e: unknown) => {
+          if (id === latest.current) setError(apiErrorText(e));
+        },
+      );
     },
     [source],
   );
@@ -132,6 +152,7 @@ export function SearchScreen({ onOpenVehicle }: SearchScreenProps) {
           }}
           testID="search-filters"
         />
+        <ErrorBanner message={error} testID="search-error" />
         {result ? (
           <Text
             testID="search-total"
@@ -248,6 +269,15 @@ export function SearchScreen({ onOpenVehicle }: SearchScreenProps) {
             {t("search.entryPeriod")}
           </Text>
           <DateRangePicker onChange={(period) => setDraft((d) => ({ ...d, period }))} />
+        </View>
+        <View style={{ gap: theme.spacing.sm }}>
+          <Text style={{ color: theme.colors.text, fontSize: theme.fontSizes.label }}>
+            {t("search.exitPeriod")}
+          </Text>
+          <DateRangePicker
+            testID="exit-range"
+            onChange={(exitPeriod) => setDraft((d) => ({ ...d, exitPeriod }))}
+          />
         </View>
         <View style={{ gap: theme.spacing.sm }}>
           <Text style={{ color: theme.colors.text, fontSize: theme.fontSizes.label }}>

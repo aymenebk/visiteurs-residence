@@ -7,6 +7,8 @@ import { I18nProvider, IdleGuard, ThemeProvider } from "@visiteurs/mobile-core";
 import { translator } from "./app/i18n";
 import { attemptLogin, type LoginOutcome } from "./app/login/attemptLogin";
 import { createApiAdmin } from "./app/api/adminApi";
+import { createApiMonitoring } from "./app/api/monitoringApi";
+import { MonitoringSourceProvider } from "./app/fake/MonitoringSourceContext";
 import { AdminSourceProvider } from "./app/fake/AdminSourceContext";
 import { LoginScreen } from "./app/login/LoginScreen";
 import { useSupervisorLogin } from "./app/login/useSupervisorLogin";
@@ -57,8 +59,9 @@ export default function App() {
     });
   }, [services]);
 
-  const adminSource = useMemo(
-    () => createApiAdmin(services.api, services.session),
+  const adminSource = useMemo(() => createApiAdmin(services.api, services.session), [services]);
+  const monitoringSource = useMemo(
+    () => createApiMonitoring(services.api, services.session),
     [services],
   );
   const login = useCallback(
@@ -96,9 +99,11 @@ export default function App() {
                     timeoutSeconds={session.idleTimeoutSeconds ?? undefined}
                     onIdle={() => logout("idle")}
                   >
-                    <AdminSourceProvider source={adminSource}>
-                      <SignedInStack onLogout={() => logout("manual")} />
-                    </AdminSourceProvider>
+                    <MonitoringSourceProvider source={monitoringSource}>
+                      <AdminSourceProvider source={adminSource}>
+                        <SignedInStack onLogout={() => logout("manual")} />
+                      </AdminSourceProvider>
+                    </MonitoringSourceProvider>
                   </IdleGuard>
                 )}
               </Stack.Screen>
