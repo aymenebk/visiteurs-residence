@@ -50,3 +50,17 @@ Differences from the mock:
 - `idle-logout`: the real idle timeout is 15 minutes. Put `SUPERVISOR_IDLE_TIMEOUT_MINUTES=1` in
   `backend/.env` and restart the backend; the flow waits up to 90 s. Only taps count as activity,
   not the dashboard's automatic refreshes.
+
+### What the 004, 003 and 005 flows do on the real backend
+
+The real seed is small (g01, g02, glocked, supervisor, two plates), so the flows adapt with `-e API=real`
+(the default is `API=mock`):
+
+- `admin`: creates a guard with a random identifier (the backend keeps it: after 7 runs the 10-guard
+  limit is reached, so re-seed or deactivate them) and skips the limit check. Contacts and the
+  wrong-current-password check run as on the mock.
+- `monitoring`: searches `1234567`, deletes its most recent visit (run `npm run db:seed -w backend`
+  before another run) and only opens « À vérifier ».
+- `quarantine`: mock only. The real backend has an item to open once a guard phone syncs an offline
+  item that breaks a rule (005:T027, T029).
+

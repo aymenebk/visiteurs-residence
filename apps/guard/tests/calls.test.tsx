@@ -146,6 +146,70 @@ describe("hooks against the mock", () => {
     expect(blocs.blocs?.find((b) => b.number === 5)?.representativePhone).toBeTruthy();
   });
 
+  /** The Responsable changes a Bloc's representative on the mock (PATCH /blocs/{number}). */
+  async function supervisorSets(mock: Mock, body: Record<string, unknown>) {
+    const login = await mock.app.inject({
+      method: "POST",
+      url: "/v1/auth/supervisor/login",
+      payload: { password: "Responsable01", deviceId: "6f1c2a4e-1b2c-4d3e-8f90-123456789abd" },
+    });
+    const { token } = login.json<{ token: string }>();
+    const res = await mock.app.inject({
+      method: "PATCH",
+      url: "/v1/blocs/5",
+      headers: { authorization: `Bearer ${token}` },
+      payload: body,
+    });
+    expect(res.statusCode).toBe(200);
+  }
+
+  const callScreenFor = (bloc: Bloc | undefined, openUrl: jest.Mock) => (
+    <CallScreen
+      blocNumber={5}
+      bloc={bloc ?? null}
+      loading={false}
+      loadMessage={null}
+      reason=""
+      onReasonChange={jest.fn()}
+      onCallStarted={jest.fn()}
+      callStatus="idle"
+      callMessage={null}
+      onRetry={jest.fn()}
+      openUrl={openUrl}
+    />
+  );
+
+  it("dials the new number right after the Responsable changes it (004:T019, SC-002)", async () => {
+    const mock = await signedIn();
+    await act(() => blocs.reload());
+    expect(blocs.blocs?.find((b) => b.number === 5)?.representativePhone).toBe("0550000005");
+
+    await supervisorSets(mock, { representativePhone: "06 61 23 45 67" });
+
+    // The call screen fetches the Blocs each time it opens: no restart, no stale number.
+    await act(() => blocs.reload());
+    const bloc = blocs.blocs?.find((b) => b.number === 5);
+    expect(bloc?.representativePhone).toBe("0661234567");
+    const openUrl = jest.fn(() => Promise.resolve());
+    await withI18n(callScreenFor(bloc, openUrl));
+    expect(screen.getByTestId("call-phone")).toHaveTextContent("Numéro : 0661234567");
+    await fireEvent.press(screen.getByTestId("call-button"));
+    expect(openUrl).toHaveBeenCalledWith("tel:0661234567");
+    expect(openUrl).not.toHaveBeenCalledWith("tel:0550000005");
+  });
+
+  it("says no number is available once the Responsable clears it (004:T019)", async () => {
+    const mock = await signedIn();
+    await supervisorSets(mock, { representativeName: null, representativePhone: null });
+    await act(() => blocs.reload());
+    const bloc = blocs.blocs?.find((b) => b.number === 5);
+    expect(bloc?.representativePhone).toBeNull();
+    const openUrl = jest.fn(() => Promise.resolve());
+    await withI18n(callScreenFor(bloc, openUrl));
+    expect(screen.getByTestId("call-button-unavailable")).toBeOnTheScreen();
+    expect(screen.queryByTestId("call-button")).toBeNull();
+  });
+
   it("records the call with its vehicle and reason", async () => {
     const mock = await signedIn();
     const vehicleId = [...mock.visits.vehicles.values()][0]!.id;

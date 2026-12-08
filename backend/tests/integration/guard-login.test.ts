@@ -121,11 +121,17 @@ describe.skipIf(!hasTestDatabase)("POST /v1/auth/guard/login", () => {
   });
 
   it("refuses a deactivated guard with the same generic error", async () => {
-    await t.handle.db.update(guards).set({ active: false }).where(eq(guards.identifier, "g01"));
+    await t.handle.db
+      .update(guards)
+      .set({ active: false, deactivatedAt: new Date() })
+      .where(eq(guards.identifier, "g01"));
     const response = await guardLogin(t.app, "g01", "Gardien01");
     expect(response.statusCode).toBe(401);
     expect(json(response)["code"]).toBe("INVALID_CREDENTIALS");
-    await t.handle.db.update(guards).set({ active: true }).where(eq(guards.identifier, "g01"));
+    await t.handle.db
+      .update(guards)
+      .set({ active: true, deactivatedAt: null })
+      .where(eq(guards.identifier, "g01"));
   });
 
   it("refuses an invalid body with 400 VALIDATION_FAILED and the failing fields", async () => {

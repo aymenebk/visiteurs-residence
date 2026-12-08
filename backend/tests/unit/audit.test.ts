@@ -54,6 +54,9 @@ describe("buildAuditRow", () => {
     ["nested secret", { request: { headers: { Authorization: "Bearer abc" } } }],
     ["inside an array", { items: [{ password: "x" }] }],
     ["plate (002 D-5)", { plate: "1234567.123.16" }],
+    ["representativePhone (004)", { representativePhone: "0555123456" }],
+    ["phone", { bloc: 7, phone: "0555123456" }],
+    ["initialPassword (004)", { initialPassword: "Initial01" }],
   ])("refuses details containing %s", (_label, details) => {
     expect(() =>
       buildAuditRow({ actorRole: "anonymous", action: "auth.login", outcome: "failure", details }),

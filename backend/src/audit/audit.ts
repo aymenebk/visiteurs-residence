@@ -22,10 +22,19 @@ export type AuditAction =
   | "review.resolved"
   | "deletion.photo"
   | "deletion.visit"
-  | "deletion.vehicle_history";
+  | "deletion.vehicle_history"
+  // 004: ids and field names only, never a password or a phone number.
+  | "auth.password_changed"
+  | "admin.guard_created"
+  | "admin.guard_password_reset"
+  | "admin.guard_deactivated"
+  | "admin.guard_reactivated"
+  | "admin.guard_unlocked"
+  | "admin.bloc_contact_updated"
+  | "system.supervisor_password_reset";
 
 export interface AuditEvent {
-  actorRole: "guard" | "supervisor" | "anonymous";
+  actorRole: "guard" | "supervisor" | "anonymous" | "system";
   /** Required when actorRole is "guard". */
   actorGuardId?: string;
   /** Only for failed guard logins: the identifier that was typed (may not exist). */
@@ -44,7 +53,7 @@ export type AuditRow = typeof auditLog.$inferInsert;
  * Keys that must never reach the audit log: passwords, tokens and auth headers (FR-015), and
  * plates, which are personal data that a deletion must be able to remove (002 research D-5).
  */
-const FORBIDDEN_KEY = /password|token|authorization|secret|^plate$/i;
+const FORBIDDEN_KEY = /password|token|authorization|secret|phone|^plate$/i;
 
 function assertNoSecrets(value: unknown, path: string): void {
   if (Array.isArray(value)) {

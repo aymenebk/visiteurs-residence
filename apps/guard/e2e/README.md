@@ -11,6 +11,7 @@ Flows on the contract mock:
 | `entry-already-present` | 002 US4 | « Déjà présent » for `7654321.456.16`, new entry closes the previous visit |
 | `exit` | 002 US2 | open visit shown and closed; vehicle leaves the present list |
 | `exit-without-entry` | 002 US2-4 | no open visit → « sortie sans entrée » recorded |
+| `call-number-change` | 004 US2 | the Responsable changes Bloc 05's number (script); the call screen then shows and dials the new one |
 | `call` | 002 US6 | Bloc 05 called with a reason (the dialer opens, no call is placed), call recorded; Bloc 03 has no number |
 
 `subflows/` and `scripts/` are helpers, not run on their own. Every flow starts from a reset mock.

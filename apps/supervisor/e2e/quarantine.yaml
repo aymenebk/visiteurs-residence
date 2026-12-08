@@ -1,9 +1,11 @@
 # 005 US4: open an item refused at sync from « À vérifier », read it, resolve it with a note.
-# Needs the rich mock (`npm run mock:rich`): it seeds two items kept at sync.
+# Needs the rich mock (`npm run mock:rich`): it seeds two items kept at sync. Mock only: the real
+# backend has none until a guard phone syncs an offline item (005:T027, T029).
 appId: dz.residence.gestionvisiteurs
 name: Quarantine
 env:
   MOCK_URL: http://localhost:4010
+  API: mock
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:

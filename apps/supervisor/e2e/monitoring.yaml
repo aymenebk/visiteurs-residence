@@ -1,9 +1,13 @@
 # 003 US1–US4: dashboard figures, search, vehicle history with a deletion, « À vérifier ».
-# Needs the rich mock (`npm run mock:rich`): 60 days of history, a vehicle present for 30 h, flagged items.
+# Mock: needs the rich mock (`npm run mock:rich`): 60 days of history, flagged items.
+# Real backend (`-e API=real`, seed: plates 1234567.123.16 and 7654321.456.16): the deletion removes
+# the most recent visit of 1234567.123.16 (run `db:seed` again before another run), and the review
+# list is only opened, because the seed has no known flagged item.
 appId: dz.residence.gestionvisiteurs
 name: Monitoring
 env:
   MOCK_URL: http://localhost:4010
+  API: mock
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:
@@ -19,7 +23,7 @@ env:
 - assertVisible:
     id: figure-review
 
-# Search by plate, open the vehicle, delete the oldest visit after confirming.
+# Search by plate, open the vehicle, delete the most recent visit after confirming.
 - tapOn:
     id: open-search
 - tapOn:
@@ -52,20 +56,25 @@ env:
 - back
 - back
 
-# « À vérifier »: open the first item, resolve it with a note.
+# « À vérifier »
 - tapOn:
     id: open-review
 - assertVisible:
     id: review-screen
-- tapOn:
-    text: "Passage sans photo"
-    index: 0
-- tapOn:
-    id: review-note
-- inputText: Vu avec le gardien
-- hideKeyboard
-- tapOn:
-    id: review-resolve
-- tapOn:
-    id: review-toggle
-- assertVisible: ".*Vu avec le gardien.*"
+# Mock only: resolve the first item with a note, then find it in the resolved list.
+- runFlow:
+    when:
+      true: ${API !== 'real'}
+    commands:
+      - tapOn:
+          text: "Passage sans photo"
+          index: 0
+      - tapOn:
+          id: review-note
+      - inputText: Vu avec le gardien
+      - hideKeyboard
+      - tapOn:
+          id: review-resolve
+      - tapOn:
+          id: review-toggle
+      - assertVisible: ".*Vu avec le gardien.*"
