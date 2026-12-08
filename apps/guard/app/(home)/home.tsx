@@ -27,6 +27,9 @@ export default function HomeRoute() {
           <Link href="/spike/ocr" style={[styles.link, { color: theme.colors.primary }]}>
             Spike OCR
           </Link>
+          <Link href="/spike/offline" style={[styles.link, { color: theme.colors.primary }]}>
+            Spike hors ligne
+          </Link>
         </View>
       ) : null}
     </View>
