@@ -137,13 +137,18 @@ export const blocs = pgTable(
   (t) => [check("blocs_number_range", sql`${t.number} BETWEEN 1 AND 11`)],
 );
 
-export const vehicles = pgTable("vehicles", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  /** Normalized with normalizePlate (research 002 D-9). */
-  plate: text("plate").notNull().unique(),
-  plateNonstandard: boolean("plate_nonstandard").notNull(),
-  createdAt: tstz("created_at").notNull().defaultNow(),
-});
+export const vehicles = pgTable(
+  "vehicles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Normalized with normalizePlate (research 002 D-9). */
+    plate: text("plate").notNull().unique(),
+    plateNonstandard: boolean("plate_nonstandard").notNull(),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+  },
+  // 003: partial-plate search (`plateContains`); the pg_trgm extension is created in migration 0004.
+  (t) => [index("vehicles_plate_trgm").using("gin", sql`${t.plate} gin_trgm_ops`)],
+);
 
 /** Photo metadata; the file itself lives in the PhotoStore under the same id. */
 export const photos = pgTable(
@@ -180,6 +185,8 @@ export const visits = pgTable(
     entryOffline: boolean("entry_offline").notNull(),
     entryPhotoId: uuid("entry_photo_id").references(() => photos.id),
     entryWithoutPhoto: boolean("entry_without_photo").notNull(),
+    /** 003: photo deleted by the Responsable (history shows « photo supprimée », not « sans photo »). */
+    entryPhotoDeleted: boolean("entry_photo_deleted").notNull().default(false),
     exitGuardId: uuid("exit_guard_id").references(() => guards.id),
     exitedAt: tstz("exited_at"),
     exitCapturedAt: tstz("exit_captured_at"),
@@ -187,11 +194,22 @@ export const visits = pgTable(
     exitOffline: boolean("exit_offline"),
     exitPhotoId: uuid("exit_photo_id").references(() => photos.id),
     exitWithoutPhoto: boolean("exit_without_photo"),
+    exitPhotoDeleted: boolean("exit_photo_deleted").notNull().default(false),
     closedOnReentry: boolean("closed_on_reentry").notNull().default(false),
   },
   (t) => [
     check("visits_apartment_range", sql`${t.apartment} BETWEEN 1 AND 42`),
-    check("visits_entry_photo_xor_flag", sql`(${t.entryPhotoId} IS NULL) = ${t.entryWithoutPhoto}`),
+    // 003 data-model: a missing photo is either « sans photo » or « supprimée », never both.
+    check(
+      "visits_entry_photo_flags",
+      sql`(${t.entryPhotoId} IS NULL) = (${t.entryWithoutPhoto} OR ${t.entryPhotoDeleted})
+        AND NOT (${t.entryWithoutPhoto} AND ${t.entryPhotoDeleted})`,
+    ),
+    check(
+      "visits_exit_photo_flags",
+      sql`(NOT ${t.exitPhotoDeleted} OR ${t.exitedAt} IS NOT NULL)
+        AND NOT (COALESCE(${t.exitWithoutPhoto}, false) AND ${t.exitPhotoDeleted})`,
+    ),
     check("visits_exit_after_entry", sql`${t.exitedAt} IS NULL OR ${t.exitedAt} >= ${t.enteredAt}`),
     check(
       "visits_exit_fields_together",
@@ -209,8 +227,15 @@ export const visits = pgTable(
     uniqueIndex("visits_one_open_per_vehicle")
       .on(t.vehicleId)
       .where(sql`${t.exitedAt} IS NULL`),
-    index("visits_entered_at").on(t.enteredAt),
+    // 003: history ordering / keyset cursor and the search filters.
+    index("visits_entered_at_id_desc").on(
+      t.enteredAt.desc().nullsFirst(),
+      t.id.desc().nullsFirst(),
+    ),
     index("visits_exited_at").on(t.exitedAt),
+    index("visits_bloc_apartment").on(t.bloc, t.apartment),
+    index("visits_entry_guard_id").on(t.entryGuardId),
+    index("visits_exit_guard_id").on(t.exitGuardId),
   ],
 );
 
@@ -260,6 +285,8 @@ export const idempotencyRecords = pgTable(
     requestHash: bytea("request_hash").notNull(),
     status: smallint("status").notNull(),
     response: jsonb("response").notNull(),
+    /** 003: visit or event created, so a deletion can remove the records holding its plate. */
+    resourceId: uuid("resource_id"),
     createdAt: tstz("created_at").notNull().defaultNow(),
   },
   (t) => [index("idempotency_records_created_at").on(t.createdAt)],
@@ -280,4 +307,65 @@ export const quarantinedItems = pgTable("quarantined_items", {
   createdAt: tstz("created_at").notNull().defaultNow(),
   resolvedAt: tstz("resolved_at"),
   resolvedBy: text("resolved_by"),
+});
+
+// ── Feature 003 — specs/003-monitoring-search-history/data-model.md ─────────────────────────────
+// `monitoring_version` (sequence), its triggers and the review_items triggers are plain SQL in
+// migration 0004: drizzle cannot express them.
+
+export const reviewItemType = pgEnum("review_item_type", [
+  "visit_without_photo",
+  "exit_without_entry",
+  "nonstandard_plate",
+  "closed_on_reentry",
+  "offline_clock_drift",
+  "sync_quarantined",
+]);
+
+/** « À vérifier » list (research 003 D-5), filled by triggers on 002's tables. */
+export const reviewItems = pgTable(
+  "review_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    type: reviewItemType("type").notNull(),
+    visitId: uuid("visit_id").references(() => visits.id, { onDelete: "cascade" }),
+    vehicleId: uuid("vehicle_id").references(() => vehicles.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id").references(() => exitWithoutEntryEvents.id, { onDelete: "cascade" }),
+    quarantineId: uuid("quarantine_id").references(() => quarantinedItems.id, {
+      onDelete: "cascade",
+    }),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    resolvedAt: tstz("resolved_at"),
+    resolvedNote: text("resolved_note"),
+  },
+  (t) => [
+    // Exactly the reference matching the type is set.
+    check(
+      "review_items_reference_matches_type",
+      sql`num_nonnulls(${t.visitId}, ${t.vehicleId}, ${t.eventId}, ${t.quarantineId}) = 1 AND CASE ${t.type}
+        WHEN 'visit_without_photo' THEN ${t.visitId} IS NOT NULL
+        WHEN 'closed_on_reentry' THEN ${t.visitId} IS NOT NULL
+        WHEN 'offline_clock_drift' THEN ${t.visitId} IS NOT NULL
+        WHEN 'exit_without_entry' THEN ${t.eventId} IS NOT NULL
+        WHEN 'nonstandard_plate' THEN ${t.vehicleId} IS NOT NULL
+        WHEN 'sync_quarantined' THEN ${t.quarantineId} IS NOT NULL
+      END`,
+    ),
+    check(
+      "review_items_note_length",
+      sql`${t.resolvedNote} IS NULL OR length(${t.resolvedNote}) <= 500`,
+    ),
+    index("review_items_open")
+      .on(t.createdAt.desc().nullsFirst())
+      .where(sql`${t.resolvedAt} IS NULL`),
+  ],
+);
+
+/** Files to remove after a deletion commits (research 003 D-4); drained by the outbox worker. */
+export const fileDeletionOutbox = pgTable("file_deletion_outbox", {
+  /** File name in the PhotoStore (original and thumbnail); no FK, the photos row is already gone. */
+  photoId: uuid("photo_id").primaryKey(),
+  enqueuedAt: tstz("enqueued_at").notNull().defaultNow(),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
 });
