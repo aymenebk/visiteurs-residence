@@ -69,7 +69,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 **Checkpoint CP2**: T017 green →
 
-- [ ] T024 [P] @Aymene — Guard app on `--api=real`; rerun T018, T019 · deps: T017, T018, T019
+- [X] T024 [P] @Aymene — Guard app on `--api=real`; rerun T018, T019 · deps: T017, T018, T019
 - [ ] T025 [P] @Samer — Supervisor app on `--api=real`; rerun T023 · deps: T017, T023
 
 ---
