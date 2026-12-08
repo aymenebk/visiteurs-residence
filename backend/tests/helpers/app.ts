@@ -18,6 +18,7 @@ export const testConfig: Config = {
   guardLockoutThreshold: 5,
   guardLockoutSeconds: 15 * 60,
   photoDir: "./data/test-photos",
+  photoSigningSecret: "test-photo-signing-secret-32-chars-minimum!",
 };
 
 export interface TestApp {
