@@ -65,6 +65,47 @@ interface Flag {
   ref: ReviewItem["ref"];
 }
 
+/** The visits a search matches, most recent first (shared by the search and the exports mock). */
+export function filterVisits(data: VisitsData, f: VisitSearch, now: number): VisitRow[] {
+  const ms = (value: string | undefined) => (value === undefined ? undefined : Date.parse(value));
+  const enteredFrom = ms(f.enteredFrom);
+  const enteredTo = ms(f.enteredTo);
+  const exitedFrom = ms(f.exitedFrom);
+  const exitedTo = ms(f.exitedTo);
+  const needle = f.plateContains ? normalizePlate(f.plateContains).replace(/\./g, "") : "";
+  const flagSet = new Set(f.flags ?? []);
+  return data.visits
+    .filter((v) => {
+      const vehicle = data.vehicleById(v.vehicleId)!;
+      if (enteredFrom !== undefined && v.entry.at < enteredFrom) return false;
+      if (enteredTo !== undefined && v.entry.at > enteredTo) return false;
+      if (exitedFrom !== undefined && (v.exit === null || v.exit.at < exitedFrom)) return false;
+      if (exitedTo !== undefined && (v.exit === null || v.exit.at > exitedTo)) return false;
+      if (needle && !vehicle.plate.replace(/\./g, "").includes(needle)) return false;
+      if (f.bloc !== undefined && v.bloc !== f.bloc) return false;
+      if (f.apartment !== undefined && v.apartment !== f.apartment) return false;
+      if (f.guardId && v.entry.guardId !== f.guardId && v.exit?.guardId !== f.guardId) {
+        return false;
+      }
+      if (f.status === "present" && v.exit !== null) return false;
+      if (f.status === "exited" && v.exit === null) return false;
+      if (
+        f.presentForMoreThanHours !== undefined &&
+        (v.exit !== null || now - v.entry.at <= f.presentForMoreThanHours * HOUR)
+      ) {
+        return false;
+      }
+      if (flagSet.has("without_photo") && !(v.entry.withoutPhoto || v.exit?.withoutPhoto)) {
+        return false;
+      }
+      if (flagSet.has("nonstandard_plate") && !vehicle.nonStandard) return false;
+      if (flagSet.has("closed_on_reentry") && !v.closedOnReentry) return false;
+      if (flagSet.has("offline") && !(v.entry.offline || v.exit?.offline)) return false;
+      return true;
+    })
+    .sort((a, b) => b.entry.at - a.entry.at || (a.id < b.id ? 1 : -1));
+}
+
 export function registerMonitoringRoutes(
   app: FastifyInstance,
   state: MockState,
@@ -392,39 +433,7 @@ export function registerMonitoringRoutes(
       }
     }
 
-    const needle = f.plateContains ? normalizePlate(f.plateContains).replace(/\./g, "") : "";
-    const now = state.now();
-    const flagSet = new Set(f.flags ?? []);
-    const matches = data.visits
-      .filter((v) => {
-        const vehicle = data.vehicleById(v.vehicleId)!;
-        if (enteredFrom !== undefined && v.entry.at < enteredFrom) return false;
-        if (enteredTo !== undefined && v.entry.at > enteredTo) return false;
-        if (exitedFrom !== undefined && (v.exit === null || v.exit.at < exitedFrom)) return false;
-        if (exitedTo !== undefined && (v.exit === null || v.exit.at > exitedTo)) return false;
-        if (needle && !vehicle.plate.replace(/\./g, "").includes(needle)) return false;
-        if (f.bloc !== undefined && v.bloc !== f.bloc) return false;
-        if (f.apartment !== undefined && v.apartment !== f.apartment) return false;
-        if (f.guardId && v.entry.guardId !== f.guardId && v.exit?.guardId !== f.guardId) {
-          return false;
-        }
-        if (f.status === "present" && v.exit !== null) return false;
-        if (f.status === "exited" && v.exit === null) return false;
-        if (
-          f.presentForMoreThanHours !== undefined &&
-          (v.exit !== null || now - v.entry.at <= f.presentForMoreThanHours * HOUR)
-        ) {
-          return false;
-        }
-        if (flagSet.has("without_photo") && !(v.entry.withoutPhoto || v.exit?.withoutPhoto)) {
-          return false;
-        }
-        if (flagSet.has("nonstandard_plate") && !vehicle.nonStandard) return false;
-        if (flagSet.has("closed_on_reentry") && !v.closedOnReentry) return false;
-        if (flagSet.has("offline") && !(v.entry.offline || v.exit?.offline)) return false;
-        return true;
-      })
-      .sort((a, b) => b.entry.at - a.entry.at || (a.id < b.id ? 1 : -1));
+    const matches = filterVisits(data, f, state.now());
 
     const rest = after
       ? matches.filter((v) => v.entry.at < after.at || (v.entry.at === after.at && v.id < after.id))
