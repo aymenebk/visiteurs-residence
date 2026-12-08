@@ -2,9 +2,9 @@
 //   npm run test:contract -- --target=mock
 //   npm run test:contract -- --target=real   (backend migrated + seeded)
 // What depends on the mock's 60-day seed (photos, every review type, a vehicle present 30 h) is
-// mock-only; the backend covers the same rules with its own data in 003:T010–T016.
-// The deletion tests remove the seeded vehicle 1234567.123.16: re-run `db:seed` before each
-// `--target=real` run (the mock resets itself).
+// mock-only; the backend covers the same rules with its own data (backend/tests/integration).
+// The deletion tests build a vehicle of their own through the guard endpoints and delete that one,
+// so the seeded vehicle 1234567.123.16 stays for the other suites (no re-seed between runs).
 import { randomInt, randomUUID } from "node:crypto";
 
 import { beforeEach, describe, expect, it } from "vitest";
@@ -18,7 +18,6 @@ import {
   newDeviceId,
   rawRequest,
   resetTarget,
-  target,
 } from "./target";
 
 const supervisorToken = async () =>
@@ -73,6 +72,37 @@ async function guardRecordsEntry(plate: string): Promise<void> {
 const freshPlate = () =>
   `${randomInt(1_000_000, 9_999_999)}.${randomInt(100, 999)}.${randomInt(10, 99)}`;
 
+/**
+ * A vehicle with its own plate and `count` closed visits, recorded by a guard, for the tests that
+ * delete things: the shared seed is never touched.
+ */
+async function ownVehicle(count: number) {
+  const guard = client(await guardToken());
+  const plate = freshPlate();
+  for (let i = 0; i < count; i++) {
+    const now = new Date().toISOString();
+    const timing = { capturedAt: now, capturedOffline: false, sentAt: now };
+    const identity = { plate, plateNonStandardConfirmed: false, withoutPhoto: true };
+    await guard.registerEntry({
+      data: {
+        ...timing,
+        ...identity,
+        idempotencyKey: randomUUID(),
+        bloc: 2 + i,
+        apartment: 3,
+        closePreviousOpenVisit: false,
+      },
+    });
+    await guard.registerExit({
+      data: { ...timing, ...identity, idempotencyKey: randomUUID(), recordWithoutEntry: false },
+    });
+  }
+  const supervisor = client(await supervisorToken());
+  const found = await supervisor.searchVisits({ plateContains: plate });
+  expect(found.total).toBe(count);
+  return { plate, vehicleId: found.items[0]!.vehicleId, supervisor };
+}
+
 /** First visit of the mock seed that shows a photo, with the entry's photo id read from its link. */
 async function visitWithPhoto(token: string) {
   const page = await client(token).searchVisits({ limit: 100 });
@@ -82,17 +112,11 @@ async function visitWithPhoto(token: string) {
   return { visit, link, photoId };
 }
 
-/**
- * The backend does not serve these routes yet (004:T011–T017, 003:T010–T016): the suite runs on
- * the mock only. Remove this line, and the `suite` alias, when the backend implements them.
- */
-const suite = target === "real" ? describe.skip : describe;
-
 beforeEach(async () => {
   await resetTarget();
 });
 
-suite("roles", () => {
+describe("roles", () => {
   it("refuses a guard on every supervisor route (FORBIDDEN_ROLE) and no token (UNAUTHENTICATED)", async () => {
     const guard = client(await guardToken());
     await expectProblem(guard.getMonitoringSummary(), 403, "FORBIDDEN_ROLE");
@@ -113,7 +137,7 @@ suite("roles", () => {
   });
 });
 
-suite("GET /monitoring/summary", () => {
+describe("GET /monitoring/summary", () => {
   it("returns the figures with an ETag, then 304 while nothing changed (US1)", async () => {
     const supervisor = client(await supervisorToken());
     const first = await supervisor.getMonitoringSummary();
@@ -138,7 +162,7 @@ suite("GET /monitoring/summary", () => {
   });
 });
 
-suite("POST /visits/search", () => {
+describe("POST /visits/search", () => {
   it("finds a plate typed with spaces, dots or dashes (Q1) and reports a total (US2)", async () => {
     const supervisor = client(await supervisorToken());
     const plain = await supervisor.searchVisits({ plateContains: "1234567.123.16" });
@@ -226,7 +250,7 @@ suite("POST /visits/search", () => {
   });
 });
 
-suite("GET /vehicles/{vehicleId}", () => {
+describe("GET /vehicles/{vehicleId}", () => {
   it("returns the complete history, most recent first, with the plate (US3)", async () => {
     const supervisor = client(await supervisorToken());
     const history = await supervisor.getVehicleHistory(
@@ -247,7 +271,7 @@ suite("GET /vehicles/{vehicleId}", () => {
   });
 });
 
-suite("photos (signed links)", () => {
+describe("photos (signed links)", () => {
   mockOnly("serves a JPEG with a valid signed link and no bearer token", async () => {
     const { link } = await visitWithPhoto(await supervisorToken());
     expect(Date.parse(link.expiresAt)).toBeGreaterThan(Date.now());
@@ -299,27 +323,27 @@ suite("photos (signed links)", () => {
   });
 });
 
-suite("DELETE /visits/{visitId} and /vehicles/{vehicleId}", () => {
+describe("DELETE /visits/{visitId} and /vehicles/{vehicleId}", () => {
   it("deletes one visit, which disappears from the history and from the search (US4)", async () => {
-    const supervisor = client(await supervisorToken());
-    const vehicleId = await knownVehicleId(await supervisorToken());
+    const { vehicleId, supervisor } = await ownVehicle(3);
     const before = await supervisor.getVehicleHistory(vehicleId);
+    expect(before.visits).toHaveLength(3);
     const victim = before.visits.at(-1)!;
     await supervisor.deleteVisit(victim.id);
     const after = await supervisor.getVehicleHistory(vehicleId);
     expect(after.visits.map((v) => v.id)).not.toContain(victim.id);
-    expect(after.visits).toHaveLength(before.visits.length - 1);
+    expect(after.visits).toHaveLength(2);
     await expectProblem(supervisor.deleteVisit(victim.id), 404, "VISIT_NOT_FOUND");
   });
 
   it("deletes a vehicle's whole history, then answers VEHICLE_NOT_FOUND", async () => {
-    const supervisor = client(await supervisorToken());
-    const vehicleId = await knownVehicleId(await supervisorToken());
+    const { plate, vehicleId, supervisor } = await ownVehicle(2);
     await supervisor.deleteVehicleHistory(vehicleId);
     await expectProblem(supervisor.getVehicleHistory(vehicleId), 404, "VEHICLE_NOT_FOUND");
     await expectProblem(supervisor.deleteVehicleHistory(vehicleId), 404, "VEHICLE_NOT_FOUND");
-    const found = await supervisor.searchVisits({ plateContains: "1234567" });
-    expect(found.total).toBe(0);
+    expect((await supervisor.searchVisits({ plateContains: plate })).total).toBe(0);
+    // the shared seed vehicle is still there
+    expect((await supervisor.searchVisits({ plateContains: "1234567" })).total).toBeGreaterThan(0);
   });
 
   mockOnly("moves the summary version after a deletion", async () => {
@@ -333,7 +357,7 @@ suite("DELETE /visits/{visitId} and /vehicles/{vehicleId}", () => {
   });
 });
 
-suite("GET /review-items and POST /review-items/{id}/resolve", () => {
+describe("GET /review-items and POST /review-items/{id}/resolve", () => {
   it("lists open items first, resolves one with a note (idempotent), then lists it as resolved", async () => {
     const supervisor = client(await supervisorToken());
     const open = await supervisor.listReviewItems();

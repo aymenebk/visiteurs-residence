@@ -54,7 +54,7 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 - [X] T013 [US4] @Elhassane — Tests first then deletion of photo / visit / vehicle history in one transaction + outbox worker; files gone, idempotency records removed, audit without plate (SC-006), in `backend/src/deletion/`, `backend/tests/integration/deletion.test.ts` · deps: T001, T002, T012
 - [X] T014 @Elhassane — `GET /v1/review-items`, `POST /v1/review-items/{id}/resolve` + tests in `backend/src/review/` · deps: T001, T002
 - [X] T015 [US2] @Elhassane — Search performance test ≤ 2 s p95 on the 12-month dataset (SC-004) in `backend/tests/perf/search.perf.ts` · deps: T003, T011
-- [ ] T016 @Elhassane — Contract suite `--target=real` green for the 9 endpoints; RBAC rows covered · deps: T008, T010, T011, T012, T013, T014
+- [X] T016 @Elhassane — Contract suite `--target=real` green for the 9 endpoints; RBAC rows covered · deps: T008, T010, T011, T012, T013, T014
 
 ### Samer — Gestion Visiteurs
 
