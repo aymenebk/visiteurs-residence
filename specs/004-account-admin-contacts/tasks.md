@@ -57,7 +57,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ### Aymene — Suivi Visiteurs
 
-- [ ] T018 [US5] @Aymene — First-login flow on the mock with `gnew` + Jest + Maestro `first-login` in `apps/guard/` · deps: T007, T009, T010
+- [X] T018 [US5] @Aymene — First-login flow on the mock with `gnew` + Jest + Maestro `first-login` in `apps/guard/` · deps: T007, T009, T010
 - [ ] T019 [US2] @Aymene — Maestro check: after a number change on the mock, the call screen dials the new number, in `apps/guard/e2e/` · deps: T009, 002:T024
 
 ### Samer — Gestion Visiteurs
