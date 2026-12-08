@@ -47,6 +47,9 @@ export const ERROR_MESSAGE_KEYS = {
   // 005
   GUARD_INACTIVE: "error.GUARD_INACTIVE",
   QUARANTINED_ITEM_NOT_FOUND: "error.QUARANTINED_ITEM_NOT_FOUND",
+  // 006
+  EXPORT_NOT_FOUND: "error.EXPORT_NOT_FOUND",
+  EXPORT_QUEUE_FULL: "error.EXPORT_QUEUE_FULL",
 } as const satisfies Record<ContractErrorCode, CoreMessageKey>;
 
 /** Raised by the client, never sent by the server (contract: `NETWORK_UNREACHABLE`). */

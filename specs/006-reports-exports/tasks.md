@@ -21,7 +21,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 
 ## Task 1 — Contract freeze
 
-- [ ] T001 @Elhassane — **Batch 3** (needs 003's `VisitSearch` only; not 005's freeze) — Freeze `contracts/exports.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/exports.ts`, `EXPORT_NOT_FOUND`, `EXPORT_QUEUE_FULL`, permission rows, CSV/PDF format notes in `packages/contract/README.md` → next contract minor version (merge order) · deps: 003:T001 · review: all three
+- [X] T001 @Elhassane — **Batch 3** (needs 003's `VisitSearch` only; not 005's freeze) — Freeze `contracts/exports.openapi.yaml` + `contracts/changes.md`; add `packages/contract/src/exports.ts`, `EXPORT_NOT_FOUND`, `EXPORT_QUEUE_FULL`, permission rows, CSV/PDF format notes in `packages/contract/README.md` → next contract minor version (merge order) · deps: 003:T001 · review: all three
 
 ## Before freeze
 

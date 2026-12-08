@@ -14,6 +14,7 @@ import type { GuardLoginRequest, LoginResponse, SessionInfo, SupervisorLoginRequ
 import type { Bloc } from "./blocs";
 import type { CallRequest } from "./calls";
 import { Problem } from "./errors";
+import type { CreateExportRequest, ExportJob, ExportJobList } from "./exports";
 import type {
   MonitoringSummary,
   ResolveReviewItemRequest,
@@ -364,6 +365,28 @@ export function createApiClient(options: ApiClientOptions) {
     async getQuarantinedItem(id: string, call: CallOptions = {}): Promise<QuarantinedItemDetail> {
       const r = routes.getQuarantinedItem;
       return parse(r, await send(r, call, { params: r.params.parse({ id }) }));
+    },
+
+    // ── 006 ──────────────────────────────────────────────────────────────────────────────────
+    // The file itself is downloaded from `ExportJob.download.url` (signed, no bearer token).
+    async createExport(body: CreateExportRequest, call: CallOptions = {}): Promise<ExportJob> {
+      const r = routes.createExport;
+      return parse(r, await send(r, call, json(r, body)));
+    },
+
+    async listExports(call: CallOptions = {}): Promise<ExportJobList> {
+      const r = routes.listExports;
+      return parse(r, await send(r, call));
+    },
+
+    async getExport(exportId: string, call: CallOptions = {}): Promise<ExportJob> {
+      const r = routes.getExport;
+      return parse(r, await send(r, call, { params: r.params.parse({ exportId }) }));
+    },
+
+    async deleteExport(exportId: string, call: CallOptions = {}): Promise<void> {
+      const r = routes.deleteExport;
+      await send(r, call, { params: r.params.parse({ exportId }) });
     },
   };
 }

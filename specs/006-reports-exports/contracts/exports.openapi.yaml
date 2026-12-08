@@ -1,11 +1,15 @@
 openapi: 3.1.0
 info:
   title: Suivi & Gestion Visiteurs API — Exports (feature 006)
-  version: 1.5.0-draft
-  description: Additive extension of contract 1.4.0. Supervisor only. Data only, never photos.
+  version: 1.2.0
+  description: >-
+    Additive extension of contract 1.1.0 (batch 3). Supervisor only. Data only, never photos.
+    File formats (CSV, PDF) are described in packages/contract/README.md.
 paths:
   /exports:
     post:
+      operationId: createExport
+      summary: Queue an export of the visits a search matches
       x-roles: [supervisor]
       requestBody:
         required: true
@@ -16,7 +20,7 @@ paths:
               required: [format, search]
               properties:
                 format: { type: string, enum: [csv, pdf] }
-                search: { description: "003's VisitSearch without cursor and limit" }
+                search: { description: "003's VisitSearch without cursor and limit; {} exports every visit" }
       responses:
         '202':
           description: Accepted (job queued)
@@ -26,7 +30,8 @@ paths:
         '400': { description: 'SEARCH_INVALID, VALIDATION_FAILED' }
         '409': { description: EXPORT_QUEUE_FULL (3 jobs queued or running) }
     get:
-      summary: Recent export jobs (not expired)
+      operationId: listExports
+      summary: Recent export jobs (not expired), newest first
       x-roles: [supervisor]
       responses:
         '200':
@@ -36,12 +41,15 @@ paths:
               schema: { type: array, items: { $ref: '#/components/schemas/ExportJob' } }
   /exports/{exportId}:
     get:
+      operationId: getExport
+      summary: One export job, with progress and the download link when done
       x-roles: [supervisor]
       parameters: [ { in: path, name: exportId, required: true, schema: { type: string, format: uuid } } ]
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ExportJob' } } } }
         '404': { description: EXPORT_NOT_FOUND (also after expiry) }
     delete:
+      operationId: deleteExport
       summary: Cancel a running job or delete a finished file
       x-roles: [supervisor]
       parameters: [ { in: path, name: exportId, required: true, schema: { type: string, format: uuid } } ]
@@ -49,6 +57,7 @@ paths:
         '204': { description: Cancelled or deleted (idempotent) }
   /export-files/{exportId}:
     get:
+      operationId: getExportFile
       summary: File download, authorised by signature (no bearer)
       security: []
       x-roles: [signed-url]

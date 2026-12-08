@@ -17,6 +17,13 @@ import { Bloc, BlocList } from "./blocs";
 import { CallRequest } from "./calls";
 import { Problem } from "./errors";
 import {
+  CreateExportRequest,
+  ExportFileQuery,
+  ExportIdParams,
+  ExportJob,
+  ExportJobList,
+} from "./exports";
+import {
   MonitoringSummary,
   PhotoIdParams,
   PhotoQuery,
@@ -66,7 +73,7 @@ export interface RouteDef {
   path: string;
   summary: string;
   roles: readonly RouteRole[];
-  feature: "001" | "002" | "003" | "004" | "005";
+  feature: "001" | "002" | "003" | "004" | "005" | "006";
   /** Path parameters (`{name}` in `path`). */
   params?: z.ZodType;
   /** Query-string parameters. */
@@ -445,6 +452,73 @@ export const routes = {
     responses: {
       200: { description: "The quarantined item", schema: QuarantinedItemDetail },
       404: problem("QUARANTINED_ITEM_NOT_FOUND"),
+    },
+  },
+
+  // 006 Exports of search results (supervisor)
+  createExport: {
+    operationId: "createExport",
+    method: "POST",
+    path: "/exports",
+    summary: "Queue an export (CSV or PDF) of the visits a search matches",
+    roles: ["supervisor"],
+    feature: "006",
+    request: { json: CreateExportRequest },
+    responses: {
+      202: { description: "Accepted: the job is queued", schema: ExportJob },
+      400: problem("SEARCH_INVALID, VALIDATION_FAILED"),
+      409: problem("EXPORT_QUEUE_FULL: 3 jobs already queued or running"),
+    },
+  },
+  listExports: {
+    operationId: "listExports",
+    method: "GET",
+    path: "/exports",
+    summary: "Recent export jobs that have not expired, newest first",
+    roles: ["supervisor"],
+    feature: "006",
+    responses: { 200: { description: "Jobs", schema: ExportJobList } },
+  },
+  getExport: {
+    operationId: "getExport",
+    method: "GET",
+    path: "/exports/{exportId}",
+    summary: "One export job: progress, then the download link when done",
+    roles: ["supervisor"],
+    feature: "006",
+    params: ExportIdParams,
+    responses: {
+      200: { description: "The job", schema: ExportJob },
+      404: problem("EXPORT_NOT_FOUND (also after expiry)"),
+    },
+  },
+  deleteExport: {
+    operationId: "deleteExport",
+    method: "DELETE",
+    path: "/exports/{exportId}",
+    summary: "Cancel a running job, or delete a finished file (idempotent)",
+    roles: ["supervisor"],
+    feature: "006",
+    params: ExportIdParams,
+    responses: { 204: { description: "Cancelled or deleted" } },
+  },
+  getExportFile: {
+    operationId: "getExportFile",
+    method: "GET",
+    path: "/export-files/{exportId}",
+    summary: "The export file, authorised by a short-lived signature (no bearer token)",
+    roles: ["signed-url"],
+    feature: "006",
+    params: ExportIdParams,
+    query: ExportFileQuery,
+    responses: {
+      200: {
+        description:
+          "text/csv; charset=utf-8 (UTF-8 with BOM) or application/pdf, as attachment (Content-Disposition)",
+        mediaType: "text/csv",
+      },
+      403: problem("SIGNATURE_INVALID or expired"),
+      404: problem("EXPORT_NOT_FOUND (also after the job was deleted or expired)"),
     },
   },
 } as const satisfies Record<string, RouteDef>;
