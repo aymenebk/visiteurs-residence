@@ -95,6 +95,8 @@ export const sessions = pgTable(
     index("sessions_open_by_guard")
       .on(t.guardId)
       .where(sql`${t.endedAt} IS NULL`),
+    // 005 attribution check (research D-5): sessions of a guard on a device, recent first.
+    index("sessions_device_guard_created").on(t.deviceId, t.guardId, t.createdAt),
   ],
 );
 
@@ -369,7 +371,7 @@ export const reviewItems = pgTable(
       sql`num_nonnulls(${t.visitId}, ${t.vehicleId}, ${t.eventId}, ${t.quarantineId}) = 1 AND CASE ${t.type}
         WHEN 'visit_without_photo' THEN ${t.visitId} IS NOT NULL
         WHEN 'closed_on_reentry' THEN ${t.visitId} IS NOT NULL
-        WHEN 'offline_clock_drift' THEN ${t.visitId} IS NOT NULL
+        WHEN 'offline_clock_drift' THEN num_nonnulls(${t.visitId}, ${t.eventId}, ${t.quarantineId}) = 1
         WHEN 'exit_without_entry' THEN ${t.eventId} IS NOT NULL
         WHEN 'nonstandard_plate' THEN ${t.vehicleId} IS NOT NULL
         WHEN 'sync_quarantined' THEN ${t.quarantineId} IS NOT NULL
