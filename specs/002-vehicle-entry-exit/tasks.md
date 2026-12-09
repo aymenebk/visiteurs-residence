@@ -70,7 +70,7 @@ path · deps · review`. Cross-feature dependency: `001:T024`.
 
 ### Samer — mobile-core
 
-- [ ] T027 @Samer — Adjust `mobile-core` components from the guard flows' feedback in `packages/mobile-core/src/ui/` · deps: T008, T020 · review: Aymene
+- [X] T027 @Samer — Adjust `mobile-core` components from the guard flows' feedback in `packages/mobile-core/src/ui/` · deps: T008, T020 · review: Aymene (no written feedback existed: fixed CallButton unhandled rejection when no dialer, picker options 56 dp with 16 dp gaps; Aymene to review)
 
 **Checkpoint CP2**: T018 green →
 
