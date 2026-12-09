@@ -72,9 +72,9 @@ describe("BlocPicker and ApartmentPicker", () => {
     });
   });
 
-  it("options are at least 48 dp", async () => {
+  it("options are at least 56 dp (gloves, one hand)", async () => {
     await render(<ApartmentPicker value={null} onChange={() => undefined} />);
-    expect(screen.getByTestId("apartment-picker-1")).toHaveStyle({ minHeight: 48, minWidth: 48 });
+    expect(screen.getByTestId("apartment-picker-1")).toHaveStyle({ minHeight: 56, minWidth: 56 });
   });
 });
 
@@ -133,6 +133,17 @@ describe("CallButton", () => {
     await screen.findByTestId("call-button");
     await Promise.resolve();
     expect(onCallStarted).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not report a call, nor throw, when the phone cannot dial", async () => {
+    const openUrl = jest.fn(() => Promise.reject(new Error("no dialer")));
+    const onCallStarted = jest.fn();
+    await render(<CallButton phone="0555123456" openUrl={openUrl} onCallStarted={onCallStarted} />);
+    await fireEvent.press(screen.getByTestId("call-button"));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(openUrl).toHaveBeenCalledTimes(1);
+    expect(onCallStarted).not.toHaveBeenCalled();
   });
 
   it.each([null, "", "   "])("explains that no number exists for %p", async (phone) => {
