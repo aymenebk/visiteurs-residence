@@ -57,8 +57,8 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 ### Aymene — Suivi Visiteurs
 
-- [ ] T018 [US5] @Aymene — First-login flow on the mock with `gnew` + Jest + Maestro `first-login` in `apps/guard/` · deps: T007, T009, T010
-- [ ] T019 [US2] @Aymene — Maestro check: after a number change on the mock, the call screen dials the new number, in `apps/guard/e2e/` · deps: T009, 002:T024
+- [X] T018 [US5] @Aymene — First-login flow on the mock with `gnew` + Jest + Maestro `first-login` in `apps/guard/` · deps: T007, T009, T010
+- [X] T019 [US2] @Aymene — Maestro check: after a number change on the mock, the call screen dials the new number, in `apps/guard/e2e/` · deps: T009, 002:T024
 
 ### Samer — Gestion Visiteurs
 
@@ -69,14 +69,14 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 
 **Checkpoint CP2**: T017 green →
 
-- [ ] T024 [P] @Aymene — Guard app on `--api=real`; rerun T018, T019 · deps: T017, T018, T019
+- [X] T024 [P] @Aymene — Guard app on `--api=real`; rerun T018, T019 · deps: T017, T018, T019
 - [ ] T025 [P] @Samer — Supervisor app on `--api=real`; rerun T023 · deps: T017, T023
 
 ---
 
 ## CP3 — Feature accepted
 
-- [ ] T026 [P] [US1] [US2] [US5] @Aymene — Quickstart steps 1, 2, 5 on the guard phone (guard side of §9-6) · deps: T024 · review: all three
+- [X] T026 [P] [US1] [US2] [US5] @Aymene — Quickstart steps 1, 2, 5 on the guard phone (guard side of §9-6) · deps: T024 · review: all three · done 2026-12-08: Redmi Note 10S, real backend: (1) reset → « Session terminée », old password refused, new one forces a change; (2) Bloc 05 number change → call screen and dialer show the new number, call recorded; (5) deactivation → « Session terminée », generic login refusal, past visit still shows g01. Review pending (all three)
 - [ ] T027 [P] [US1] [US2] [US3] [US4] [US5] @Samer — Quickstart steps 1–6 and 8 on the supervisor phone; record in `specs/004-account-admin-contacts/acceptance.md` · deps: T025 · review: all three
 - [ ] T028 @Elhassane — Quickstart step 7: run the CLI procedure on the server; merge to `main`, tag the contract version (merge order) · deps: T003, T016, T026, T027 · review: all three
 

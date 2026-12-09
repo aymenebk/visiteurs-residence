@@ -21,7 +21,8 @@ name: First login (gnew)
     id: first-login-form-new
 - inputText: court1
 - hideKeyboard
-- assertVisible: "au moins 8 caractères"
+# The rule is shown as « ✗ au moins 8 caractères »: a Maestro text must match the whole line.
+- assertVisible: ".*au moins 8 caractères"
 - tapOn:
     id: first-login-form-submit
 - assertVisible: "Choisissez votre mot de passe"
@@ -44,6 +45,12 @@ name: First login (gnew)
 - hideKeyboard
 - tapOn:
     id: first-login-form-submit
+# Android may offer to save the new password in Google's manager: it covers the app, so refuse it.
+- runFlow:
+    when:
+      visible: ".*Enregistrer.*mot de passe.*Google.*"
+    commands:
+      - tapOn: "Jamais"
 - extendedWaitUntil:
     visible: "Connecté : gnew"
     timeout: 15000
@@ -67,6 +74,12 @@ name: First login (gnew)
     env:
       IDENTIFIER: gnew
       PASSWORD: Nouveau2026
+# Android may offer to save the new password in Google's manager: it covers the app, so refuse it.
+- runFlow:
+    when:
+      visible: ".*Enregistrer.*mot de passe.*Google.*"
+    commands:
+      - tapOn: "Jamais"
 - extendedWaitUntil:
     visible: "Connecté : gnew"
     timeout: 15000
