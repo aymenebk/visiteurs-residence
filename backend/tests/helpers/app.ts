@@ -20,6 +20,9 @@ export const testConfig: Config = {
   photoDir: "./data/test-photos",
   residenceTimezone: "Africa/Algiers",
   photoSigningSecret: "test-photo-signing-secret-32-chars-minimum!",
+  offlineClockDriftSeconds: 5 * 60,
+  offlineAttributionDays: 30,
+  testSupport: false,
 };
 
 export interface TestApp {

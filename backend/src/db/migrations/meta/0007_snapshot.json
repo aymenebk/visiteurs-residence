@@ -1,0 +1,1555 @@
+{
+  "id": "e027af29-63e9-45c7-8418-4f4534b544b6",
+  "prevId": "584600e0-f5bd-45aa-a4e9-212d6438c5c4",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.audit_log": {
+      "name": "audit_log",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "audit_log_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actor_role": {
+          "name": "actor_role",
+          "type": "audit_actor_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_guard_id": {
+          "name": "actor_guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attempted_identifier": {
+          "name": "attempted_identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "audit_outcome",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_ip": {
+          "name": "source_ip",
+          "type": "inet",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "device_id": {
+          "name": "device_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "details": {
+          "name": "details",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "audit_log_actor_guard_id_guards_id_fk": {
+          "name": "audit_log_actor_guard_id_guards_id_fk",
+          "tableFrom": "audit_log",
+          "tableTo": "guards",
+          "columnsFrom": ["actor_guard_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.blocs": {
+      "name": "blocs",
+      "schema": "",
+      "columns": {
+        "number": {
+          "name": "number",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "representative_name": {
+          "name": "representative_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "representative_phone": {
+          "name": "representative_phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "blocs_number_range": {
+          "name": "blocs_number_range",
+          "value": "\"blocs\".\"number\" BETWEEN 1 AND 11"
+        },
+        "blocs_phone_format": {
+          "name": "blocs_phone_format",
+          "value": "\"blocs\".\"representative_phone\" IS NULL OR \"blocs\".\"representative_phone\" ~ '^\\+?[0-9]{8,15}$'"
+        },
+        "blocs_name_length": {
+          "name": "blocs_name_length",
+          "value": "\"blocs\".\"representative_name\" IS NULL OR length(\"blocs\".\"representative_name\") <= 80"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.calls": {
+      "name": "calls",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "guard_id": {
+          "name": "guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bloc": {
+          "name": "bloc",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "captured_at": {
+          "name": "captured_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offline": {
+          "name": "offline",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "calls_vehicle_id_vehicles_id_fk": {
+          "name": "calls_vehicle_id_vehicles_id_fk",
+          "tableFrom": "calls",
+          "tableTo": "vehicles",
+          "columnsFrom": ["vehicle_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "calls_guard_id_guards_id_fk": {
+          "name": "calls_guard_id_guards_id_fk",
+          "tableFrom": "calls",
+          "tableTo": "guards",
+          "columnsFrom": ["guard_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "calls_bloc_blocs_number_fk": {
+          "name": "calls_bloc_blocs_number_fk",
+          "tableFrom": "calls",
+          "tableTo": "blocs",
+          "columnsFrom": ["bloc"],
+          "columnsTo": ["number"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "calls_reason_length": {
+          "name": "calls_reason_length",
+          "value": "\"calls\".\"reason\" IS NULL OR length(\"calls\".\"reason\") <= 200"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.exit_without_entry_events": {
+      "name": "exit_without_entry_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "guard_id": {
+          "name": "guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "captured_at": {
+          "name": "captured_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offline": {
+          "name": "offline",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photo_id": {
+          "name": "photo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "exit_without_entry_events_vehicle_id_vehicles_id_fk": {
+          "name": "exit_without_entry_events_vehicle_id_vehicles_id_fk",
+          "tableFrom": "exit_without_entry_events",
+          "tableTo": "vehicles",
+          "columnsFrom": ["vehicle_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "exit_without_entry_events_guard_id_guards_id_fk": {
+          "name": "exit_without_entry_events_guard_id_guards_id_fk",
+          "tableFrom": "exit_without_entry_events",
+          "tableTo": "guards",
+          "columnsFrom": ["guard_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "exit_without_entry_events_photo_id_photos_id_fk": {
+          "name": "exit_without_entry_events_photo_id_photos_id_fk",
+          "tableFrom": "exit_without_entry_events",
+          "tableTo": "photos",
+          "columnsFrom": ["photo_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.file_deletion_outbox": {
+      "name": "file_deletion_outbox",
+      "schema": "",
+      "columns": {
+        "photo_id": {
+          "name": "photo_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "enqueued_at": {
+          "name": "enqueued_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "last_error": {
+          "name": "last_error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.guard_login_attempts": {
+      "name": "guard_login_attempts",
+      "schema": "",
+      "columns": {
+        "identifier_key": {
+          "name": "identifier_key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "failed_count": {
+          "name": "failed_count",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_failed_at": {
+          "name": "last_failed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "guard_login_attempts_count": {
+          "name": "guard_login_attempts_count",
+          "value": "\"guard_login_attempts\".\"failed_count\" BETWEEN 0 AND 5"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.guards": {
+      "name": "guards",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "must_change_password": {
+          "name": "must_change_password",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "password_changed_at": {
+          "name": "password_changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deactivated_at": {
+          "name": "deactivated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "guards_identifier_unique": {
+          "name": "guards_identifier_unique",
+          "nullsNotDistinct": false,
+          "columns": ["identifier"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "guards_identifier_normalized": {
+          "name": "guards_identifier_normalized",
+          "value": "\"guards\".\"identifier\" = lower(btrim(\"guards\".\"identifier\")) AND length(\"guards\".\"identifier\") > 0"
+        },
+        "guards_identifier_format": {
+          "name": "guards_identifier_format",
+          "value": "\"guards\".\"identifier\" ~ '^[a-z0-9._-]{1,32}$'"
+        },
+        "guards_deactivated_at_iff_inactive": {
+          "name": "guards_deactivated_at_iff_inactive",
+          "value": "\"guards\".\"active\" = (\"guards\".\"deactivated_at\" IS NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.idempotency_records": {
+      "name": "idempotency_records",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "guard_id": {
+          "name": "guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "route": {
+          "name": "route",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "response": {
+          "name": "response",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resource_id": {
+          "name": "resource_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idempotency_records_created_at": {
+          "name": "idempotency_records_created_at",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.photos": {
+      "name": "photos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "bytes": {
+          "name": "bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "width": {
+          "name": "width",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "height": {
+          "name": "height",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "photos_max_2mb": {
+          "name": "photos_max_2mb",
+          "value": "\"photos\".\"bytes\" > 0 AND \"photos\".\"bytes\" <= 2097152"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.quarantined_items": {
+      "name": "quarantined_items",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "quarantine_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photo_id": {
+          "name": "photo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "made_by_guard_id": {
+          "name": "made_by_guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "submitted_by_guard_id": {
+          "name": "submitted_by_guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "resolved_at": {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resolved_by": {
+          "name": "resolved_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "quarantined_items_photo_id_photos_id_fk": {
+          "name": "quarantined_items_photo_id_photos_id_fk",
+          "tableFrom": "quarantined_items",
+          "tableTo": "photos",
+          "columnsFrom": ["photo_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "quarantined_items_made_by_guard_id_guards_id_fk": {
+          "name": "quarantined_items_made_by_guard_id_guards_id_fk",
+          "tableFrom": "quarantined_items",
+          "tableTo": "guards",
+          "columnsFrom": ["made_by_guard_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "quarantined_items_submitted_by_guard_id_guards_id_fk": {
+          "name": "quarantined_items_submitted_by_guard_id_guards_id_fk",
+          "tableFrom": "quarantined_items",
+          "tableTo": "guards",
+          "columnsFrom": ["submitted_by_guard_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "quarantined_items_idempotency_key_unique": {
+          "name": "quarantined_items_idempotency_key_unique",
+          "nullsNotDistinct": false,
+          "columns": ["idempotency_key"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.review_items": {
+      "name": "review_items",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "type": {
+          "name": "type",
+          "type": "review_item_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visit_id": {
+          "name": "visit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_id": {
+          "name": "event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quarantine_id": {
+          "name": "quarantine_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "resolved_at": {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resolved_note": {
+          "name": "resolved_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "review_items_open": {
+          "name": "review_items_open",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "first"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"review_items\".\"resolved_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "review_items_visit_id_visits_id_fk": {
+          "name": "review_items_visit_id_visits_id_fk",
+          "tableFrom": "review_items",
+          "tableTo": "visits",
+          "columnsFrom": ["visit_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "review_items_vehicle_id_vehicles_id_fk": {
+          "name": "review_items_vehicle_id_vehicles_id_fk",
+          "tableFrom": "review_items",
+          "tableTo": "vehicles",
+          "columnsFrom": ["vehicle_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "review_items_event_id_exit_without_entry_events_id_fk": {
+          "name": "review_items_event_id_exit_without_entry_events_id_fk",
+          "tableFrom": "review_items",
+          "tableTo": "exit_without_entry_events",
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "review_items_quarantine_id_quarantined_items_id_fk": {
+          "name": "review_items_quarantine_id_quarantined_items_id_fk",
+          "tableFrom": "review_items",
+          "tableTo": "quarantined_items",
+          "columnsFrom": ["quarantine_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "review_items_reference_matches_type": {
+          "name": "review_items_reference_matches_type",
+          "value": "num_nonnulls(\"review_items\".\"visit_id\", \"review_items\".\"vehicle_id\", \"review_items\".\"event_id\", \"review_items\".\"quarantine_id\") = 1 AND CASE \"review_items\".\"type\"\n        WHEN 'visit_without_photo' THEN \"review_items\".\"visit_id\" IS NOT NULL\n        WHEN 'closed_on_reentry' THEN \"review_items\".\"visit_id\" IS NOT NULL\n        WHEN 'offline_clock_drift' THEN num_nonnulls(\"review_items\".\"visit_id\", \"review_items\".\"event_id\", \"review_items\".\"quarantine_id\") = 1\n        WHEN 'exit_without_entry' THEN \"review_items\".\"event_id\" IS NOT NULL\n        WHEN 'nonstandard_plate' THEN \"review_items\".\"vehicle_id\" IS NOT NULL\n        WHEN 'sync_quarantined' THEN \"review_items\".\"quarantine_id\" IS NOT NULL\n      END"
+        },
+        "review_items_note_length": {
+          "name": "review_items_note_length",
+          "value": "\"review_items\".\"resolved_note\" IS NULL OR length(\"review_items\".\"resolved_note\") <= 500"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.sessions": {
+      "name": "sessions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "session_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "guard_id": {
+          "name": "guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "device_id": {
+          "name": "device_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_activity_at": {
+          "name": "last_activity_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "end_reason": {
+          "name": "end_reason",
+          "type": "session_end_reason",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "restricted": {
+          "name": "restricted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "sessions_open_by_guard": {
+          "name": "sessions_open_by_guard",
+          "columns": [
+            {
+              "expression": "guard_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"sessions\".\"ended_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sessions_device_guard_created": {
+          "name": "sessions_device_guard_created",
+          "columns": [
+            {
+              "expression": "device_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "guard_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessions_guard_id_guards_id_fk": {
+          "name": "sessions_guard_id_guards_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "guards",
+          "columnsFrom": ["guard_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sessions_token_hash_unique": {
+          "name": "sessions_token_hash_unique",
+          "nullsNotDistinct": false,
+          "columns": ["token_hash"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "sessions_guard_iff_role": {
+          "name": "sessions_guard_iff_role",
+          "value": "(\"sessions\".\"role\" = 'guard') = (\"sessions\".\"guard_id\" IS NOT NULL)"
+        },
+        "sessions_end_reason_iff_ended": {
+          "name": "sessions_end_reason_iff_ended",
+          "value": "(\"sessions\".\"ended_at\" IS NULL) = (\"sessions\".\"end_reason\" IS NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.supervisor": {
+      "name": "supervisor",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_changed_at": {
+          "name": "password_changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "supervisor_single_row": {
+          "name": "supervisor_single_row",
+          "value": "\"supervisor\".\"id\" = 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.supervisor_login_throttle": {
+      "name": "supervisor_login_throttle",
+      "schema": "",
+      "columns": {
+        "source_key": {
+          "name": "source_key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "failed_count": {
+          "name": "failed_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "next_allowed_at": {
+          "name": "next_allowed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "supervisor_login_throttle_count": {
+          "name": "supervisor_login_throttle_count",
+          "value": "\"supervisor_login_throttle\".\"failed_count\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.vehicles": {
+      "name": "vehicles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "plate": {
+          "name": "plate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plate_nonstandard": {
+          "name": "plate_nonstandard",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "vehicles_plate_trgm": {
+          "name": "vehicles_plate_trgm",
+          "columns": [
+            {
+              "expression": "\"plate\" gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vehicles_plate_unique": {
+          "name": "vehicles_plate_unique",
+          "nullsNotDistinct": false,
+          "columns": ["plate"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.visits": {
+      "name": "visits",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bloc": {
+          "name": "bloc",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "apartment": {
+          "name": "apartment",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_guard_id": {
+          "name": "entry_guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entered_at": {
+          "name": "entered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_captured_at": {
+          "name": "entry_captured_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_sent_at": {
+          "name": "entry_sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_offline": {
+          "name": "entry_offline",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_photo_id": {
+          "name": "entry_photo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "entry_without_photo": {
+          "name": "entry_without_photo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_photo_deleted": {
+          "name": "entry_photo_deleted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "exit_guard_id": {
+          "name": "exit_guard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "exited_at": {
+          "name": "exited_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "exit_captured_at": {
+          "name": "exit_captured_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "exit_sent_at": {
+          "name": "exit_sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "exit_offline": {
+          "name": "exit_offline",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "exit_photo_id": {
+          "name": "exit_photo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "exit_without_photo": {
+          "name": "exit_without_photo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "exit_photo_deleted": {
+          "name": "exit_photo_deleted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "closed_on_reentry": {
+          "name": "closed_on_reentry",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "visits_one_open_per_vehicle": {
+          "name": "visits_one_open_per_vehicle",
+          "columns": [
+            {
+              "expression": "vehicle_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"visits\".\"exited_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "visits_entered_at_id_desc": {
+          "name": "visits_entered_at_id_desc",
+          "columns": [
+            {
+              "expression": "entered_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "first"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "first"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "visits_exited_at": {
+          "name": "visits_exited_at",
+          "columns": [
+            {
+              "expression": "exited_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "visits_bloc_apartment": {
+          "name": "visits_bloc_apartment",
+          "columns": [
+            {
+              "expression": "bloc",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "apartment",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "visits_entry_guard_id": {
+          "name": "visits_entry_guard_id",
+          "columns": [
+            {
+              "expression": "entry_guard_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "visits_exit_guard_id": {
+          "name": "visits_exit_guard_id",
+          "columns": [
+            {
+              "expression": "exit_guard_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "visits_vehicle_id_vehicles_id_fk": {
+          "name": "visits_vehicle_id_vehicles_id_fk",
+          "tableFrom": "visits",
+          "tableTo": "vehicles",
+          "columnsFrom": ["vehicle_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "visits_bloc_blocs_number_fk": {
+          "name": "visits_bloc_blocs_number_fk",
+          "tableFrom": "visits",
+          "tableTo": "blocs",
+          "columnsFrom": ["bloc"],
+          "columnsTo": ["number"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "visits_entry_guard_id_guards_id_fk": {
+          "name": "visits_entry_guard_id_guards_id_fk",
+          "tableFrom": "visits",
+          "tableTo": "guards",
+          "columnsFrom": ["entry_guard_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "visits_entry_photo_id_photos_id_fk": {
+          "name": "visits_entry_photo_id_photos_id_fk",
+          "tableFrom": "visits",
+          "tableTo": "photos",
+          "columnsFrom": ["entry_photo_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "visits_exit_guard_id_guards_id_fk": {
+          "name": "visits_exit_guard_id_guards_id_fk",
+          "tableFrom": "visits",
+          "tableTo": "guards",
+          "columnsFrom": ["exit_guard_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "visits_exit_photo_id_photos_id_fk": {
+          "name": "visits_exit_photo_id_photos_id_fk",
+          "tableFrom": "visits",
+          "tableTo": "photos",
+          "columnsFrom": ["exit_photo_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "visits_apartment_range": {
+          "name": "visits_apartment_range",
+          "value": "\"visits\".\"apartment\" BETWEEN 1 AND 42"
+        },
+        "visits_entry_photo_flags": {
+          "name": "visits_entry_photo_flags",
+          "value": "(\"visits\".\"entry_photo_id\" IS NULL) = (\"visits\".\"entry_without_photo\" OR \"visits\".\"entry_photo_deleted\")\n        AND NOT (\"visits\".\"entry_without_photo\" AND \"visits\".\"entry_photo_deleted\")"
+        },
+        "visits_exit_photo_flags": {
+          "name": "visits_exit_photo_flags",
+          "value": "(NOT \"visits\".\"exit_photo_deleted\" OR \"visits\".\"exited_at\" IS NOT NULL)\n        AND NOT (COALESCE(\"visits\".\"exit_without_photo\", false) AND \"visits\".\"exit_photo_deleted\")"
+        },
+        "visits_exit_after_entry": {
+          "name": "visits_exit_after_entry",
+          "value": "\"visits\".\"exited_at\" IS NULL OR \"visits\".\"exited_at\" >= \"visits\".\"entered_at\""
+        },
+        "visits_exit_fields_together": {
+          "name": "visits_exit_fields_together",
+          "value": "(\"visits\".\"exited_at\" IS NULL) = (\"visits\".\"exit_guard_id\" IS NULL)\n        AND (\"visits\".\"exited_at\" IS NULL) = (\"visits\".\"exit_captured_at\" IS NULL)\n        AND (\"visits\".\"exited_at\" IS NULL) = (\"visits\".\"exit_sent_at\" IS NULL)\n        AND (\"visits\".\"exited_at\" IS NULL) = (\"visits\".\"exit_offline\" IS NULL)\n        AND (\"visits\".\"exited_at\" IS NULL) = (\"visits\".\"exit_without_photo\" IS NULL)"
+        },
+        "visits_exit_photo_only_when_exited": {
+          "name": "visits_exit_photo_only_when_exited",
+          "value": "\"visits\".\"exit_photo_id\" IS NULL OR \"visits\".\"exited_at\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.audit_actor_role": {
+      "name": "audit_actor_role",
+      "schema": "public",
+      "values": ["guard", "supervisor", "anonymous", "system"]
+    },
+    "public.audit_outcome": {
+      "name": "audit_outcome",
+      "schema": "public",
+      "values": ["success", "failure", "denied"]
+    },
+    "public.quarantine_kind": {
+      "name": "quarantine_kind",
+      "schema": "public",
+      "values": ["entry", "exit"]
+    },
+    "public.review_item_type": {
+      "name": "review_item_type",
+      "schema": "public",
+      "values": [
+        "visit_without_photo",
+        "exit_without_entry",
+        "nonstandard_plate",
+        "closed_on_reentry",
+        "offline_clock_drift",
+        "sync_quarantined"
+      ]
+    },
+    "public.session_end_reason": {
+      "name": "session_end_reason",
+      "schema": "public",
+      "values": ["logout", "idle_timeout", "expired", "password_changed", "deactivated"]
+    },
+    "public.session_role": {
+      "name": "session_role",
+      "schema": "public",
+      "values": ["guard", "supervisor"]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -48,10 +48,14 @@ function canonical(value: unknown): unknown {
 /**
  * SHA-256 of the request data (key order does not matter) and of the photo, if any. The author
  * (`madeByGuardId`) is part of the data, so the same item resent by another signed-in guard after
- * an interrupted sync (005) is still recognised as the same request.
+ * an interrupted sync (005) is still recognised as the same request. `sentAt` is left out: the
+ * phone sets it again on every retry (005 contracts/sync.md, drift check), so a retry after a lost
+ * answer is still the same request.
  */
 export function hashRequest(data: unknown, photoSha256?: Buffer): Buffer {
-  const hash = createHash("sha256").update(JSON.stringify(canonical(data)));
+  const stable = { ...(data as Record<string, unknown>) };
+  delete stable["sentAt"];
+  const hash = createHash("sha256").update(JSON.stringify(canonical(stable)));
   if (photoSha256) hash.update(photoSha256);
   return hash.digest();
 }

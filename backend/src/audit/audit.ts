@@ -18,6 +18,9 @@ export type AuditAction =
   | "vehicle.lookup"
   | "call.started"
   | "item.quarantined"
+  // 005 FR-010: an offline item refused at sync, or resent and answered from its first result.
+  | "item.refused"
+  | "item.replayed"
   // 003: ids and counts only (spec Q3); `photo.viewed` is deliberately not logged.
   | "review.resolved"
   | "deletion.photo"

@@ -14,7 +14,6 @@ import {
   client,
   expectProblem,
   mockOnly,
-  target,
   newDeviceId,
   rawRequest,
   resetTarget,
@@ -102,10 +101,7 @@ beforeEach(async () => {
   guardId = session.guard!.id;
 });
 
-// The backend does not serve this route yet (005:T013): mock only until it does, then use `describe`.
-const quarantineSuite = target === "real" ? describe.skip : describe;
-
-quarantineSuite("GET /quarantined-items/{id}", () => {
+describe("GET /quarantined-items/{id}", () => {
   it("gives the Responsable the detail of a quarantined offline exit", async () => {
     const { data, quarantineId } = await quarantineAnExit();
     const item = await (await supervisor()).getQuarantinedItem(quarantineId);
@@ -217,6 +213,24 @@ describe("replay of offline items on 002's endpoints (201 / 200 / 202)", () => {
     const first = await guard().registerExit({ data });
     expect(first.status).toBe(201);
     expect(await guard().registerExit({ data })).toEqual(first);
+  });
+
+  it("treats a resend with a fresh sentAt as the same item (the engine sets it on every send)", async () => {
+    const data = entry();
+    const first = await guard().registerEntry({ data });
+    expect(first.status).toBe(201);
+    if (first.status === 202) throw new Error("unexpected quarantine");
+    const again = await guard().registerEntry({
+      data: { ...data, sentAt: new Date(Date.now() + 30_000).toISOString() },
+    });
+    expect(again.status).toBe(200);
+    if (again.status === 202) throw new Error("unexpected quarantine");
+    expect(again.visit.id).toBe(first.visit.id);
+    const call = { ...offlineTiming(), bloc: 5 };
+    expect(await guard().recordCall(call)).toEqual({ status: 201 });
+    expect(
+      await guard().recordCall({ ...call, sentAt: new Date(Date.now() + 30_000).toISOString() }),
+    ).toEqual({ status: 200 });
   });
 
   it("replays a quarantine as the same 202, with the same quarantine id", async () => {
