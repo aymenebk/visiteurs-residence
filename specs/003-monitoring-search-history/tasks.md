@@ -63,7 +63,7 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 - [X] T019 [US3] @Samer — Vehicle history with thumbnails and full photo, « photo supprimée » / « sans photo » in `apps/supervisor/app/vehicle/` · deps: T005, T006, T009
 - [X] T020 [US4] @Samer — Deletion of photo / visit / history with ConfirmDialog; handles a visit deleted while viewed, in `apps/supervisor/app/vehicle/` · deps: T019
 - [X] T021 @Samer — « À vérifier » list (all review types) and resolve with note in `apps/supervisor/app/review/` · deps: T006, T009
-- [ ] T022 [US1] [US2] [US3] [US4] @Samer — Jest + Maestro flows on the mock in `apps/supervisor/tests/`, `apps/supervisor/e2e/` · deps: T017, T018, T020, T021
+- [X] T022 [US1] [US2] [US3] [US4] @Samer — Jest + Maestro flows on the mock in `apps/supervisor/tests/`, `apps/supervisor/e2e/` · deps: T017, T018, T020, T021 (Jest green; Maestro flow written but NOT run — no Maestro/device on this machine)
 
 **Checkpoint CP2**: T016 and T015 green →
 
