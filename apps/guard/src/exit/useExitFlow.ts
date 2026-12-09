@@ -6,6 +6,7 @@
 import {
   ApiError,
   isStandardPlate,
+  NetworkError,
   type ExitRequest,
   type ExitWithoutEntryEvent,
   type PhotoUpload,
@@ -16,6 +17,8 @@ import * as Crypto from "expo-crypto";
 import { useCallback, useRef, useState } from "react";
 
 import { checkPlate } from "../entry/plate";
+import { toVehicleRecord } from "../offline/cache/record";
+import { useOfflineMode } from "../offline/OfflineContext";
 import { messageFor, useSession } from "../session/SessionContext";
 
 export type ExitStep = "capture" | "plate" | "details" | "done";
@@ -30,7 +33,10 @@ export type ExitLookup =
   | { status: "error"; message: string };
 
 export type ExitResult =
-  { kind: "closed"; visit: Visit } | { kind: "withoutEntry"; event: ExitWithoutEntryEvent };
+  | { kind: "closed"; visit: Visit }
+  | { kind: "withoutEntry"; event: ExitWithoutEntryEvent }
+  /** Written to the queue on this phone (005:T016): sent when the network returns. */
+  | { kind: "queued"; plate: string; withoutEntry: boolean };
 
 export interface ExitState {
   step: ExitStep;
@@ -61,7 +67,8 @@ const INITIAL: ExitState = {
 };
 
 export function useExitFlow(newKey: () => string = () => Crypto.randomUUID()) {
-  const { authenticated } = useSession();
+  const { authenticated, guard } = useSession();
+  const { offline, capture, knowledge } = useOfflineMode();
   const [state, setState] = useState<ExitState>(INITIAL);
   /** Kept across retries of the same exit; a new key for a different request. */
   const key = useRef<string | null>(null);
@@ -74,6 +81,16 @@ export function useExitFlow(newKey: () => string = () => Crypto.randomUUID()) {
   const lookup = useCallback(
     async (plate: string) => {
       update({ lookup: { status: "loading" } });
+      if (offline && knowledge && guard) {
+        // Offline: what the phone knows from its snapshots and its queue, possibly out of date.
+        const record = toVehicleRecord(plate, await knowledge.lookup(plate), guard);
+        update({
+          lookup: record?.openVisit
+            ? { status: "open", record, visit: record.openVisit }
+            : { status: "noOpen", record },
+        });
+        return;
+      }
       try {
         const record = await authenticated((api) => api.lookupVehicle({ plate }));
         update({
@@ -89,7 +106,7 @@ export function useExitFlow(newKey: () => string = () => Crypto.randomUUID()) {
         }
       }
     },
-    [authenticated, update],
+    [authenticated, guard, knowledge, offline, update],
   );
 
   const send = async (recordWithoutEntry: boolean) => {
@@ -106,6 +123,23 @@ export function useExitFlow(newKey: () => string = () => Crypto.randomUUID()) {
       recordWithoutEntry,
     };
     update({ sending: true, sendMessage: null });
+    /** Writes the exit to the queue (005:T016); false when this phone cannot (no queue/guard). */
+    const queueIt = async (): Promise<boolean> => {
+      if (!capture || !guard || state.plate === null) return false;
+      try {
+        await capture.exit(data, { guardId: guard.id, photo: state.photo });
+        key.current = null;
+        update({
+          sending: false,
+          step: "done",
+          result: { kind: "queued", plate: data.plate, withoutEntry: recordWithoutEntry },
+        });
+      } catch (error) {
+        update({ sending: false, sendMessage: messageFor(error) });
+      }
+      return true;
+    };
+    if (offline && (await queueIt())) return;
     try {
       const sent = await authenticated((api) =>
         api.registerExit({ data, ...(state.photo && { photo: state.photo }) }),
@@ -121,6 +155,8 @@ export function useExitFlow(newKey: () => string = () => Crypto.randomUUID()) {
             : { kind: "withoutEntry", event: sent.exitWithoutEntry },
       });
     } catch (error) {
+      // The network dropped during the send: the same exit (same key) goes to the queue.
+      if (error instanceof NetworkError && (await queueIt())) return;
       if (error instanceof ApiError && error.problem.code === "NO_OPEN_VISIT") {
         // The visit was closed meanwhile (another guard): warn as for a vehicle not inside.
         key.current = null;

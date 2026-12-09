@@ -7,6 +7,7 @@
 import {
   ApiError,
   isStandardPlate,
+  NetworkError,
   type EntryRequest,
   type PhotoUpload,
   type VehicleRecord,
@@ -15,6 +16,8 @@ import {
 import * as Crypto from "expo-crypto";
 import { useCallback, useRef, useState } from "react";
 
+import { toVehicleRecord } from "../offline/cache/record";
+import { useOfflineMode } from "../offline/OfflineContext";
 import type { PlateReading } from "../ocr/readPlate";
 import { messageFor, useSession } from "../session/SessionContext";
 import { checkPlate } from "./plate";
@@ -55,6 +58,8 @@ export interface EntryState {
   sending: boolean;
   sendMessage: string | null;
   visit: Visit | null;
+  /** The entry was written to the queue on this phone (005:T016): sent when the network returns. */
+  queued: boolean;
 }
 
 const INITIAL: EntryState = {
@@ -74,10 +79,12 @@ const INITIAL: EntryState = {
   sending: false,
   sendMessage: null,
   visit: null,
+  queued: false,
 };
 
 export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
-  const { authenticated } = useSession();
+  const { authenticated, guard } = useSession();
+  const { offline, capture, knowledge } = useOfflineMode();
   const [state, setState] = useState<EntryState>(INITIAL);
   /** Kept across retries of the same entry; cleared when the guard changes what is sent. */
   const key = useRef<string | null>(null);
@@ -98,6 +105,18 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
   const lookup = useCallback(
     async (plate: string) => {
       update({ lookup: { status: "loading" } });
+      if (offline && knowledge && guard) {
+        // Offline (US5): what the phone knows from its snapshots and its queue, possibly out of date.
+        const record = toVehicleRecord(plate, await knowledge.lookup(plate), guard);
+        setState((s) => ({
+          ...s,
+          lookup: record ? { status: "known", record } : { status: "new" },
+          alreadyOpen: record?.openVisit ?? null,
+          bloc: s.bloc ?? record?.lastDestination.bloc ?? null,
+          apartment: s.apartment ?? record?.lastDestination.apartment ?? null,
+        }));
+        return;
+      }
       try {
         const record = await authenticated((api) => api.lookupVehicle({ plate }));
         // Known vehicle: last Bloc/Apartment offered for confirmation or change (US3-1).
@@ -116,7 +135,7 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
         }
       }
     },
-    [authenticated, update],
+    [authenticated, guard, knowledge, offline, update],
   );
 
   const actions = {
@@ -223,6 +242,19 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
         closePreviousOpenVisit: state.closePrevious,
       };
       update({ sending: true, sendMessage: null });
+      /** Writes the entry to the queue (005:T016); false when this phone cannot (no queue/guard). */
+      const queueIt = async (): Promise<boolean> => {
+        if (!capture || !guard) return false;
+        try {
+          await capture.entry(data, { guardId: guard.id, photo: state.photo });
+          key.current = null;
+          update({ sending: false, queued: true, step: "done" });
+        } catch (error) {
+          update({ sending: false, sendMessage: messageFor(error) });
+        }
+        return true;
+      };
+      if (offline && (await queueIt())) return;
       try {
         const result = await authenticated((api) =>
           api.registerEntry({ data, ...(state.photo && { photo: state.photo }) }),
@@ -231,6 +263,8 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
         key.current = null;
         update({ sending: false, visit: result.visit, step: "done" });
       } catch (error) {
+        // The network dropped during the send: the same entry (same key) goes to the queue.
+        if (error instanceof NetworkError && (await queueIt())) return;
         const open = openVisitOf(error);
         if (open) {
           // Another guard recorded an entry since the lookup: same warning, same choice (US4-1).

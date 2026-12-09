@@ -28,6 +28,8 @@ export interface CallScreenProps {
   /** The dialer has opened: record the call now (FR-021). */
   onCallStarted: () => void;
   callStatus: CallStatus;
+  /** The saved call is waiting in the phone's queue (005:T016), not yet on the server. */
+  callQueued?: boolean;
   callMessage: string | null;
   onRetry: () => void;
   /** Replaces `Linking.openURL`, for tests. */
@@ -123,7 +125,7 @@ export function CallScreen(props: CallScreenProps) {
       {props.callStatus === "saving" ? <Text style={muted}>{t("guard.call.saving")}</Text> : null}
       {props.callStatus === "saved" ? (
         <Text testID="call-saved" style={text}>
-          {t("guard.call.saved")}
+          {t(props.callQueued ? "guard.call.savedOffline" : "guard.call.saved")}
         </Text>
       ) : null}
       {props.callStatus === "error" ? (

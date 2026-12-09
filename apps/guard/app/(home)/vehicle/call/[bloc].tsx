@@ -11,7 +11,7 @@ export default function CallRoute() {
   const params = useLocalSearchParams<{ bloc: string; vehicleId?: string; plate?: string }>();
   const blocNumber = Number(params.bloc);
   const { blocs, loading, message, reload } = useBlocs();
-  const { status, message: callMessage, record, retry } = useRecordCall();
+  const { status, message: callMessage, queued, record, retry } = useRecordCall();
   const [reason, setReason] = useState("");
   useFocusEffect(
     useCallback(() => {
@@ -36,6 +36,7 @@ export default function CallRoute() {
         })
       }
       callStatus={status}
+      callQueued={queued}
       callMessage={callMessage}
       onRetry={() => void retry()}
     />

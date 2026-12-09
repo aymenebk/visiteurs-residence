@@ -1,9 +1,10 @@
 // Data for the call screen (002:T024): Blocs fetched each time the screen opens (FR-018, the
 // server sends Cache-Control: no-store), and the call recorded through POST /calls (FR-019, FR-021).
-import type { Bloc } from "@visiteurs/contract";
+import { NetworkError, type Bloc, type CallRequest } from "@visiteurs/contract";
 import * as Crypto from "expo-crypto";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useOfflineMode } from "../offline/OfflineContext";
 import { messageFor, useSession } from "../session/SessionContext";
 
 export interface BlocsState {
@@ -51,8 +52,11 @@ export interface CallToRecord {
  * so « Réessayer » after a network error never records the same call twice (research 002 D-6).
  */
 export function useRecordCall(newKey: () => string = () => Crypto.randomUUID()) {
-  const { authenticated } = useSession();
+  const { authenticated, guard } = useSession();
+  const { offline, capture } = useOfflineMode();
   const [status, setStatus] = useState<CallStatus>("idle");
+  /** The call was written to the queue on this phone (005:T016): sent when the network returns. */
+  const [queued, setQueued] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const pending = useRef<{ key: string; capturedAt: string; call: CallToRecord } | null>(null);
 
@@ -62,25 +66,42 @@ export function useRecordCall(newKey: () => string = () => Crypto.randomUUID()) 
     setStatus("saving");
     setMessage(null);
     const reason = item.call.reason?.trim();
+    const request: CallRequest = {
+      idempotencyKey: item.key,
+      capturedAt: item.capturedAt,
+      capturedOffline: false,
+      sentAt: new Date().toISOString(),
+      bloc: item.call.bloc,
+      ...(item.call.vehicleId && { vehicleId: item.call.vehicleId }),
+      ...(reason && { reason }),
+    };
+    /** Writes the call to the queue (005:T016); false when this phone cannot (no queue/guard). */
+    const queueIt = async (): Promise<boolean> => {
+      if (!capture || !guard) return false;
+      try {
+        await capture.call(request, { guardId: guard.id });
+        pending.current = null;
+        setQueued(true);
+        setStatus("saved");
+      } catch (error) {
+        setStatus("error");
+        setMessage(messageFor(error));
+      }
+      return true;
+    };
+    if (offline && (await queueIt())) return;
     try {
-      await authenticated((api) =>
-        api.recordCall({
-          idempotencyKey: item.key,
-          capturedAt: item.capturedAt,
-          capturedOffline: false,
-          sentAt: new Date().toISOString(),
-          bloc: item.call.bloc,
-          ...(item.call.vehicleId && { vehicleId: item.call.vehicleId }),
-          ...(reason && { reason }),
-        }),
-      );
+      await authenticated((api) => api.recordCall(request));
       pending.current = null;
+      setQueued(false);
       setStatus("saved");
     } catch (error) {
+      // The network dropped during the send: the same call (same key) goes to the queue.
+      if (error instanceof NetworkError && (await queueIt())) return;
       setStatus("error");
       setMessage(messageFor(error));
     }
-  }, [authenticated]);
+  }, [authenticated, capture, guard, offline]);
 
   const record = useCallback(
     (call: CallToRecord) => {
@@ -90,5 +111,5 @@ export function useRecordCall(newKey: () => string = () => Crypto.randomUUID()) 
     [newKey, send],
   );
 
-  return { status, message, record, retry: send };
+  return { status, message, queued, record, retry: send };
 }
