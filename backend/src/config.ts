@@ -31,6 +31,10 @@ const EnvSchema = z.object({
   GUARD_LOCKOUT_MINUTES: intFromEnv(15), // DECISION Q1
   /** Photo files (research 002 D-3); back it up together with the database dump. */
   PHOTO_DIR: z.string().min(1).default("./data/photos"),
+  /** Export files (006 data-model): their own folder, never with the photos; purged after 1 h. */
+  EXPORT_DIR: z.string().min(1).default("./data/exports"),
+  /** Typst CLI that renders PDF exports (006 research D-1); a path or a name on PATH. */
+  TYPST_BIN: z.string().min(1).default("typst"),
   /**
    * HMAC key for signed photo URLs (003 research D-3). Unset → a random key per process: links
    * issued before a restart stop working, which is acceptable for 10-minute URLs but means
@@ -65,6 +69,8 @@ export interface Config {
   guardLockoutThreshold: number;
   guardLockoutSeconds: number;
   photoDir: string;
+  exportDir: string;
+  typstBin: string;
   photoSigningSecret: string;
   residenceTimezone: string;
   offlineClockDriftSeconds: number;
@@ -93,6 +99,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     guardLockoutThreshold: e.GUARD_LOCKOUT_THRESHOLD,
     guardLockoutSeconds: e.GUARD_LOCKOUT_MINUTES * 60,
     photoDir: e.PHOTO_DIR,
+    exportDir: e.EXPORT_DIR,
+    typstBin: e.TYPST_BIN,
     residenceTimezone: e.RESIDENCE_TIMEZONE,
     photoSigningSecret: e.PHOTO_SIGNING_SECRET ?? randomBytes(32).toString("hex"),
     offlineClockDriftSeconds: e.OFFLINE_CLOCK_DRIFT_MINUTES * 60,

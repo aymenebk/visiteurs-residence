@@ -395,3 +395,47 @@ export const fileDeletionOutbox = pgTable("file_deletion_outbox", {
   attempts: integer("attempts").notNull().default(0),
   lastError: text("last_error"),
 });
+
+// ── Feature 006 — specs/006-reports-exports/data-model.md ────────────────────────────────────────
+
+export const exportFormat = pgEnum("export_format", ["csv", "pdf"]);
+export const exportStatus = pgEnum("export_status", [
+  "queued",
+  "running",
+  "done",
+  "failed",
+  "cancelled",
+]);
+
+/** Export jobs (research 006 D-2). The id is also the file name; row and file go after 1 hour. */
+export const exportJobs = pgTable(
+  "export_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    format: exportFormat("format").notNull(),
+    /** 003 VisitSearch without cursor/limit; holds the plate fragment, deleted with the job. */
+    filters: jsonb("filters").notNull(),
+    status: exportStatus("status").notNull().default("queued"),
+    totalRows: integer("total_rows"),
+    doneRows: integer("done_rows").notNull().default(0),
+    bytes: bigint("bytes", { mode: "number" }),
+    error: text("error"),
+    /** `passages_AAAA-MM-JJ_HHMM.csv`, set when the file is written. */
+    fileName: text("file_name"),
+    requestedBy: text("requested_by").notNull().default("supervisor"),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    startedAt: tstz("started_at"),
+    finishedAt: tstz("finished_at"),
+    /** finished_at + 1 hour: the purge removes the row and the file after it (FR-011). */
+    expiresAt: tstz("expires_at"),
+  },
+  (t) => [
+    check("export_jobs_done_rows", sql`${t.doneRows} >= 0`),
+    index("export_jobs_queue")
+      .on(t.createdAt)
+      .where(sql`${t.status} IN ('queued', 'running')`),
+    index("export_jobs_expiry")
+      .on(t.expiresAt)
+      .where(sql`${t.expiresAt} IS NOT NULL`),
+  ],
+);

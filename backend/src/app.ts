@@ -12,6 +12,10 @@ import { registerCallRoutes } from "./calls/routes.js";
 import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { sendProblem } from "./http/problem.js";
+import { ExportFileStore } from "./exports/files.js";
+import { ExportWorker } from "./exports/jobs.js";
+import { TypstPdfRenderer, type PdfRenderer } from "./exports/pdf.js";
+import { registerExportRoutes } from "./exports/routes.js";
 import { registerMonitoringRoutes } from "./monitoring/routes.js";
 import { registerTestSupportRoutes, SyncCounters } from "./offline/test-support.js";
 import { registerDeletionRoutes } from "./deletion/routes.js";
@@ -29,6 +33,15 @@ export interface AppDeps {
   config: Config;
   /** Defaults to the local disk store in config.photoDir (research 002 D-3). */
   photoStore?: PhotoStore;
+  /** Defaults to the Typst CLI in config.typstBin (006 research D-1). */
+  pdfRenderer?: PdfRenderer;
+}
+
+declare module "fastify" {
+  interface FastifyInstance {
+    /** 006 export worker: woken when a job is queued; server.ts also starts its timer. */
+    exportWorker: ExportWorker;
+  }
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -77,6 +90,20 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerHistoryRoutes(app, deps);
   registerPhotoRoutes(app, { ...deps, photoStore });
   registerDeletionRoutes(app, deps);
+
+  const exportFiles = new ExportFileStore(deps.config.exportDir);
+  const exportWorker = new ExportWorker(
+    {
+      db: deps.db,
+      files: exportFiles,
+      pdf: deps.pdfRenderer ?? new TypstPdfRenderer(deps.config.typstBin),
+      timeZone: deps.config.residenceTimezone,
+    },
+    (error) => app.log.error({ err: error }, "export worker failed"),
+  );
+  app.decorate("exportWorker", exportWorker);
+  app.addHook("onClose", () => exportWorker.stop());
+  registerExportRoutes(app, { ...deps, files: exportFiles, worker: exportWorker });
 
   await app.ready();
   return app;

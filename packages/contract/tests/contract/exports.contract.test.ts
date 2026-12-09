@@ -1,7 +1,9 @@
-// 006:T007 — contract suite for the 5 export endpoints.
+// 006:T007 — contract suite for the 5 export endpoints; runs against the real backend too (T012).
 //   npm run test:contract -- --target=mock
-// The backend does not serve these routes yet (006:T009, T012): the suite runs on the mock only.
-// Replace `suite` by `describe` when it does. Jobs advance with the mock's clock (`advanceClock`).
+//   npm run test:contract -- --target=real
+// On the mock, jobs advance with its clock (`advanceClock`); on the backend the worker runs them at
+// once and the suite polls. What needs the clock (progress mid-job, queue full, 1-hour purge, link
+// expiry) is mock-only: the backend covers it in backend/tests/integration/export*.test.ts.
 import { randomUUID } from "node:crypto";
 
 import { beforeEach, describe, expect, it } from "vitest";
@@ -12,12 +14,11 @@ import {
   baseUrl,
   client,
   expectProblem,
+  mockOnly,
   newDeviceId,
   resetTarget,
   target,
 } from "./target";
-
-const suite = target === "real" ? describe.skip : describe;
 
 const supervisorToken = async () =>
   (await client().supervisorLogin({ password: "Responsable01", deviceId: newDeviceId() })).token;
@@ -32,15 +33,23 @@ const download = (job: ExportJob, change?: (url: string) => string) => {
 };
 
 async function finished(token: string, job: ExportJob): Promise<ExportJob> {
-  await advanceClock(4);
-  return client(token).getExport(job.id);
+  if (target === "mock") {
+    await advanceClock(4);
+    return client(token).getExport(job.id);
+  }
+  for (let attempt = 0; attempt < 150; attempt += 1) {
+    const current = await client(token).getExport(job.id);
+    if (current.status !== "queued" && current.status !== "running") return current;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`export ${job.id} did not finish within 30 s`);
 }
 
 beforeEach(async () => {
   await resetTarget();
 });
 
-suite("roles", () => {
+describe("roles", () => {
   it("refuses a guard on the job routes (FORBIDDEN_ROLE) and no token (UNAUTHENTICATED)", async () => {
     const guard = client(await guardToken());
     await expectProblem(guard.createExport({ format: "csv", search: {} }), 403, "FORBIDDEN_ROLE");
@@ -51,7 +60,7 @@ suite("roles", () => {
   });
 });
 
-suite("POST /exports, GET /exports/{exportId}", () => {
+describe("POST /exports, GET /exports/{exportId}", () => {
   it("queues a job (202), shows its progress, then the download link when done (US1)", async () => {
     const token = await supervisorToken();
     const supervisor = client(token);
@@ -59,16 +68,19 @@ suite("POST /exports, GET /exports/{exportId}", () => {
     expect(created).toMatchObject({ format: "csv", status: "queued", doneRows: 0, download: null });
     expect(created.totalRows).toBeNull();
 
-    await advanceClock(1.5);
-    const running = await supervisor.getExport(created.id);
-    expect(running.status).toBe("running");
-    expect(running.totalRows).toBeGreaterThan(0);
-    expect(running.doneRows).toBeGreaterThan(0);
-    expect(running.doneRows).toBeLessThan(running.totalRows!);
-    expect(running.download).toBeNull();
+    if (target === "mock") {
+      // Progress mid-job needs the mock's clock; the backend finishes a small export at once.
+      await advanceClock(1.5);
+      const running = await supervisor.getExport(created.id);
+      expect(running.status).toBe("running");
+      expect(running.totalRows).toBeGreaterThan(0);
+      expect(running.doneRows).toBeGreaterThan(0);
+      expect(running.doneRows).toBeLessThan(running.totalRows!);
+      expect(running.download).toBeNull();
+    }
 
     const done = await finished(token, created);
-    expect(done).toMatchObject({ status: "done", doneRows: running.totalRows });
+    expect(done).toMatchObject({ status: "done", doneRows: done.totalRows });
     expect(done.download?.fileName).toMatch(/^passages_\d{4}-\d{2}-\d{2}_\d{4}\.csv$/);
     expect(done.expiresAt).not.toBeNull();
   });
@@ -77,22 +89,26 @@ suite("POST /exports, GET /exports/{exportId}", () => {
     const supervisor = client(await supervisorToken());
     const first = await supervisor.createExport({ format: "csv", search: {} });
     const second = await supervisor.createExport({ format: "pdf", search: {} });
+    // The real backend keeps the other suites' jobs for an hour: look at the newest two.
     const ids = (await supervisor.listExports()).map((j) => j.id);
-    expect(ids).toEqual([second.id, first.id]);
+    expect(ids.slice(0, 2)).toEqual([second.id, first.id]);
   });
 
-  it("refuses a 4th job in progress with EXPORT_QUEUE_FULL (409), then accepts one after a job ends", async () => {
-    const token = await supervisorToken();
-    const supervisor = client(token);
-    for (let i = 0; i < 3; i += 1) await supervisor.createExport({ format: "csv", search: {} });
-    await expectProblem(
-      supervisor.createExport({ format: "pdf", search: {} }),
-      409,
-      "EXPORT_QUEUE_FULL",
-    );
-    await advanceClock(4);
-    await supervisor.createExport({ format: "pdf", search: {} });
-  });
+  mockOnly(
+    "refuses a 4th job in progress with EXPORT_QUEUE_FULL (409), then accepts one after a job ends",
+    async () => {
+      const token = await supervisorToken();
+      const supervisor = client(token);
+      for (let i = 0; i < 3; i += 1) await supervisor.createExport({ format: "csv", search: {} });
+      await expectProblem(
+        supervisor.createExport({ format: "pdf", search: {} }),
+        409,
+        "EXPORT_QUEUE_FULL",
+      );
+      await advanceClock(4);
+      await supervisor.createExport({ format: "pdf", search: {} });
+    },
+  );
 
   it("answers SEARCH_INVALID for a bad search and VALIDATION_FAILED for a bad format", async () => {
     const token = await supervisorToken();
@@ -123,8 +139,8 @@ suite("POST /exports, GET /exports/{exportId}", () => {
   });
 });
 
-suite("DELETE /exports/{exportId}", () => {
-  it("cancels a running job (« annulé »), and deleting is idempotent", async () => {
+describe("DELETE /exports/{exportId}", () => {
+  mockOnly("cancels a running job (« annulé »), and deleting is idempotent", async () => {
     const supervisor = client(await supervisorToken());
     const job = await supervisor.createExport({ format: "csv", search: {} });
     await advanceClock(1);
@@ -147,7 +163,7 @@ suite("DELETE /exports/{exportId}", () => {
     expect(((await response.json()) as { code: string }).code).toBe("EXPORT_NOT_FOUND");
   });
 
-  it("purges a finished job one hour later", async () => {
+  mockOnly("purges a finished job one hour later", async () => {
     const token = await supervisorToken();
     const supervisor = client(token);
     const created = await supervisor.createExport({ format: "csv", search: {} });
@@ -160,7 +176,7 @@ suite("DELETE /exports/{exportId}", () => {
   });
 });
 
-suite("GET /export-files/{exportId} (signed link)", () => {
+describe("GET /export-files/{exportId} (signed link)", () => {
   it("serves the CSV for the rows of the search: BOM, ';', CRLF, quoted, with the French header", async () => {
     const token = await supervisorToken();
     const supervisor = client(token);
@@ -200,7 +216,8 @@ suite("GET /export-files/{exportId} (signed link)", () => {
     expect(response.headers.get("content-disposition")).toContain(".pdf");
     const text = Buffer.from(await response.arrayBuffer()).toString("latin1");
     expect(text.startsWith("%PDF-")).toBe(true);
-    expect(text).toContain("/Count 3");
+    // The mock serves a 3-page fixture; the backend's page count depends on the data.
+    if (target === "mock") expect(text).toContain("/Count 3");
   });
 
   it("answers SIGNATURE_INVALID (403) for a changed signature or an expired link", async () => {
@@ -215,9 +232,11 @@ suite("GET /export-files/{exportId} (signed link)", () => {
       expect(response.status).toBe(403);
       expect(((await response.json()) as { code: string }).code).toBe("SIGNATURE_INVALID");
     }
-    await advanceClock(11 * 60); // the link lasts 10 minutes
-    const expired = await download(done);
-    expect(expired.status).toBe(403);
+    if (target === "mock") {
+      await advanceClock(11 * 60); // the link lasts 10 minutes
+      const expired = await download(done);
+      expect(expired.status).toBe(403);
+    }
   });
 
   it("holds data only: no photo link in the file", async () => {
