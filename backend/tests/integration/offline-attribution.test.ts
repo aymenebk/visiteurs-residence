@@ -111,7 +111,10 @@ describe.skipIf(!hasTestDatabase)("offline attribution (madeByGuardId)", () => {
 
   it("quarantines GUARD_INACTIVE when the author was deactivated", async () => {
     await tokenOf(guardLogin(t.app, "g02", "Gardien02"));
-    await t.handle.db.update(guards).set({ active: false, deactivatedAt: new Date() }).where(eq(guards.id, g02));
+    await t.handle.db
+      .update(guards)
+      .set({ active: false, deactivatedAt: new Date() })
+      .where(eq(guards.id, g02));
     const response = await postEntry(t.app, token, offlineEntry(g02));
     const body = Quarantined.parse(response.json());
     expect([response.statusCode, body.reason]).toEqual([202, "GUARD_INACTIVE"]);
