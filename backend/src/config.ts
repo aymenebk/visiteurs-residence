@@ -46,6 +46,16 @@ const EnvSchema = z.object({
     .min(1)
     .refine(isTimeZone, { message: "not an IANA time zone name (e.g. Africa/Algiers)" }),
   PHOTO_SIGNING_SECRET: z.string().min(32).optional(),
+  /** 005 research D-3: device clock offset at send time that flags an offline item. */
+  OFFLINE_CLOCK_DRIFT_MINUTES: intFromEnv(5), // DECISION 2026-12-01
+  /** 005 FR-014: an offline item's author needs an online session on the device this recently. */
+  OFFLINE_ATTRIBUTION_DAYS: intFromEnv(30), // DECISION 2026-12-01
+  /** 005:T014 soak-test counters under /v1/__test; refused when NODE_ENV=production. */
+  TEST_SUPPORT: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  NODE_ENV: z.string().optional(),
 });
 
 export interface Config {
@@ -63,6 +73,9 @@ export interface Config {
   typstBin: string;
   photoSigningSecret: string;
   residenceTimezone: string;
+  offlineClockDriftSeconds: number;
+  offlineAttributionDays: number;
+  testSupport: boolean;
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -72,6 +85,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     throw new Error(`Invalid configuration:\n  ${problems.join("\n  ")}`);
   }
   const e = parsed.data;
+  if (e.TEST_SUPPORT && e.NODE_ENV === "production") {
+    throw new Error("Invalid configuration:\n  TEST_SUPPORT: must not be true in production");
+  }
   return {
     databaseUrl: e.DATABASE_URL,
     port: e.PORT,
@@ -87,5 +103,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     typstBin: e.TYPST_BIN,
     residenceTimezone: e.RESIDENCE_TIMEZONE,
     photoSigningSecret: e.PHOTO_SIGNING_SECRET ?? randomBytes(32).toString("hex"),
+    offlineClockDriftSeconds: e.OFFLINE_CLOCK_DRIFT_MINUTES * 60,
+    offlineAttributionDays: e.OFFLINE_ATTRIBUTION_DAYS,
+    testSupport: e.TEST_SUPPORT,
   };
 }

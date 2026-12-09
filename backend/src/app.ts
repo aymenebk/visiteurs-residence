@@ -17,10 +17,12 @@ import { ExportWorker } from "./exports/jobs.js";
 import { TypstPdfRenderer, type PdfRenderer } from "./exports/pdf.js";
 import { registerExportRoutes } from "./exports/routes.js";
 import { registerMonitoringRoutes } from "./monitoring/routes.js";
+import { registerTestSupportRoutes, SyncCounters } from "./offline/test-support.js";
 import { registerDeletionRoutes } from "./deletion/routes.js";
 import { registerHistoryRoutes } from "./history/routes.js";
 import { registerPhotoRoutes } from "./photos/routes.js";
 import { registerSearchRoutes } from "./search/routes.js";
+import { registerQuarantineRoutes } from "./quarantine/routes.js";
 import { registerReviewRoutes } from "./review/routes.js";
 import { LocalDiskPhotoStore, type PhotoStore } from "./photos/photo-store.js";
 import { registerRbac } from "./rbac/rbac.js";
@@ -75,10 +77,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerPasswordRoutes(app, deps);
   registerGuardAdminRoutes(app, deps);
   registerBlocAdminRoutes(app, deps);
-  registerVisitRoutes(app, { ...deps, photoStore });
+  // 005:T014: soak-test counters only when TEST_SUPPORT is on (never in production).
+  const syncCounters = deps.config.testSupport ? new SyncCounters() : undefined;
+  if (syncCounters) registerTestSupportRoutes(app, syncCounters);
+  registerVisitRoutes(app, { ...deps, photoStore, ...(syncCounters && { syncCounters }) });
   registerBlocRoutes(app, deps);
   registerCallRoutes(app, deps);
   registerReviewRoutes(app, deps);
+  registerQuarantineRoutes(app, deps);
   registerMonitoringRoutes(app, deps);
   registerSearchRoutes(app, deps);
   registerHistoryRoutes(app, deps);

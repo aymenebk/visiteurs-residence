@@ -17,14 +17,17 @@ export function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-/** Wrapping grid of at least 48 dp options; the selected one is announced as selected. */
+/** Option size and gap, larger than the minimum so a gloved or one-handed tap does not hit a neighbour. */
+export const PICKER_OPTION_SIZE = 56;
+
+/** Wrapping grid of at least 56 dp options; the selected one is announced as selected. */
 export function NumberPicker({ label, min, max, value, onChange, testID }: NumberPickerProps) {
   const theme = useTheme();
   const options = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   return (
     <View style={{ gap: theme.spacing.xs }} testID={testID}>
       <Text style={{ color: theme.colors.text, fontSize: theme.fontSizes.label }}>{label}</Text>
-      <View style={[styles.grid, { gap: theme.spacing.sm }]}>
+      <View style={[styles.grid, { gap: theme.spacing.md }]}>
         {options.map((n) => {
           const selected = n === value;
           return (
@@ -36,8 +39,8 @@ export function NumberPicker({ label, min, max, value, onChange, testID }: Numbe
               onPress={() => onChange(n)}
               testID={testID ? `${testID}-${n}` : undefined}
               style={{
-                minWidth: theme.minTouchTarget,
-                minHeight: theme.minTouchTarget,
+                minWidth: PICKER_OPTION_SIZE,
+                minHeight: PICKER_OPTION_SIZE,
                 alignItems: "center",
                 justifyContent: "center",
                 borderWidth: 2,

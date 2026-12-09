@@ -38,7 +38,11 @@ export function CallButton({
       label={t("call.representative")}
       testID={testID}
       onPress={() => {
-        void openUrl(`tel:${number.replace(/\s+/g, "")}`).then(() => onCallStarted?.());
+        // A phone with no dialer rejects: do not report a call that never started.
+        openUrl(`tel:${number.replace(/\s+/g, "")}`).then(
+          () => onCallStarted?.(),
+          () => undefined,
+        );
       }}
     />
   );

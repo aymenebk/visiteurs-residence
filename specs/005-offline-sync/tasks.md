@@ -27,9 +27,9 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 - [X] T002 [P] @Aymene — **Spike** on a low-end Android phone: `expo-sqlite`, `expo-file-system` (document directory), NetInfo, `expo-background-task`, `react-native-quick-crypto` scrypt timing; maintenance and compatibility report in `specs/005-offline-sync/spike-offline.md` · deps: 001:T008 · review: all three (report) · done 2026-12-09: measured on a Redmi Note 10S (report `spike-offline.md`); reserve: the unattended 30-min background wake-up (MIUI) is not measured yet, to recheck at T012
 - [X] T003 [US1] [US3] @Aymene — SQLite schema, migrations, queue repository and state machine with unit tests (FIFO `seq`, crash between `sending` and the answer) in `apps/guard/src/offline/db/` (not `app/`: Expo Router turns every file under `app/` into a route) · deps: T002 · done ahead of the spike: unit-tested on `node:sqlite` behind a `SqlDriver`; the expo-sqlite adapter (`expoSqliteDriver.ts`) is verified on the phone by T002/T012
 - [X] T004 [P] [US1] @Aymene — Offline verifier (scrypt) + offline lockout 5/15 min + 7-day offline sign-in limit [DECISION 2026-12-01, FR-012] with unit tests in `apps/guard/src/offline/auth/` (not `app/`: Expo Router turns every file under `app/` into a route) · deps: T002 · done ahead of the spike: unit-tested with Node scrypt behind a `Kdf` interface; the scrypt parameters and the react-native-quick-crypto implementation are timed and wired by T002/T012/T019
-- [ ] T005 [P] [US2] @Elhassane — Attribution check (`madeByGuardId` active + online session on same `deviceId` ≤ 30 days, [DECISION 2026-12-01] FR-014) → quarantine `ATTRIBUTION_REJECTED`/`GUARD_INACTIVE`, + tests, in `backend/src/offline/attribution.ts` · deps: 002:T013, 002:T015, 001:T028
-- [ ] T006 [P] [US2] @Elhassane — Clock-drift flag (`|receivedAt − sentAt| > 5 min` or future `capturedAt`) → review item `offline_clock_drift`, + tests, in `backend/src/offline/drift.ts` · deps: 002:T013, 003:T002
-- [ ] T007 [P] [US2] @Elhassane — Replay tests of 002 endpoints with `capturedOffline=true`: same key → one record, official time = `capturedAt`, `EXIT_BEFORE_ENTRY`, every rule violation → 202, every acceptance and refusal written to `audit_log` (FR-010), in `backend/tests/integration/offline-replay.test.ts` · deps: 002:T013, 002:T015
+- [X] T005 [P] [US2] @Elhassane — Attribution check (`madeByGuardId` active + online session on same `deviceId` ≤ 30 days, [DECISION 2026-12-01] FR-014) → quarantine `ATTRIBUTION_REJECTED`/`GUARD_INACTIVE`, + tests, in `backend/src/offline/attribution.ts` · deps: 002:T013, 002:T015, 001:T028 · done 2026-12-09: `checkAttribution` inside the item transaction; the sending guard needs no other session; an unknown author keeps madeBy = null. Reserve: offline **calls** are not checked (no call quarantine in the contract); to settle with the team
+- [X] T006 [P] [US2] @Elhassane — Clock-drift flag (`|receivedAt − sentAt| > 5 min` or future `capturedAt`) → review item `offline_clock_drift`, + tests, in `backend/src/offline/drift.ts` · deps: 002:T013, 003:T002 · done 2026-12-09: flag on the visit, the « sortie sans entrée » event or the quarantined item (migration 0007 widens the review_items check); offline calls are not flagged (no review reference for calls)
+- [X] T007 [P] [US2] @Elhassane — Replay tests of 002 endpoints with `capturedOffline=true`: same key → one record, official time = `capturedAt`, `EXIT_BEFORE_ENTRY`, every rule violation → 202, every acceptance and refusal written to `audit_log` (FR-010), in `backend/tests/integration/offline-replay.test.ts` · deps: 002:T013, 002:T015 · done 2026-12-09; found and fixed: `sentAt` was part of the idempotency hash (backend and mock), so a retry after a lost answer got 422 `IDEMPOTENCY_KEY_REUSED`; it is now left out. New audit actions `item.replayed`, `item.refused`
 - [X] T008 [P] [US1] @Samer — `mobile-core` OfflineBanner, StatusPill in `packages/mobile-core/src/ui/` · deps: 001:T012 · review: Aymene
 - [X] T009 [P] [US4] @Samer — Quarantined item detail screen (data, photo, reason, made by / sent by, clock offset) with fake data, opened from « À vérifier », in `apps/supervisor/app/review/quarantine/` · deps: 003:T021
 
@@ -47,9 +47,9 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 ### Elhassane — backend
 
-- [ ] T013 [US4] @Elhassane — `GET /v1/quarantined-items/{id}` with photo links + tests in `backend/src/quarantine/` · deps: T001, 003:T012
-- [ ] T014 [US2] @Elhassane — Soak-test support: per-idempotency-key counters endpoint for tests only (disabled in production) in `backend/src/offline/test-support.ts` · deps: T007
-- [ ] T015 @Elhassane — Contract suite `--target=real` green; 002 suite still green unchanged · deps: T005, T006, T010, T013
+- [X] T013 [US4] @Elhassane — `GET /v1/quarantined-items/{id}` with photo links + tests in `backend/src/quarantine/` · deps: T001, 003:T012 · done 2026-12-09, `backend/tests/integration/quarantined-items.test.ts`
+- [X] T014 [US2] @Elhassane — Soak-test support: per-idempotency-key counters endpoint for tests only (disabled in production) in `backend/src/offline/test-support.ts` · deps: T007 · done 2026-12-09: `GET /v1/__test/sync-counters[?keys=…]` (received / applied per key, duplicates, missing) and `POST /v1/__test/sync-counters/reset`, only with `TEST_SUPPORT=true`; the server refuses to start with it under `NODE_ENV=production`; counts are in memory
+- [X] T015 @Elhassane — Contract suite `--target=real` green; 002 suite still green unchanged · deps: T005, T006, T010, T013 · done 2026-12-09: 46 passed on `sync` + `visits` with `--target=real` (3 mock-only skipped); quarantine detail suite no longer skipped on real; added a resend-with-fresh-`sentAt` contract test
 
 ### Aymene — Suivi Visiteurs
 
@@ -65,7 +65,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 ### Samer — Gestion Visiteurs
 
-- [ ] T025 [US4] @Samer — Quarantine detail + resolve wired to the mock + Jest/Maestro flow · deps: T009, T011
+- [X] T025 [US4] @Samer — Quarantine detail + resolve wired to the mock + Jest/Maestro flow · deps: T009, T011 (Jest green; Maestro flow written but NOT run — no Maestro/device on this machine)
 
 **Checkpoint CP2**: T015 green →
 

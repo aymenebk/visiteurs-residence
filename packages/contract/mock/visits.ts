@@ -178,9 +178,14 @@ function canonical(value: unknown): unknown {
   return value;
 }
 
-/** Same request = same data (key order ignored) and same photo bytes (backend hashRequest). */
+/**
+ * Same request = same data (key order ignored) and same photo bytes (backend hashRequest).
+ * `sentAt` is left out: the phone sets it again on every retry (005 contracts/sync.md).
+ */
 function hashRequest(data: unknown, photo?: Buffer): string {
-  const hash = createHash("sha256").update(JSON.stringify(canonical(data)));
+  const stable = { ...(data as Record<string, unknown>) };
+  delete stable["sentAt"];
+  const hash = createHash("sha256").update(JSON.stringify(canonical(stable)));
   if (photo) hash.update(createHash("sha256").update(photo).digest());
   return hash.digest("hex");
 }

@@ -1,5 +1,5 @@
 {
-  "id": "e5599cb0-5998-41c1-b51f-61fdc44e33e9",
+  "id": "e027af29-63e9-45c7-8418-4f4534b544b6",
   "prevId": "584600e0-f5bd-45aa-a4e9-212d6438c5c4",
   "version": "7",
   "dialect": "postgresql",
@@ -341,148 +341,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.export_jobs": {
-      "name": "export_jobs",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "format": {
-          "name": "format",
-          "type": "export_format",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "filters": {
-          "name": "filters",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "export_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'queued'"
-        },
-        "total_rows": {
-          "name": "total_rows",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "done_rows": {
-          "name": "done_rows",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "bytes": {
-          "name": "bytes",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "error": {
-          "name": "error",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "file_name": {
-          "name": "file_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "requested_by": {
-          "name": "requested_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'supervisor'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "finished_at": {
-          "name": "finished_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "export_jobs_queue": {
-          "name": "export_jobs_queue",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"export_jobs\".\"status\" IN ('queued', 'running')",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "export_jobs_expiry": {
-          "name": "export_jobs_expiry",
-          "columns": [
-            {
-              "expression": "expires_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"export_jobs\".\"expires_at\" IS NOT NULL",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "export_jobs_done_rows": {
-          "name": "export_jobs_done_rows",
-          "value": "\"export_jobs\".\"done_rows\" >= 0"
-        }
-      },
       "isRLSEnabled": false
     },
     "public.file_deletion_outbox": {
@@ -1023,7 +881,7 @@
       "checkConstraints": {
         "review_items_reference_matches_type": {
           "name": "review_items_reference_matches_type",
-          "value": "num_nonnulls(\"review_items\".\"visit_id\", \"review_items\".\"vehicle_id\", \"review_items\".\"event_id\", \"review_items\".\"quarantine_id\") = 1 AND CASE \"review_items\".\"type\"\n        WHEN 'visit_without_photo' THEN \"review_items\".\"visit_id\" IS NOT NULL\n        WHEN 'closed_on_reentry' THEN \"review_items\".\"visit_id\" IS NOT NULL\n        WHEN 'offline_clock_drift' THEN \"review_items\".\"visit_id\" IS NOT NULL\n        WHEN 'exit_without_entry' THEN \"review_items\".\"event_id\" IS NOT NULL\n        WHEN 'nonstandard_plate' THEN \"review_items\".\"vehicle_id\" IS NOT NULL\n        WHEN 'sync_quarantined' THEN \"review_items\".\"quarantine_id\" IS NOT NULL\n      END"
+          "value": "num_nonnulls(\"review_items\".\"visit_id\", \"review_items\".\"vehicle_id\", \"review_items\".\"event_id\", \"review_items\".\"quarantine_id\") = 1 AND CASE \"review_items\".\"type\"\n        WHEN 'visit_without_photo' THEN \"review_items\".\"visit_id\" IS NOT NULL\n        WHEN 'closed_on_reentry' THEN \"review_items\".\"visit_id\" IS NOT NULL\n        WHEN 'offline_clock_drift' THEN num_nonnulls(\"review_items\".\"visit_id\", \"review_items\".\"event_id\", \"review_items\".\"quarantine_id\") = 1\n        WHEN 'exit_without_entry' THEN \"review_items\".\"event_id\" IS NOT NULL\n        WHEN 'nonstandard_plate' THEN \"review_items\".\"vehicle_id\" IS NOT NULL\n        WHEN 'sync_quarantined' THEN \"review_items\".\"quarantine_id\" IS NOT NULL\n      END"
         },
         "review_items_note_length": {
           "name": "review_items_note_length",
@@ -1120,6 +978,33 @@
           ],
           "isUnique": false,
           "where": "\"sessions\".\"ended_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sessions_device_guard_created": {
+          "name": "sessions_device_guard_created",
+          "columns": [
+            {
+              "expression": "device_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "guard_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -1628,16 +1513,6 @@
       "name": "audit_outcome",
       "schema": "public",
       "values": ["success", "failure", "denied"]
-    },
-    "public.export_format": {
-      "name": "export_format",
-      "schema": "public",
-      "values": ["csv", "pdf"]
-    },
-    "public.export_status": {
-      "name": "export_status",
-      "schema": "public",
-      "values": ["queued", "running", "done", "failed", "cancelled"]
     },
     "public.quarantine_kind": {
       "name": "quarantine_kind",

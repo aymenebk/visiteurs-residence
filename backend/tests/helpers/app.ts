@@ -22,6 +22,9 @@ export const testConfig: Config = {
   typstBin: process.env["TYPST_BIN"] ?? "typst",
   residenceTimezone: "Africa/Algiers",
   photoSigningSecret: "test-photo-signing-secret-32-chars-minimum!",
+  offlineClockDriftSeconds: 5 * 60,
+  offlineAttributionDays: 30,
+  testSupport: false,
 };
 
 export interface TestApp {

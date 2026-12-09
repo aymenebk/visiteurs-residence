@@ -28,7 +28,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 - [X] T002 [P] [US1] @Elhassane — CSV writer [DECISION 2026-12-01]: UTF-8 BOM, `;`, no `sep=` line, CRLF, quoting, formula guard, 2 header lines + column header; byte-level tests, in `backend/src/exports/csv.ts`, `backend/tests/unit/csv.test.ts` · deps: 001:T002 · done 2026-12-09: lines and French filter text shared with the PDF in `backend/src/exports/format.ts`; 21 tests
 - [X] T003 [P] [US1] @Elhassane — Typst template `visits.typ`, Noto Sans + Noto Naskh Arabic, Typst binary in `backend/Dockerfile`; render 75 000 fake rows, in `backend/src/exports/templates/` · deps: 001:T002 · done 2026-12-09 with Typst 0.15.1 (fonts bundled, OFL). Measured, correcting research D-1 ("streams through large tables"): one table of 75 000 rows runs out of memory, and `counter(page).final()` makes it never finish, so the template draws one table per page (28 rows on page 1, then 32, fixed row height so Arabic never overflows) and computes the page total itself; PDF tags (`--no-pdf-tags`) cut 75 000 rows from 119 MB to 7 MB. 75 000 rows render in ~52 s. Reserve: `backend/Dockerfile` is written but its build was not completed (the machine's disk filled up); CI installs Typst from the release archive
 
-- [X] T004 [P] [US1] @Elhassane — `export_jobs` table, worker (`FOR UPDATE SKIP LOCKED`, concurrency 1, max 3 queued), cancel, 1-hour purge ([REC] FR-011, revisit with TODO(LEGAL_BASIS)), in `backend/src/exports/jobs.ts` + tests · deps: 001:T004 · done 2026-12-09: migration 0007 (renumber to 0008 if 005's 0007 merges first); the 3-job limit is taken under an advisory lock; cancellation checked between pages of 1 000 rows; files in `EXPORT_DIR`, apart from photos; 13 tests in `backend/tests/integration/export-jobs.test.ts`
+- [X] T004 [P] [US1] @Elhassane — `export_jobs` table, worker (`FOR UPDATE SKIP LOCKED`, concurrency 1, max 3 queued), cancel, 1-hour purge ([REC] FR-011, revisit with TODO(LEGAL_BASIS)), in `backend/src/exports/jobs.ts` + tests · deps: 001:T004 · done 2026-12-09: migration 0008 (after 005's 0007); the 3-job limit is taken under an advisory lock; cancellation checked between pages of 1 000 rows; files in `EXPORT_DIR`, apart from photos; 13 tests in `backend/tests/integration/export-jobs.test.ts`
 - [X] T005 [P] [US1] @Samer — Export UI with fake jobs: format choice, progress, cancel, recent exports, Excel-settings help text, in `apps/supervisor/app/exports/` · deps: 003:T018
 - [X] T006 [P] [US1] @Samer — Download with `expo-file-system` + share sheet with `expo-sharing` using a fixture file · deps: 001:T009
 
@@ -53,7 +53,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 ### Samer — Gestion Visiteurs
 
 - [X] T013 [US1] @Samer — Export from the search screen wired to the mock: create, progress, cancel, download, share · deps: T005, T006, T008
-- [ ] T014 [US1] @Samer — Jest + Maestro `export` flow on the mock · deps: T013
+- [X] T014 [US1] @Samer — Jest + Maestro `export` flow on the mock · deps: T013 (Jest green, 104 tests; `e2e/export.yaml` written but NOT run — no Maestro/device on this machine, run it before T015)
 
 **Checkpoint CP2**: T012 green →
 
