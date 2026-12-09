@@ -1,0 +1,7 @@
+# Docker build context (backend/Dockerfile builds from the repository root).
+.git
+**/node_modules
+**/data
+apps
+specs
+docs

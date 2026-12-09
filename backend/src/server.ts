@@ -32,6 +32,9 @@ every(
   "deletion outbox",
 );
 
+// Export jobs (006): runs jobs left waiting by a restart, purges files 1 hour after they end.
+app.exportWorker.start();
+
 const shutdown = async () => {
   await app.close();
   await handle.close();

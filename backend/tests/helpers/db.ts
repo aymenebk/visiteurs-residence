@@ -24,7 +24,7 @@ export async function openTestDb(): Promise<DbHandle> {
 export async function resetTestDb(handle: DbHandle): Promise<void> {
   await handle.db.execute(sql`
     SET session_replication_role = replica;
-    TRUNCATE audit_log, sessions, guard_login_attempts, supervisor_login_throttle, supervisor,
+    TRUNCATE export_jobs, audit_log, sessions, guard_login_attempts, supervisor_login_throttle, supervisor,
       file_deletion_outbox, review_items, quarantined_items, idempotency_records, calls, exit_without_entry_events, visits, photos,
       vehicles, guards
       RESTART IDENTITY CASCADE;

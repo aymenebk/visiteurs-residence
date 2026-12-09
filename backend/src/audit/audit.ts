@@ -31,7 +31,13 @@ export type AuditAction =
   | "admin.guard_reactivated"
   | "admin.guard_unlocked"
   | "admin.bloc_contact_updated"
-  | "system.supervisor_password_reset";
+  | "system.supervisor_password_reset"
+  // 006: format, row count and which filters were used — the plate fragment as "(présent)" only.
+  | "export.requested"
+  | "export.completed"
+  | "export.failed"
+  | "export.downloaded"
+  | "export.deleted";
 
 export interface AuditEvent {
   actorRole: "guard" | "supervisor" | "anonymous" | "system";

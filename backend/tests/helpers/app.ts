@@ -18,6 +18,8 @@ export const testConfig: Config = {
   guardLockoutThreshold: 5,
   guardLockoutSeconds: 15 * 60,
   photoDir: "./data/test-photos",
+  exportDir: "./data/test-exports",
+  typstBin: process.env["TYPST_BIN"] ?? "typst",
   residenceTimezone: "Africa/Algiers",
   photoSigningSecret: "test-photo-signing-secret-32-chars-minimum!",
 };

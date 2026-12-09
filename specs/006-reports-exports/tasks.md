@@ -25,9 +25,10 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 
 ## Before freeze
 
-- [ ] T002 [P] [US1] @Elhassane — CSV writer [DECISION 2026-12-01]: UTF-8 BOM, `;`, no `sep=` line, CRLF, quoting, formula guard, 2 header lines + column header; byte-level tests, in `backend/src/exports/csv.ts`, `backend/tests/unit/csv.test.ts` · deps: 001:T002
-- [ ] T003 [P] [US1] @Elhassane — Typst template `visits.typ`, Noto Sans + Noto Naskh Arabic, Typst binary in `backend/Dockerfile`; render 75 000 fake rows, in `backend/src/exports/templates/` · deps: 001:T002
-- [ ] T004 [P] [US1] @Elhassane — `export_jobs` table, worker (`FOR UPDATE SKIP LOCKED`, concurrency 1, max 3 queued), cancel, 1-hour purge ([REC] FR-011, revisit with TODO(LEGAL_BASIS)), in `backend/src/exports/jobs.ts` + tests · deps: 001:T004
+- [X] T002 [P] [US1] @Elhassane — CSV writer [DECISION 2026-12-01]: UTF-8 BOM, `;`, no `sep=` line, CRLF, quoting, formula guard, 2 header lines + column header; byte-level tests, in `backend/src/exports/csv.ts`, `backend/tests/unit/csv.test.ts` · deps: 001:T002 · done 2026-12-09: lines and French filter text shared with the PDF in `backend/src/exports/format.ts`; 21 tests
+- [X] T003 [P] [US1] @Elhassane — Typst template `visits.typ`, Noto Sans + Noto Naskh Arabic, Typst binary in `backend/Dockerfile`; render 75 000 fake rows, in `backend/src/exports/templates/` · deps: 001:T002 · done 2026-12-09 with Typst 0.15.1 (fonts bundled, OFL). Measured, correcting research D-1 ("streams through large tables"): one table of 75 000 rows runs out of memory, and `counter(page).final()` makes it never finish, so the template draws one table per page (28 rows on page 1, then 32, fixed row height so Arabic never overflows) and computes the page total itself; PDF tags (`--no-pdf-tags`) cut 75 000 rows from 119 MB to 7 MB. 75 000 rows render in ~52 s. Reserve: `backend/Dockerfile` is written but its build was not completed (the machine's disk filled up); CI installs Typst from the release archive
+
+- [X] T004 [P] [US1] @Elhassane — `export_jobs` table, worker (`FOR UPDATE SKIP LOCKED`, concurrency 1, max 3 queued), cancel, 1-hour purge ([REC] FR-011, revisit with TODO(LEGAL_BASIS)), in `backend/src/exports/jobs.ts` + tests · deps: 001:T004 · done 2026-12-09: migration 0007 (renumber to 0008 if 005's 0007 merges first); the 3-job limit is taken under an advisory lock; cancellation checked between pages of 1 000 rows; files in `EXPORT_DIR`, apart from photos; 13 tests in `backend/tests/integration/export-jobs.test.ts`
 - [X] T005 [P] [US1] @Samer — Export UI with fake jobs: format choice, progress, cancel, recent exports, Excel-settings help text, in `apps/supervisor/app/exports/` · deps: 003:T018
 - [X] T006 [P] [US1] @Samer — Download with `expo-file-system` + share sheet with `expo-sharing` using a fixture file · deps: 001:T009
 
@@ -44,10 +45,10 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 
 ### Elhassane — backend
 
-- [ ] T009 [US1] [US2] @Elhassane — Routes: create job from `VisitSearch` via 003's search builder in a REPEATABLE READ snapshot, poll, delete, signed `GET /v1/export-files/{id}`; audit without plate values, in `backend/src/exports/routes.ts` · deps: T001, T002, T003, T004, 003:T011, 003:T004
-- [ ] T010 [US1] @Elhassane — Row comparison test: for a filter matrix, CSV and PDF rows = search results (SC-001); empty search file; no photos, in `backend/tests/integration/exports.test.ts` · deps: T009
-- [ ] T011 [US1] @Elhassane — Performance test: 1 000 visits < 10 s (SC-002); 75 000-visit CSV and PDF complete, in `backend/tests/perf/exports.perf.ts` · deps: T009, 003:T003
-- [ ] T012 @Elhassane — Contract suite `--target=real` green · deps: T007, T009
+- [X] T009 [US1] [US2] @Elhassane — Routes: create job from `VisitSearch` via 003's search builder in a REPEATABLE READ snapshot, poll, delete, signed `GET /v1/export-files/{id}`; audit without plate values, in `backend/src/exports/routes.ts` · deps: T001, T002, T003, T004, 003:T011, 003:T004 · done 2026-12-09: signed links reuse `PHOTO_SIGNING_SECRET` with a distinct label (hex signature, 10 min); audit `export.requested` / `completed` / `failed` / `downloaded` / `deleted` with `plateContains: "(présent)"`
+- [X] T010 [US1] @Elhassane — Row comparison test: for a filter matrix, CSV and PDF rows = search results (SC-001); empty search file; no photos, in `backend/tests/integration/exports.test.ts` · deps: T009 · done 2026-12-09: 14-filter matrix, CSV and PDF rows compared with every page of the search; real Typst PDFs checked when the binary is present (28 tests)
+- [X] T011 [US1] @Elhassane — Performance test: 1 000 visits < 10 s (SC-002); 75 000-visit CSV and PDF complete, in `backend/tests/perf/exports.perf.ts` · deps: T009, 003:T003 · done 2026-12-09 (`npm run perf:exports -w backend`, also in CI): 1 000 visits, request to file ready, slowest of 5 runs: CSV 0.3 s, PDF 0.8 s; 75 242 visits: CSV 6 s (6.7 MB), PDF 72 s (7.4 MB)
+- [X] T012 @Elhassane — Contract suite `--target=real` green · deps: T007, T009 · done 2026-12-09: 89 passed on `--target=real` (exports: 10, plus 3 mock-only that need the mock's clock: progress mid-job, queue full, 1-hour purge; the link-expiry and `/Count 3` checks are mock-only too). The exports suite now polls on the real backend instead of skipping it
 
 ### Samer — Gestion Visiteurs
 

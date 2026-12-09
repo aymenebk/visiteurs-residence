@@ -72,6 +72,11 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Install Typst for the PDF exports (006 research D-1)
+        run: |
+          curl -sSL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+
       - name: Create the test database
         run: psql "$DATABASE_URL" -c "CREATE DATABASE visiteurs_test"
 
@@ -80,6 +85,9 @@ jobs:
 
       - name: Search performance on 12 months of data (003:T015, SC-004)
         run: npm run perf:search -w backend
+
+      - name: Export performance, 1 000 and 75 000 visits (006:T011, SC-002)
+        run: npm run perf:exports -w backend
 
       - name: Migrate and seed the database
         run: npm run db:migrate -w backend && npm run db:seed -w backend
