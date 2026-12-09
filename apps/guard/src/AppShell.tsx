@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 
 import { translator } from "./i18n";
+import { ReauthBanner } from "./screens/ReauthBanner";
 import { useSession } from "./session/SessionContext";
 
 /**
@@ -29,6 +30,7 @@ export function AppShell() {
       <ThemeProvider>
         <StatusBar style="auto" />
         <ForegroundSessionCheck />
+        <ReauthBanner />
         <Stack screenOptions={{ headerShown: false }} />
       </ThemeProvider>
     </I18nProvider>

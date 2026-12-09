@@ -115,6 +115,18 @@ const guardCatalogs = {
     "guard.call.reason.expected": "Visiteur attendu ?",
     "guard.call.reason.parking": "Véhicule mal garé",
     "guard.call.saving": "Enregistrement de l'appel…",
+    "guard.offline.expired":
+      "Connexion hors ligne expirée (plus de 7 jours). Connectez-vous une fois avec le réseau.",
+    "guard.offline.invalid":
+      "Identifiant ou mot de passe incorrect. Il reste {left} essai(s) hors ligne.",
+    "guard.offline.locked": "Trop d'essais hors ligne. Réessayez à {at}.",
+    "guard.offline.signedIn":
+      "Connecté hors ligne : les éléments seront envoyés au retour du réseau.",
+    "guard.reauth.title": "Réseau rétabli",
+    "guard.reauth.hint":
+      "Entrez votre mot de passe pour envoyer les éléments enregistrés sur ce téléphone.",
+    "guard.reauth.password": "Mot de passe",
+    "guard.reauth.submit": "Se reconnecter",
     "guard.call.saved": "Appel enregistré.",
     "guard.call.savedOffline": "Appel enregistré sur ce téléphone, envoyé au retour du réseau.",
     "guard.call.notSaved": "L'appel n'a pas été enregistré. {message}",
