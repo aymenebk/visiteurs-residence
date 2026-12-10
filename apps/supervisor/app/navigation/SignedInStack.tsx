@@ -1,4 +1,5 @@
 import { useIsFocused } from "@react-navigation/native";
+import type { ReactNode } from "react";
 import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
@@ -92,11 +93,15 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
       </Stack.Screen>
       <Stack.Screen name="Guards" options={{ title: t("admin.guards.title") }}>
         {({ navigation }: ScreenProps<"Guards">) => (
-          <GuardsListScreen
-            focused={navigation.isFocused()}
-            onOpenGuard={(guardId) => navigation.navigate("GuardDetail", { guardId })}
-            onCreate={() => navigation.navigate("CreateGuard")}
-          />
+          <Focused>
+            {(focused) => (
+              <GuardsListScreen
+                focused={focused}
+                onOpenGuard={(guardId) => navigation.navigate("GuardDetail", { guardId })}
+                onCreate={() => navigation.navigate("CreateGuard")}
+              />
+            )}
+          </Focused>
         )}
       </Stack.Screen>
       <Stack.Screen name="GuardDetail" options={{ title: t("admin.guards.title") }}>
@@ -109,10 +114,14 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
       </Stack.Screen>
       <Stack.Screen name="Blocs" options={{ title: t("admin.blocs.title") }}>
         {({ navigation }: ScreenProps<"Blocs">) => (
-          <BlocsListScreen
-            focused={navigation.isFocused()}
-            onOpenBloc={(number) => navigation.navigate("BlocEdit", { number })}
-          />
+          <Focused>
+            {(focused) => (
+              <BlocsListScreen
+                focused={focused}
+                onOpenBloc={(number) => navigation.navigate("BlocEdit", { number })}
+              />
+            )}
+          </Focused>
         )}
       </Stack.Screen>
       <Stack.Screen name="BlocEdit" options={{ title: t("admin.blocs.title") }}>
@@ -120,11 +129,17 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
       </Stack.Screen>
       <Stack.Screen name="Review" options={{ title: t("review.title") }}>
         {({ navigation }: ScreenProps<"Review">) => (
-          <ReviewScreen
-            focused={navigation.isFocused()}
-            onOpenVehicle={(vehicleId) => navigation.navigate("Vehicle", { vehicleId })}
-            onOpenQuarantine={(quarantineId) => navigation.navigate("Quarantine", { quarantineId })}
-          />
+          <Focused>
+            {(focused) => (
+              <ReviewScreen
+                focused={focused}
+                onOpenVehicle={(vehicleId) => navigation.navigate("Vehicle", { vehicleId })}
+                onOpenQuarantine={(quarantineId) =>
+                  navigation.navigate("Quarantine", { quarantineId })
+                }
+              />
+            )}
+          </Focused>
         )}
       </Stack.Screen>
       <Stack.Screen name="Quarantine" options={{ title: t("quarantine.title") }}>
@@ -136,12 +151,16 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
         )}
       </Stack.Screen>
       <Stack.Screen name="Exports" options={{ title: t("exports.title") }}>
-        {({ route, navigation }: ScreenProps<"Exports">) => (
-          <ExportsScreen
-            focused={navigation.isFocused()}
-            search={route.params?.search}
-            searchSummary={route.params?.summary}
-          />
+        {({ route }: ScreenProps<"Exports">) => (
+          <Focused>
+            {(focused) => (
+              <ExportsScreen
+                focused={focused}
+                search={route.params?.search}
+                searchSummary={route.params?.summary}
+              />
+            )}
+          </Focused>
         )}
       </Stack.Screen>
       <Stack.Screen name="Account" options={{ title: t("admin.account.title") }}>
@@ -149,6 +168,11 @@ export function SignedInStack({ onLogout }: SignedInStackProps) {
       </Stack.Screen>
     </Stack.Navigator>
   );
+}
+
+/** `navigation.isFocused()` is read at render and never updates; the hook re-renders on focus change. */
+function Focused({ children }: { children: (focused: boolean) => ReactNode }) {
+  return <>{children(useIsFocused())}</>;
 }
 
 function DashboardRoute(props: {
