@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { KeyboardAvoidingView, ScrollView, Text } from "react-native";
 import { ErrorBanner, PasswordChangeForm, TextField, useTheme } from "@visiteurs/mobile-core";
 import { useAdminSource } from "../../fake/AdminSourceContext";
 import { IDENTIFIER_PATTERN } from "../../fake/admin";
@@ -26,65 +26,67 @@ export function CreateGuardScreen({ onCreated }: CreateGuardScreenProps) {
   const valid = IDENTIFIER_PATTERN.test(identifier);
 
   return (
-    <ScrollView
-      testID="create-guard"
-      keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
-    >
-      <Text
-        accessibilityRole="header"
-        style={{ color: theme.colors.text, fontSize: theme.fontSizes.title, fontWeight: "700" }}
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <ScrollView
+        testID="create-guard"
+        keyboardShouldPersistTaps="handled"
+        style={{ backgroundColor: theme.colors.background }}
+        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
       >
-        {t("admin.create.title")}
-      </Text>
-      <ErrorBanner message={error ? t(error) : null} testID="create-error" />
-      {notice ? (
         <Text
-          testID="create-notice"
-          accessibilityLiveRegion="polite"
-          style={{ color: theme.colors.text, fontSize: theme.fontSizes.body, fontWeight: "600" }}
+          accessibilityRole="header"
+          style={{ color: theme.colors.text, fontSize: theme.fontSizes.title, fontWeight: "700" }}
         >
-          {notice}
+          {t("admin.create.title")}
         </Text>
-      ) : null}
-      <TextField
-        label={t("admin.create.identifier")}
-        value={identifier}
-        onChangeText={(text) => {
-          setIdentifier(text);
-          setNotice(null);
-        }}
-        maxLength={32}
-        testID="create-identifier"
-      />
-      {identifier.length > 0 && !valid ? (
-        <ErrorBanner
-          message={t("admin.error.VALIDATION_FAILED")}
-          testID="create-identifier-error"
+        <ErrorBanner message={error ? t(error) : null} testID="create-error" />
+        {notice ? (
+          <Text
+            testID="create-notice"
+            accessibilityLiveRegion="polite"
+            style={{ color: theme.colors.text, fontSize: theme.fontSizes.body, fontWeight: "600" }}
+          >
+            {notice}
+          </Text>
+        ) : null}
+        <TextField
+          label={t("admin.create.identifier")}
+          value={identifier}
+          onChangeText={(text) => {
+            setIdentifier(text);
+            setNotice(null);
+          }}
+          maxLength={32}
+          testID="create-identifier"
         />
-      ) : null}
-      <PasswordChangeForm
-        key={formKey}
-        testID="create-password"
-        submitLabel={t("admin.create.submit")}
-        submitting={busy || !valid}
-        onSubmit={({ newPassword }) => {
-          setBusy(true);
-          setError(null);
-          setNotice(null);
-          source
-            .createGuard({ identifier, initialPassword: newPassword })
-            .then((guard) => {
-              setNotice(t("admin.create.done", { identifier: guard.identifier }));
-              setIdentifier("");
-              setFormKey((k) => k + 1);
-              onCreated?.(guard.id);
-            })
-            .catch((e: unknown) => setError(adminErrorKey(e)))
-            .finally(() => setBusy(false));
-        }}
-      />
-    </ScrollView>
+        {identifier.length > 0 && !valid ? (
+          <ErrorBanner
+            message={t("admin.error.VALIDATION_FAILED")}
+            testID="create-identifier-error"
+          />
+        ) : null}
+        <PasswordChangeForm
+          key={formKey}
+          testID="create-password"
+          submitLabel={t("admin.create.submit")}
+          submitting={busy || !valid}
+          onSubmit={({ newPassword }) => {
+            setBusy(true);
+            setError(null);
+            setNotice(null);
+            source
+              .createGuard({ identifier, initialPassword: newPassword })
+              .then((guard) => {
+                setNotice(t("admin.create.done", { identifier: guard.identifier }));
+                setIdentifier("");
+                setFormKey((k) => k + 1);
+                onCreated?.(guard.id);
+              })
+              .catch((e: unknown) => setError(adminErrorKey(e)))
+              .finally(() => setBusy(false));
+          }}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
