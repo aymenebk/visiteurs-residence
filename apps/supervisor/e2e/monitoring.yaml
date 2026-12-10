@@ -7,7 +7,6 @@ appId: dz.residence.gestionvisiteurs
 name: Monitoring
 env:
   MOCK_URL: http://localhost:4010
-  API: mock
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:

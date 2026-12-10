@@ -6,7 +6,6 @@ appId: dz.residence.gestionvisiteurs
 name: Admin
 env:
   MOCK_URL: http://localhost:4010
-  API: mock
 ---
 - runFlow: subflows/start-signed-out.yaml
 - runFlow:
@@ -22,8 +21,13 @@ env:
 - tapOn:
     id: open-guards
 - assertVisible: ".* / 10 gardiens actifs"
-- assertVisible:
-    id: guard-glocked
+- scrollUntilVisible:
+    element:
+      id: guard-glocked
+- scrollUntilVisible:
+    direction: UP
+    element:
+      id: guard-create
 - tapOn:
     id: guard-create
 - tapOn:
@@ -40,9 +44,11 @@ env:
       # A new identifier each run: the backend keeps what earlier runs created.
       - inputRandomText:
           length: 8
+- hideKeyboard
 - tapOn:
     id: create-password-new
 - inputText: Motdepasse1
+- hideKeyboard
 - tapOn:
     id: create-password-confirm
 - inputText: Motdepasse1
@@ -59,9 +65,11 @@ env:
       - tapOn:
           id: create-identifier
       - inputText: g11
+      - hideKeyboard
       - tapOn:
           id: create-password-new
       - inputText: Motdepasse1
+      - hideKeyboard
       - tapOn:
           id: create-password-confirm
       - inputText: Motdepasse1
@@ -85,6 +93,7 @@ env:
 - tapOn:
     id: bloc-name
 - inputText: M. Test
+- hideKeyboard
 - tapOn:
     id: bloc-phone
 - inputText: 0555 12 34 56
@@ -101,9 +110,11 @@ env:
 - tapOn:
     id: account-password-current
 - inputText: mauvais
+- hideKeyboard
 - tapOn:
     id: account-password-new
 - inputText: Nouveau0001
+- hideKeyboard
 - tapOn:
     id: account-password-confirm
 - inputText: Nouveau0001
