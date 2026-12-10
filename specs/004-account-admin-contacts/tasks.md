@@ -65,12 +65,12 @@ Same as [001 tasks](../001-auth-rbac/tasks.md).
 - [X] T020 [US1] [US3] [US5] @Samer — Guards admin wired to the mock: list with active count/limit and lock state, create, reset, deactivate (warning on last active guard), reactivate, unlock, in `apps/supervisor/app/admin/guards/` · deps: T005, T009, T010
 - [X] T021 [US2] @Samer — Contacts wired to the mock, Bloc without representative shown, in `apps/supervisor/app/admin/blocs/` · deps: T005, T009
 - [X] T022 [US4] @Samer — Own password change in `apps/supervisor/app/admin/account/` · deps: T009, T010
-- [X] T023 @Samer — Jest + Maestro `admin` flows on the mock · deps: T020, T021, T022 (Jest green; Maestro flow written but NOT run — no Maestro/device on this machine)
+- [X] T023 @Samer — Jest + Maestro `admin` flows on the mock · deps: T020, T021, T022 (Jest green; Maestro run 2026-12-10 by Elhassane on emulator Pixel_8_API37: pass)
 
 **Checkpoint CP2**: T017 green →
 
 - [X] T024 [P] @Aymene — Guard app on `--api=real`; rerun T018, T019 · deps: T017, T018, T019
-- [ ] T025 [P] @Samer — Supervisor app on `--api=real`; rerun T023 · deps: T017, T023
+- [X] T025 [P] @Samer — Supervisor app on `--api=real`; rerun T023 · deps: T017, T023 · done 2026-12-10: admin.yaml passed on the real backend (Elhassane, emulator)
 
 ---
 
