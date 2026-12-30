@@ -22,14 +22,27 @@ function executor(db: ExpoSqliteLike): SqlExecutor {
 
 /** Wraps an opened expo-sqlite database (`SQLite.openDatabaseAsync("offline.db")`). */
 export function createExpoSqliteDriver(db: ExpoSqliteLike): SqlDriver {
+  // One operation at a time: expo-sqlite runs an exclusive transaction on its own connection, and any
+  // other write meanwhile fails with « database is locked » (a cache refresh during a capture).
+  let last: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(job: () => Promise<T>): Promise<T> => {
+    const result = last.then(job);
+    last = result.catch(() => undefined);
+    return result;
+  };
+  const direct = executor(db);
   return {
-    ...executor(db),
-    async transaction<T>(fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
-      let result: T;
-      await db.withExclusiveTransactionAsync(async (txn) => {
-        result = await fn(executor(txn));
-      });
-      return result!;
-    },
+    exec: (sql) => inTurn(() => direct.exec(sql)),
+    run: (sql, params) => inTurn(() => direct.run(sql, params)),
+    all: <T>(sql: string, params?: SqlValue[]) => inTurn(() => direct.all<T>(sql, params)),
+    get: <T>(sql: string, params?: SqlValue[]) => inTurn(() => direct.get<T>(sql, params)),
+    transaction: <T>(fn: (tx: SqlExecutor) => Promise<T>) =>
+      inTurn(async () => {
+        let result: T;
+        await db.withExclusiveTransactionAsync(async (txn) => {
+          result = await fn(executor(txn));
+        });
+        return result!;
+      }),
   };
 }

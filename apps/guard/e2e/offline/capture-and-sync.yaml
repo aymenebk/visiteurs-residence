@@ -1,0 +1,106 @@
+# 005 US1, US2, US3, US5: airplane mode → status shown, a known vehicle recognised, an exit and an
+# entry kept on the phone, still there after the app is killed; sent by themselves on reconnection.
+appId: com.visiteursresidence.guard
+name: Offline, capture, restart and sync
+onFlowComplete:
+  - runFlow: ../subflows/network-on.yaml
+---
+- runFlow: ../subflows/signed-in.yaml
+# The caches are filled right after the sign-in.
+- tapOn:
+    id: home-present
+- extendedWaitUntil:
+    visible:
+      id: present-7654321.456.16
+    timeout: 15000
+- back
+- runFlow: ../subflows/network-off.yaml
+# US5: the phone knows this vehicle is inside, and says its data may be out of date.
+- tapOn:
+    id: home-exit
+# The second label is the one shown when the camera permission is refused.
+- tapOn: "Sans photo|Saisir la plaque sans photo"
+- runFlow:
+    file: ../subflows/plate.yaml
+    env:
+      PREFIX: exit
+      PLATE: "7654321.456.16"
+- extendedWaitUntil:
+    visible:
+      id: exit-open-visit
+    timeout: 15000
+- assertVisible:
+    id: data-from
+- tapOn:
+    id: exit-confirm
+- extendedWaitUntil:
+    visible: "Sortie enregistrée sur ce téléphone"
+    timeout: 15000
+- tapOn:
+    id: exit-home
+- runFlow:
+    file: ../subflows/offline-entry.yaml
+    env:
+      PLATE: "1111111.222.33"
+- extendedWaitUntil:
+    visible: ".*2 éléments en attente.*"
+    timeout: 15000
+# US3: killed and reopened without network. The session cannot be checked: offline sign-in (FR-012).
+- killApp
+- runScript: ../scripts/metro-link.js
+- runFlow:
+    when:
+      true: ${output.metroLink != ""}
+    commands:
+      - openLink: ${output.metroLink}
+- runFlow:
+    when:
+      true: ${output.metroLink == ""}
+    commands:
+      - launchApp:
+          stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "identifier-input|guard-home"
+    timeout: 60000
+# On the real backend over USB the session check still gets through: no offline sign-in needed.
+- runFlow:
+    when:
+      visible:
+        id: identifier-input
+    commands:
+      - runFlow:
+          file: ../subflows/login.yaml
+          env:
+            IDENTIFIER: g01
+            PASSWORD: Gardien01
+- extendedWaitUntil:
+    visible: ".*2 éléments en attente.*"
+    timeout: 15000
+# US2: after an offline sign-in the guard confirms the password once, then everything leaves.
+- runFlow: ../subflows/network-on.yaml
+- extendedWaitUntil:
+    visible:
+      id: reauth-password
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: reauth-password
+    commands:
+      - tapOn:
+          id: reauth-password
+      - inputText: Gardien01
+      - hideKeyboard
+      - tapOn:
+          id: reauth-submit
+- runFlow: ../subflows/network-back.yaml
+- tapOn:
+    id: home-present
+- extendedWaitUntil:
+    visible:
+      id: present-1111111.222.33
+    timeout: 15000
+- assertNotVisible:
+    id: present-7654321.456.16

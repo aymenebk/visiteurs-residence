@@ -11,6 +11,7 @@ import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import type { EntryFlow } from "../../entry/useEntryFlow";
 import { useT } from "../../i18n";
 import { formatDateTime, twoDigits } from "../../vehicles/format";
+import { DataFromNote } from "../DataFromNote";
 import { VisitCard } from "../VisitCard";
 
 /**
@@ -69,6 +70,7 @@ export function EntryDetailsStep({ flow, onCancel }: { flow: EntryFlow; onCancel
           {t("guard.entry.known")}
         </Text>
       ) : null}
+      {state.lookup.status === "known" ? <DataFromNote at={state.lookup.dataFrom} /> : null}
       {state.lookup.status === "new" ? (
         <Text testID="entry-new" style={text}>
           {t("guard.entry.new")}

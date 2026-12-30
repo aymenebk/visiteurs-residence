@@ -65,14 +65,22 @@ function toItem(row: Row): QueueItem {
 }
 
 export class OfflineQueue {
+  private readonly listeners = new Set<() => void>();
+
   constructor(private readonly db: SqlDriver) {}
+
+  /** Called after every change of the queue (the status header and « Refusés » follow it). */
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
 
   /**
    * Writes the item at the end of the queue. The same idempotency key twice keeps the first row
    * (a double tap must not queue two entries); the existing item is returned.
    */
   async enqueue(item: NewQueueItem): Promise<QueueItem> {
-    return this.db.transaction(async (tx) => {
+    const queued = await this.db.transaction(async (tx) => {
       const existing = await this.find(tx, item.idempotencyKey);
       if (existing) return existing;
       await tx.run("UPDATE queue_meta SET value = value + 1 WHERE name = 'seq'");
@@ -93,6 +101,8 @@ export class OfflineQueue {
       );
       return (await this.find(tx, item.idempotencyKey))!;
     });
+    this.changed();
+    return queued;
   }
 
   get(idempotencyKey: string): Promise<QueueItem | undefined> {
@@ -126,9 +136,13 @@ export class OfflineQueue {
     return counts;
   }
 
-  /** Oldest item still to be sent, for the status header (« en attente depuis… »). */
-  async oldestPending(): Promise<QueueItem | undefined> {
-    return this.nextPending();
+  /** Items not on the server yet (`pending` or `sending`) and the oldest one, for the header. */
+  async waiting(): Promise<{ count: number; oldestCapturedAt: string | null }> {
+    const row = await this.db.get<{ n: number; oldest: string | null }>(
+      `SELECT COUNT(*) AS n, MIN(captured_at) AS oldest FROM pending_items
+       WHERE status IN ('pending', 'sending')`,
+    );
+    return { count: row?.n ?? 0, oldestCapturedAt: row?.oldest ?? null };
   }
 
   // ── transitions (each one only from the state the diagram allows; false = refused) ──────────
@@ -191,6 +205,10 @@ export class OfflineQueue {
 
   // ── internals ──────────────────────────────────────────────────────────────────────────────
 
+  private changed(): void {
+    for (const listener of this.listeners) listener();
+  }
+
   private async find(executor: SqlExecutor, key: string): Promise<QueueItem | undefined> {
     const row = await executor.get<Row>(
       `SELECT ${COLUMNS} FROM pending_items WHERE idempotency_key = ?`,
@@ -199,16 +217,18 @@ export class OfflineQueue {
     return row ? toItem(row) : undefined;
   }
 
-  private remove(
+  private async remove(
     key: string,
     status: "synced" | "quarantined",
   ): Promise<{ done: boolean; photoPath: string | null }> {
-    return this.db.transaction(async (tx) => {
+    const removed = await this.db.transaction(async (tx) => {
       const item = await this.find(tx, key);
       if (item?.status !== status) return { done: false, photoPath: null };
       await tx.run("DELETE FROM pending_items WHERE idempotency_key = ?", [key]);
       return { done: true, photoPath: item.photoPath };
     });
+    if (removed.done) this.changed();
+    return removed;
   }
 
   private async transition(
@@ -224,6 +244,7 @@ export class OfflineQueue {
       `UPDATE pending_items SET ${assignments} WHERE idempotency_key = ? AND status = ?`,
       [...params, key, from],
     );
+    if (changes === 1) this.changed();
     return changes === 1;
   }
 }

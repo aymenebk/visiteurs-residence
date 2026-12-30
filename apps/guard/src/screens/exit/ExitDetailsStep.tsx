@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import type { ExitFlow } from "../../exit/useExitFlow";
 import { useT } from "../../i18n";
 import { formatDateTime, twoDigits } from "../../vehicles/format";
+import { DataFromNote } from "../DataFromNote";
 import { VisitCard } from "../VisitCard";
 
 /**
@@ -56,6 +57,9 @@ export function ExitDetailsStep({ flow, onCancel }: { flow: ExitFlow; onCancel: 
         </View>
       ) : null}
 
+      {lookup.status === "open" || lookup.status === "noOpen" ? (
+        <DataFromNote at={lookup.dataFrom} />
+      ) : null}
       {lookup.status === "open" ? (
         <View testID="exit-open-visit" style={{ gap: theme.spacing.sm }}>
           <Text style={[text, { fontWeight: "700" }]}>

@@ -6,6 +6,18 @@ import type { CallRequest, EntryRequest, ExitRequest, PhotoUpload } from "@visit
 import type { OfflineQueue, QueueItem, QueueKind } from "../db/queue";
 import type { PhotoStore } from "./photoStore";
 
+/** Research D-7: below the first limit the guard is warned, below the second nothing is recorded. */
+export const STORAGE_WARN_BYTES = 200 * 1024 * 1024;
+export const STORAGE_REFUSE_BYTES = 50 * 1024 * 1024;
+
+/** The phone is full: the entry or exit was NOT recorded, and the guard must be told. */
+export class StorageFullError extends Error {
+  constructor() {
+    super("Not enough free storage to record offline");
+    this.name = "StorageFullError";
+  }
+}
+
 /** What a flow knows when it queues: the request without the offline fields the capture adds. */
 type Flow<T> = Omit<T, "capturedOffline" | "sentAt">;
 
@@ -26,6 +38,7 @@ export class OfflineCapture {
     private readonly queue: OfflineQueue,
     private readonly photos: PhotoStore,
     private readonly now: () => Date = () => new Date(),
+    private readonly freeBytes: () => number = () => Infinity,
   ) {}
 
   entry(request: Flow<EntryRequest>, options: CaptureOptions): Promise<QueueItem> {
@@ -49,6 +62,9 @@ export class OfflineCapture {
     // The same key twice keeps the first item (a double tap, a retry): no second file either.
     const existing = await this.queue.get(request.idempotencyKey);
     if (existing) return existing;
+
+    // A call is a few bytes and has already been placed: it is always kept.
+    if (kind !== "call" && this.freeBytes() < STORAGE_REFUSE_BYTES) throw new StorageFullError();
 
     const source = photoUri(photo);
     const storedPhoto = source ? await this.photos.save(source, request.idempotencyKey) : null;

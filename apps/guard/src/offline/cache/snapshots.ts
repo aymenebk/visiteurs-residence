@@ -22,13 +22,13 @@ export class OfflineCache {
   async replacePresent(visits: Visit[], fetchedAt: number): Promise<void> {
     await this.db.transaction(async (tx) => {
       await tx.run("DELETE FROM cache_present");
-      for (const visit of visits) {
-        await tx.run("INSERT INTO cache_present (visit_id, plate, data) VALUES (?, ?, ?)", [
-          visit.id,
-          visit.plate,
-          JSON.stringify(visit),
-        ]);
-      }
+      // One statement for the whole list: each one costs about 6 ms on the phone (spike-offline.md).
+      await tx.run(
+        `INSERT INTO cache_present (visit_id, plate, data)
+         SELECT json_extract(value, '$.id'), json_extract(value, '$.plate'), value
+         FROM json_each(?)`,
+        [JSON.stringify(visits)],
+      );
       await this.stamp(tx, "present", fetchedAt);
     });
   }

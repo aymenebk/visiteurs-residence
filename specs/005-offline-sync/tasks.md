@@ -55,13 +55,13 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 - [X] T016 [US1] [US2] @Aymene — Offline capture path: entry/exit/call written to the queue with photo file, `capturedOffline=true`, `madeByGuardId`, in `apps/guard/app/offline/` and the 002 flows · deps: T003, T012, 002:T021, 002:T022, 002:T024 · done 2026-12-09 ahead of the T012 sign-off: unit-tested (OfflineCapture on node:sqlite, the three flows against the mock with its network switch); file storage measured on the phone by the spike; reserve: the flows are run end to end on the phone by T023. Code in `apps/guard/src/offline/capture/` (not `app/`)
 - [X] T017 [US2] @Aymene — Sync engine (single flight, FIFO, backoff) triggered by NetInfo, foreground, 30 s timer; on the mock with the network switch, in `apps/guard/app/offline/sync/` · deps: T011, T016 · done 2026-12-09 on the mock with the network switch (20 tests: FIFO, single flight, backoff, 202, crash recovery); NetInfo/AppState triggers wired in `OfflineRuntime`; reserve: run on the phone by T023. Code in `apps/guard/src/offline/sync/` (not `app/`)
-- [ ] T018 [US2] @Aymene — Background task (best effort) using the same engine · deps: T017
+- [X] T018 [US2] @Aymene — Background task (best effort) using the same engine · deps: T017 · done 2026-12-30: `apps/guard/src/offline/sync/background.ts` (`offline-sync`, 15 min, same engine), unit-tested; reserve: never seen waking up by itself on the phone
 - [X] T019 [US1] @Aymene — Offline sign-in with T004; re-authentication prompt on reconnection; delete verifier on `SESSION_REVOKED` / login failure online, in `apps/guard/app/offline/auth/` · deps: T004, T017 · done 2026-12-09, unit-tested against the mock (15 tests: verifier, offline sign-in, lockout, 7 days, re-authentication banner, verifier deleted on INVALID_CREDENTIALS / SESSION_REVOKED); native scrypt measured on the phone by the spike; reserve: Keystore storage of the verifier and the full flow are run on the phone by T023; the scrypt `N` is settled at T012. Code in `apps/guard/src/offline/auth/` and the session (not `app/`)
 - [X] T020 [P] [US5] @Aymene — Caches (present list, vehicles, Blocs) refreshed on reconnection and every 5 min; each refresh replaces the snapshots so items deleted by the Responsable disappear (003 decision 2026-12-01); offline recognition and « déjà présent » from cache + queue, in `apps/guard/src/offline/cache/` (not `app/`: Expo Router turns every file under `app/` into a route) · deps: T003, T011 · the 002 flows are wired to `OfflineKnowledge` in T016; unit-tested on node:sqlite (expo-sqlite adapter verified by T002/T012)
-- [ ] T021 [US1] [US3] @Aymene — Status header (offline, pending count, oldest item age), storage checks (200 MB warn / 50 MB refuse), clock warning, warning at sign-out when items are pending (spec edge case), using T008 · deps: T008, T017
-- [ ] T022 [US4] @Aymene — « Refusés » list from 202 answers, acknowledgement, in `apps/guard/app/offline/refused/` · deps: T017
-- [ ] T023 [US1] [US2] [US3] @Aymene — Jest tests + Maestro airplane-mode flows on the mock in `apps/guard/tests/`, `apps/guard/e2e/offline/` · deps: T019, T020, T021, T022
-- [ ] T024 [US2] [US3] @Aymene — Soak test script (100 items, app kills, reboot, interrupted sync) in `apps/guard/scripts/soak-offline.ts` · deps: T017, T014
+- [X] T021 [US1] [US3] @Aymene — Status header (offline, pending count, oldest item age), storage checks (200 MB warn / 50 MB refuse), clock warning, warning at sign-out when items are pending (spec edge case), using T008 · deps: T008, T017 · done 2026-12-30: `OfflineStatus.tsx`, `clock.ts`, storage limits in `capture.ts`, sign-out dialog; pending count and sign-out warning seen on a Redmi Note 10S; reserve: a full phone is unit-tested only (T028)
+- [X] T022 [US4] @Aymene — « Refusés » list from 202 answers, acknowledgement, in `apps/guard/app/offline/refused/` · deps: T017 · done 2026-12-30: `RefusedScreen.tsx`, route `app/(home)/offline/refused.tsx`; refusal and acknowledgement run on the Redmi Note 10S against the mock
+- [X] T023 [US1] [US2] [US3] @Aymene — Jest tests + Maestro airplane-mode flows on the mock in `apps/guard/tests/`, `apps/guard/e2e/offline/` · deps: T019, T020, T021, T022 · done 2026-12-30: 248 Jest tests; the three `e2e/offline/` flows pass on a Redmi Note 10S on the mock; reserve: played over adb by a local runner reading the same YAML, not by Maestro, with the server cut instead of airplane mode (the phone was the computer's Internet access)
+- [X] T024 [US2] [US3] @Aymene — Soak test script (100 items, app kills, reboot, interrupted sync) in `apps/guard/scripts/soak-offline.ts` · deps: T017, T014 · done 2026-12-30: `npm run soak:offline`, real backend, 100 items, 7 kills, 12 lost answers: 0 lost, 0 duplicates (3 runs); reserve: runs on Node, a process kill stands in for the reboot
 
 ### Samer — Gestion Visiteurs
 
@@ -69,14 +69,14 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 **Checkpoint CP2**: T015 green →
 
-- [ ] T026 [P] @Aymene — Guard app syncing to the real backend; rerun T023 · deps: T015, T023
+- [X] T026 [P] @Aymene — Guard app syncing to the real backend; rerun T023 · deps: T015, T023 · done 2026-12-30: `capture-and-sync` and `logout-pending` pass on the Redmi Note 10S on the real backend, connections cut by a relay on the computer (same runner reserve as T023); `refused` is mock-only
 - [ ] T027 [P] @Samer — Supervisor app on the real backend; rerun T025 · deps: T015, T025
 
 ---
 
 ## CP3 — Feature accepted
 
-- [ ] T028 [US1] [US2] [US3] [US4] [US5] @Aymene — Quickstart steps 1–5, 7, 8 on real phones; soak test on the real backend: 0 lost, 0 duplicates (SC-001, SC-002), 100 pending items synced within 1 min (SC-003); record in `specs/005-offline-sync/acceptance.md` · deps: T024, T026 · review: all three
+- [ ] T028 [US1] [US2] [US3] [US4] [US5] @Aymene — Quickstart steps 1–5, 7, 8 on real phones; soak test on the real backend: 0 lost, 0 duplicates (SC-001, SC-002), 100 pending items synced within 1 min (SC-003); record in `specs/005-offline-sync/acceptance.md` · deps: T024, T026 · review: all three · 2026-12-30: steps 1–5 and 7 and the soak test pass (`acceptance.md`); left: step 8 (full storage) on a phone, review
 - [ ] T029 [US4] @Samer — Quickstart step 6 (Responsable side: detail and resolve) · deps: T027, T028 · review: all three
 - [ ] T030 @Elhassane — Merge to `main`, tag the contract version (merge order) · deps: T015, T028, T029 · review: all three
 

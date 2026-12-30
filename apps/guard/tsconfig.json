@@ -10,6 +10,7 @@
     "spikes",
     "tests",
     "scripts/*.mts",
+    "scripts/*.ts",
     "app.config.ts",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"

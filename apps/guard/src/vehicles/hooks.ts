@@ -3,6 +3,7 @@
 import { ApiError, type PresentVisits, type VehicleRecord } from "@visiteurs/contract";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useOfflineMode } from "../offline/OfflineContext";
 import { messageFor, useSession } from "../session/SessionContext";
 
 export type RecordState =
@@ -15,6 +16,7 @@ export type RecordState =
 /** Looks up a validated plate (FR-003: only called after the guard validated it). */
 export function useVehicleRecord(plate: string): { state: RecordState; reload: () => void } {
   const { authenticated } = useSession();
+  const { knowledge } = useOfflineMode();
   const [state, setState] = useState<RecordState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -22,7 +24,10 @@ export function useVehicleRecord(plate: string): { state: RecordState; reload: (
     let active = true;
     setState({ status: "loading" });
     authenticated((api) => api.lookupVehicle({ plate })).then(
-      (record) => active && setState({ status: "loaded", record }),
+      (record) => {
+        knowledge?.remember(record);
+        if (active) setState({ status: "loaded", record });
+      },
       (error: unknown) => {
         if (!active) return;
         if (error instanceof ApiError && error.problem.code === "VEHICLE_NOT_FOUND") {
@@ -35,7 +40,7 @@ export function useVehicleRecord(plate: string): { state: RecordState; reload: (
     return () => {
       active = false;
     };
-  }, [authenticated, plate, attempt]);
+  }, [authenticated, knowledge, plate, attempt]);
 
   return { state, reload: useCallback(() => setAttempt((n) => n + 1), []) };
 }
