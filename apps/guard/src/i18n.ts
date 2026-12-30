@@ -122,6 +122,30 @@ const guardCatalogs = {
     "guard.offline.locked": "Trop d'essais hors ligne. Réessayez à {at}.",
     "guard.offline.signedIn":
       "Connecté hors ligne : les éléments seront envoyés au retour du réseau.",
+    "guard.offline.dataFrom": "Hors ligne : données du {at}, peut-être dépassées.",
+    "guard.offline.dataUnknown": "Hors ligne : seules les données de ce téléphone sont connues.",
+    "guard.offline.refusedByServer":
+      "Envoi bloqué : {message} Prévenez le responsable ; rien n'est perdu.",
+    "guard.storage.low": "Mémoire du téléphone presque pleine. Libérez de l'espace.",
+    "guard.storage.full":
+      "Mémoire du téléphone pleine : rien n'a été enregistré. Libérez de l'espace.",
+    "guard.storage.blocked":
+      "Mémoire du téléphone pleine : les entrées et sorties hors ligne sont refusées.",
+    "guard.clock.wrong":
+      "L'heure du téléphone est fausse de plus de 5 minutes. Corrigez-la dans les paramètres.",
+    "guard.logout.title": "Des éléments ne sont pas encore envoyés",
+    "guard.logout.pending":
+      "{count} élément(s) en attente. Ils restent sur ce téléphone et partiront après la prochaine connexion. Ne désinstallez pas l'application et n'effacez pas ses données.",
+    "guard.logout.confirm": "Se déconnecter",
+    "guard.refused.open": "Refusés ({count})",
+    "guard.refused.title": "Éléments refusés",
+    "guard.refused.hint":
+      "Le serveur a refusé ces éléments. Le responsable les a reçus et va les vérifier.",
+    "guard.refused.empty": "Aucun élément refusé.",
+    "guard.refused.entry": "Entrée",
+    "guard.refused.exit": "Sortie",
+    "guard.refused.capturedAt": "Enregistrée le {at}",
+    "guard.refused.acknowledge": "J'ai compris",
     "guard.reauth.title": "Réseau rétabli",
     "guard.reauth.hint":
       "Entrez votre mot de passe pour envoyer les éléments enregistrés sur ce téléphone.",

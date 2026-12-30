@@ -1,0 +1,8 @@
+# Leaves airplane mode and waits until nothing is pending any more (SC-003: within 1 minute).
+appId: com.visiteursresidence.guard
+---
+- runFlow: network-on.yaml
+- extendedWaitUntil:
+    notVisible:
+      id: offline-banner
+    timeout: 60000

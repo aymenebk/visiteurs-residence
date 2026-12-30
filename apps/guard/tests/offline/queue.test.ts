@@ -188,8 +188,10 @@ describe("state machine", () => {
     expect((await queue.get(i.idempotencyKey))?.status).toBe("sending");
   });
 
-  it("counts by status and exposes the oldest item to send", async () => {
-    const [a, b] = [item(), item()];
+  it("counts by status, and what is not on the server yet with its oldest item", async () => {
+    const a = { ...item(), capturedAt: "2026-12-08T09:00:00.000Z" };
+    const b = { ...item(), capturedAt: "2026-12-08T10:00:00.000Z" };
+    expect(await queue.waiting()).toEqual({ count: 0, oldestCapturedAt: null });
     await queue.enqueue(a);
     await queue.enqueue(b);
     await queue.markSending(a.idempotencyKey);
@@ -200,7 +202,23 @@ describe("state machine", () => {
       quarantined: 0,
       acknowledged: 0,
     });
-    expect((await queue.oldestPending())?.idempotencyKey).toBe(b.idempotencyKey);
+    // An item being sent still counts: the server has not confirmed it.
+    expect(await queue.waiting()).toEqual({ count: 2, oldestCapturedAt: a.capturedAt });
+  });
+
+  it("tells its subscribers about each change, and only about changes", async () => {
+    const changed = jest.fn();
+    const unsubscribe = queue.subscribe(changed);
+    const a = item();
+    await queue.enqueue(a);
+    await queue.markSending(a.idempotencyKey);
+    await queue.markSending(a.idempotencyKey); // refused: nothing changed
+    await queue.markQuarantined(a.idempotencyKey, {});
+    await queue.acknowledge(a.idempotencyKey);
+    expect(changed).toHaveBeenCalledTimes(4);
+    unsubscribe();
+    await queue.enqueue(item());
+    expect(changed).toHaveBeenCalledTimes(4);
   });
 });
 

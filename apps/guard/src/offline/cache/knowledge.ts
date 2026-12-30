@@ -1,7 +1,7 @@
 // What the phone knows about a plate while offline (005:T020, spec US5, FR-011): the snapshots, plus
 // the effect of the items this phone has queued but the server has not applied yet. Always shown as
 // possibly out of date.
-import { normalizePlate, type Visit } from "@visiteurs/contract";
+import { normalizePlate, type Bloc, type VehicleRecord, type Visit } from "@visiteurs/contract";
 
 import type { OfflineQueue } from "../db/queue";
 import type { OfflineCache } from "./snapshots";
@@ -34,6 +34,16 @@ export class OfflineKnowledge {
     private readonly cache: OfflineCache,
     private readonly queue: OfflineQueue,
   ) {}
+
+  /** Keeps the answer of an online lookup; failing to write it never disturbs the guard. */
+  remember(record: VehicleRecord): void {
+    void this.cache.saveVehicle(record, Date.now()).catch(() => undefined);
+  }
+
+  /** Bloc contacts as last fetched, so a representative can still be phoned (research D-6). */
+  async blocs(): Promise<Bloc[] | null> {
+    return (await this.cache.blocs())?.data ?? null;
+  }
 
   async lookup(rawPlate: string): Promise<PlateKnowledge> {
     const plate = normalizePlate(rawPlate);

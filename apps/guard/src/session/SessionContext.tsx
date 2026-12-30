@@ -23,6 +23,7 @@ import {
 
 import { translator } from "../i18n";
 import type { OfflineAuth } from "../offline/auth/offlineAuth";
+import { StorageFullError } from "../offline/capture/capture";
 
 export type SessionStatus = "loading" | "signedOut" | "signedIn";
 
@@ -79,6 +80,7 @@ const SessionContext = createContext<GuardSession | null>(null);
 
 /** Message for any error thrown by the client; server text is never shown (research R-7). */
 export function messageFor(error: unknown): string {
+  if (error instanceof StorageFullError) return translator("guard.storage.full");
   if (error instanceof NetworkError) return errorMessage(NETWORK_UNREACHABLE, {}, translator);
   if (error instanceof ApiError) {
     const seconds = (error.problem as { retryAfterSeconds?: unknown }).retryAfterSeconds;

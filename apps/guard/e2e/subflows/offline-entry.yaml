@@ -1,0 +1,35 @@
+# From Home, in airplane mode: a « sans photo » entry of ${PLATE} (a first visit), back to Home.
+appId: com.visiteursresidence.guard
+---
+- tapOn:
+    id: home-entry
+# The second label is the one shown when the camera permission is refused.
+- tapOn: "Sans photo|Saisir la plaque sans photo"
+- runFlow:
+    file: plate.yaml
+    env:
+      PREFIX: entry
+      PLATE: ${PLATE}
+- extendedWaitUntil:
+    visible:
+      id: entry-new
+    timeout: 15000
+- tapOn:
+    id: entry-bloc-3
+- scrollUntilVisible:
+    element:
+      id: entry-apartment-7
+    direction: DOWN
+- tapOn:
+    id: entry-apartment-7
+- scrollUntilVisible:
+    element:
+      id: entry-send
+    direction: DOWN
+- tapOn:
+    id: entry-send
+- extendedWaitUntil:
+    visible: "Entrée enregistrée sur ce téléphone"
+    timeout: 15000
+- tapOn:
+    id: entry-home

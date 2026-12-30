@@ -33,7 +33,8 @@ export type EntryOcr = "none" | "reading" | PlateReading["source"] | "unread";
 export type EntryLookup =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "known"; record: VehicleRecord }
+  /** `dataFrom`: offline, when the phone last fetched this (null: only from its own queue). */
+  | { status: "known"; record: VehicleRecord; dataFrom?: number | null }
   | { status: "new" }
   | { status: "error"; message: string };
 
@@ -105,20 +106,26 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
   const lookup = useCallback(
     async (plate: string) => {
       update({ lookup: { status: "loading" } });
-      if (offline && knowledge && guard) {
-        // Offline (US5): what the phone knows from its snapshots and its queue, possibly out of date.
-        const record = toVehicleRecord(plate, await knowledge.lookup(plate), guard);
+      /** What the phone knows from its snapshots and its queue (US5), possibly out of date. */
+      const lookupHere = async (): Promise<boolean> => {
+        if (!knowledge || !guard) return false;
+        const known = await knowledge.lookup(plate);
+        const record = toVehicleRecord(plate, known, guard);
         setState((s) => ({
           ...s,
-          lookup: record ? { status: "known", record } : { status: "new" },
+          lookup: record
+            ? { status: "known", record, dataFrom: known.dataFrom }
+            : { status: "new" },
           alreadyOpen: record?.openVisit ?? null,
           bloc: s.bloc ?? record?.lastDestination.bloc ?? null,
           apartment: s.apartment ?? record?.lastDestination.apartment ?? null,
         }));
-        return;
-      }
+        return true;
+      };
+      if (offline && (await lookupHere())) return;
       try {
         const record = await authenticated((api) => api.lookupVehicle({ plate }));
+        knowledge?.remember(record);
         // Known vehicle: last Bloc/Apartment offered for confirmation or change (US3-1).
         setState((s) => ({
           ...s,
@@ -130,7 +137,8 @@ export function useEntryFlow(newKey: () => string = () => Crypto.randomUUID()) {
       } catch (error) {
         if (error instanceof ApiError && error.problem.code === "VEHICLE_NOT_FOUND") {
           update({ lookup: { status: "new" } });
-        } else {
+        } else if (!(error instanceof NetworkError && (await lookupHere()))) {
+          // A network without the server behind it must not stop the gate: same as offline.
           update({ lookup: { status: "error", message: messageFor(error) } });
         }
       }

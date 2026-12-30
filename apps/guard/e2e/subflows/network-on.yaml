@@ -1,0 +1,8 @@
+# Leaves airplane mode; nothing is awaited (see network-back.yaml).
+appId: com.visiteursresidence.guard
+---
+- runScript:
+    file: ../scripts/network.js
+    env:
+      DOWN: "false"
+- setAirplaneMode: disabled

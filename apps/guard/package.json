@@ -9,7 +9,8 @@
     "prebuild": "node scripts/expo.mjs prebuild --platform android --clean",
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests",
-    "ocr:bench": "tsx scripts/ocr-bench.mts"
+    "ocr:bench": "tsx scripts/ocr-bench.mts",
+    "soak:offline": "tsx scripts/soak-offline.ts"
   },
   "dependencies": {
     "@react-native-community/netinfo": "12.0.1",

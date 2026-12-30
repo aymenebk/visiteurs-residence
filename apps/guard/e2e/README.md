@@ -14,6 +14,25 @@ Flows on the contract mock:
 | `call-number-change` | 004 US2 | the Responsable changes Bloc 05's number (script); the call screen then shows and dials the new one |
 | `call` | 002 US6 | Bloc 05 called with a reason (the dialer opens, no call is placed), call recorded; Bloc 03 has no number |
 
+| `offline/capture-and-sync` | 005 US1, US2, US3, US5 | airplane mode: vehicle recognised from the cache, exit and entry kept through an app kill and an offline sign-in, sent on reconnection |
+| `offline/refused` (mock only) | 005 US4 | a refused item in « Refusés » with its reason, then acknowledged |
+| `offline/logout-pending` | 005 US3 | warning at sign-out with an item waiting; it is sent after the next sign-in |
+
+The `offline/` flows switch airplane mode, so the phone must reach the computer by USB, not Wi-Fi:
+`adb reverse tcp:8081 tcp:8081` and `adb reverse tcp:4010 tcp:4010` (3000 for the real backend),
+Metro started with `EXPO_PUBLIC_MOCK_URL=http://localhost:4010`, and `-e METRO_URL=http://localhost:8081`.
+The phone also needs Internet access (Wi-Fi or mobile data) outside airplane mode: without it the app
+counts as offline. They are not run by `maestro test apps/guard/e2e`: name the folder,
+`maestro test -e METRO_URL=http://localhost:8081 apps/guard/e2e/offline`; on the real backend add
+`--exclude-tags mock-only`.
+
+Offline soak test (005:T024), no phone: `npm run soak:offline -w @visiteurs/guard` against a
+backend started with `TEST_SUPPORT=true` (see the header of `scripts/soak-offline.ts`).
+
+Last run of the `offline/` flows (2026-12-30, Redmi Note 10S over USB): 3/3 on the mock, 2/2 on the real
+backend. Played over adb by a local runner reading the same YAML, not by Maestro, and with the server
+cut instead of airplane mode: the phone was the computer's Internet access.
+
 `subflows/` and `scripts/` are helpers, not run on their own. Every flow starts from a reset mock.
 
 ## Run them

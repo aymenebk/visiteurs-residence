@@ -5,11 +5,14 @@ import { createContext, useContext } from "react";
 
 import type { OfflineKnowledge } from "./cache/knowledge";
 import type { OfflineCapture } from "./capture/capture";
+import type { OfflineQueue } from "./db/queue";
 import type { SyncEngine } from "./sync/engine";
 
 export interface OfflineMode {
   /** NetInfo reports no connection: new items go to the queue instead of the server. */
   offline: boolean;
+  /** What waits on this phone, for the status header and « Refusés » (005:T021, T022). */
+  queue: OfflineQueue | null;
   capture: OfflineCapture | null;
   knowledge: OfflineKnowledge | null;
   /** Sends the queue to the server (005:T017); the header and the background task use it. */
@@ -18,6 +21,7 @@ export interface OfflineMode {
 
 export const ONLINE_ONLY: OfflineMode = {
   offline: false,
+  queue: null,
   capture: null,
   knowledge: null,
   sync: null,

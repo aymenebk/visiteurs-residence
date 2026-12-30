@@ -16,6 +16,7 @@ export interface BlocsState {
 /** Current Blocs and representatives; call `reload` when the screen is shown. */
 export function useBlocs(): BlocsState & { reload: () => Promise<void> } {
   const { authenticated } = useSession();
+  const { knowledge } = useOfflineMode();
   const [state, setState] = useState<BlocsState>({ blocs: null, loading: true, message: null });
   const mounted = useRef(true);
   useEffect(() => {
@@ -31,9 +32,17 @@ export function useBlocs(): BlocsState & { reload: () => Promise<void> } {
       const blocs = await authenticated((api) => api.listBlocs());
       if (mounted.current) setState({ blocs, loading: false, message: null });
     } catch (error) {
-      if (mounted.current) setState((s) => ({ ...s, loading: false, message: messageFor(error) }));
+      // No network: the contacts as last fetched, so the guard can still call; the message stays.
+      const cached = error instanceof NetworkError ? await knowledge?.blocs() : null;
+      if (mounted.current) {
+        setState((s) => ({
+          blocs: cached ?? s.blocs,
+          loading: false,
+          message: messageFor(error),
+        }));
+      }
     }
-  }, [authenticated]);
+  }, [authenticated, knowledge]);
 
   return { ...state, reload };
 }

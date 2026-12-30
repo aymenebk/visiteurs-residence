@@ -1,0 +1,30 @@
+# 005 US4: 0000000.000.00 is always refused by the mock when sent offline (mock only: tag). The guard
+# sees it in « Refusés » with a reason and acknowledges it.
+appId: com.visiteursresidence.guard
+name: Offline, refused item
+tags:
+  - mock-only
+onFlowComplete:
+  - runFlow: ../subflows/network-on.yaml
+---
+- runFlow: ../subflows/signed-in.yaml
+- runFlow: ../subflows/network-off.yaml
+- runFlow:
+    file: ../subflows/offline-entry.yaml
+    env:
+      PLATE: "0000000.000.00"
+- runFlow: ../subflows/network-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: open-refused
+    timeout: 60000
+- tapOn:
+    id: open-refused
+- extendedWaitUntil:
+    visible: "Entrée · 0000000.000.00"
+    timeout: 15000
+- tapOn: "J'ai compris"
+- extendedWaitUntil:
+    visible:
+      id: refused-empty
+    timeout: 15000

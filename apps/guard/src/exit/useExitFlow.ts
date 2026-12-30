@@ -27,9 +27,9 @@ export type ExitLookup =
   | { status: "idle" }
   | { status: "loading" }
   /** The vehicle is inside: its open visit is the one to close (US2-1). */
-  | { status: "open"; record: VehicleRecord; visit: Visit }
+  | { status: "open"; record: VehicleRecord; visit: Visit; dataFrom?: number | null }
   /** No open visit (US2-4): a known vehicle that left, or a plate never seen (record null). */
-  | { status: "noOpen"; record: VehicleRecord | null }
+  | { status: "noOpen"; record: VehicleRecord | null; dataFrom?: number | null }
   | { status: "error"; message: string };
 
 export type ExitResult =
@@ -81,18 +81,23 @@ export function useExitFlow(newKey: () => string = () => Crypto.randomUUID()) {
   const lookup = useCallback(
     async (plate: string) => {
       update({ lookup: { status: "loading" } });
-      if (offline && knowledge && guard) {
-        // Offline: what the phone knows from its snapshots and its queue, possibly out of date.
-        const record = toVehicleRecord(plate, await knowledge.lookup(plate), guard);
+      /** What the phone knows from its snapshots and its queue, possibly out of date. */
+      const lookupHere = async (): Promise<boolean> => {
+        if (!knowledge || !guard) return false;
+        const known = await knowledge.lookup(plate);
+        const record = toVehicleRecord(plate, known, guard);
+        const { dataFrom } = known;
         update({
           lookup: record?.openVisit
-            ? { status: "open", record, visit: record.openVisit }
-            : { status: "noOpen", record },
+            ? { status: "open", record, visit: record.openVisit, dataFrom }
+            : { status: "noOpen", record, dataFrom },
         });
-        return;
-      }
+        return true;
+      };
+      if (offline && (await lookupHere())) return;
       try {
         const record = await authenticated((api) => api.lookupVehicle({ plate }));
+        knowledge?.remember(record);
         update({
           lookup: record.openVisit
             ? { status: "open", record, visit: record.openVisit }
@@ -101,7 +106,8 @@ export function useExitFlow(newKey: () => string = () => Crypto.randomUUID()) {
       } catch (error) {
         if (error instanceof ApiError && error.problem.code === "VEHICLE_NOT_FOUND") {
           update({ lookup: { status: "noOpen", record: null } });
-        } else {
+        } else if (!(error instanceof NetworkError && (await lookupHere()))) {
+          // A network without the server behind it must not stop the gate: same as offline.
           update({ lookup: { status: "error", message: messageFor(error) } });
         }
       }

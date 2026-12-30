@@ -110,6 +110,7 @@ const engineFor = (api: SyncApi, over: Partial<ConstructorParameters<typeof Sync
     queue,
     photos,
     run: (request) => request(api),
+    readPhoto: (uri) => ({ ...PHOTO, uri }),
     now: () => clock,
     ...over,
   });
@@ -212,6 +213,20 @@ describe("single flight", () => {
 });
 
 describe("backoff", () => {
+  it("does not wait an hour when the phone's clock is set back by an hour", async () => {
+    await call(1);
+    let calls = 0;
+    const server = fakeApi(() => {
+      calls++;
+      throw problem(503, "UNAVAILABLE");
+    });
+    const engine = engineFor(server.api);
+    await engine.sync();
+    clock -= 3_600_000;
+    await engine.sync();
+    expect(calls).toBe(2);
+  });
+
   it("waits after a failure, unless forced; grows with the attempts", async () => {
     const a = await call(1);
     let calls = 0;
@@ -334,6 +349,28 @@ describe("recovery after the app was killed", () => {
     await engine.sync();
 
     expect(server.received.map((r) => r.key)).toEqual([a.idempotencyKey, b.idempotencyKey]);
+  });
+
+  it("deletes the photos of items answered just before the kill, and sends nothing again", async () => {
+    const synced = await entry("1111111.111.16");
+    const refused = await entry("0000000.000.00");
+    for (const { idempotencyKey } of [synced, refused]) await queue.markSending(idempotencyKey);
+    await queue.markSynced(synced.idempotencyKey, VISIT);
+    await queue.markQuarantined(refused.idempotencyKey, QUARANTINED); // killed here
+    expect(photos.files.size).toBe(2);
+    const server = fakeApi(() => ({ status: 201 }));
+    const engine = engineFor(server.api);
+
+    expect(await engine.recover()).toBe(0);
+    await engine.sync();
+
+    expect(photos.files.size).toBe(0);
+    expect(server.received).toHaveLength(0);
+    expect(await queue.get(synced.idempotencyKey)).toBeUndefined();
+    expect(await queue.get(refused.idempotencyKey)).toMatchObject({
+      status: "quarantined",
+      photoPath: null,
+    });
   });
 });
 

@@ -1,0 +1,11 @@
+# Airplane mode, until the app says it is offline.
+appId: com.visiteursresidence.guard
+---
+- runScript:
+    file: ../scripts/network.js
+    env:
+      DOWN: "true"
+- setAirplaneMode: enabled
+- extendedWaitUntil:
+    visible: "Hors connexion"
+    timeout: 15000

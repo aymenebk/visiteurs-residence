@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 
 import { EntryRequest, ExitRequest, CallRequest } from "@visiteurs/contract";
 
-import { OfflineCapture } from "../../src/offline/capture/capture";
+import { OfflineCapture, StorageFullError } from "../../src/offline/capture/capture";
 import type { PhotoStore } from "../../src/offline/capture/photoStore";
 import { migrate } from "../../src/offline/db/migrations";
 import { OfflineQueue } from "../../src/offline/db/queue";
@@ -198,5 +198,26 @@ describe("order", () => {
     ]);
     expect(b.seq).toBeGreaterThan(a.seq);
     expect(c.seq).toBeGreaterThan(b.seq);
+  });
+});
+
+describe("storage limit (005:T021, research D-7)", () => {
+  it("below 50 MB an entry is refused and nothing is written; a call is still kept", async () => {
+    const full = new OfflineCapture(
+      queue,
+      photos,
+      () => NOW,
+      () => 49 * 1024 * 1024,
+    );
+    await expect(full.entry(entry(), { guardId: GUARD, photo })).rejects.toBeInstanceOf(
+      StorageFullError,
+    );
+    expect(await queue.list("pending")).toHaveLength(0);
+    expect(photos.files.size).toBe(0);
+    await full.call(
+      { idempotencyKey: randomUUID(), capturedAt: NOW.toISOString(), bloc: 5 },
+      { guardId: GUARD },
+    );
+    expect(await queue.list("pending")).toHaveLength(1);
   });
 });

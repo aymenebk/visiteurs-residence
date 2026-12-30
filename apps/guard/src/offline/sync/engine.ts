@@ -45,6 +45,8 @@ export interface SyncStatus {
   syncing: boolean;
   /** The last failure, until a pass succeeds. */
   lastError: string | null;
+  /** « error »: the server refuses the item itself; it blocks the queue until someone acts. */
+  lastErrorKind: "network" | "auth" | "error" | null;
   lastSuccessAt: number | null;
 }
 
@@ -53,27 +55,28 @@ export interface SyncEngineOptions {
   photos: PhotoStore;
   /** Runs a request with the signed-in session (the app's `authenticated`). */
   run: <T>(request: (api: SyncApi) => Promise<T>) => Promise<T>;
-  /** Turns a stored photo path into the file to upload; React Native reads `uri` itself. */
-  readPhoto?: (path: string) => PhotoUpload;
+  /** Turns a stored photo path into the file to upload (the app: `photoUpload`). */
+  readPhoto: (path: string) => PhotoUpload;
   now?: () => number;
   /** Delay before the next attempt, from the failed item's attempt count. */
   backoff?: (attempts: number) => number;
 }
 
+const MAX_BACKOFF_MS = 60_000;
+
 /** 2 s, 4 s, 8 s … at most 60 s. */
 export const defaultBackoff = (attempts: number): number =>
-  Math.min(2_000 * 2 ** Math.max(attempts - 1, 0), 60_000);
-
-const defaultReadPhoto = (path: string): PhotoUpload => ({
-  uri: path,
-  name: "photo.jpg",
-  type: "image/jpeg",
-});
+  Math.min(2_000 * 2 ** Math.max(attempts - 1, 0), MAX_BACKOFF_MS);
 
 export class SyncEngine {
   private running: Promise<SyncReport> | null = null;
   private nextAttemptAt = 0;
-  private status: SyncStatus = { syncing: false, lastError: null, lastSuccessAt: null };
+  private status: SyncStatus = {
+    syncing: false,
+    lastError: null,
+    lastErrorKind: null,
+    lastSuccessAt: null,
+  };
   private readonly listeners = new Set<(status: SyncStatus) => void>();
   private readonly now: () => number;
   private readonly backoff: (attempts: number) => number;
@@ -82,7 +85,7 @@ export class SyncEngine {
   constructor(private readonly options: SyncEngineOptions) {
     this.now = options.now ?? Date.now;
     this.backoff = options.backoff ?? defaultBackoff;
-    this.readPhoto = options.readPhoto ?? defaultReadPhoto;
+    this.readPhoto = options.readPhoto;
   }
 
   getStatus(): SyncStatus {
@@ -94,9 +97,15 @@ export class SyncEngine {
     return () => this.listeners.delete(listener);
   }
 
-  /** Call once at start: items left `sending` by a crash go back to `pending` (same place). */
-  recover(): Promise<number> {
-    return this.options.queue.recoverInterrupted();
+  /**
+   * Call once at start, after a possible crash: items left `sending` go back to `pending` (same
+   * place), and answered items whose photo or row was not deleted yet are finished.
+   */
+  async recover(): Promise<number> {
+    const { queue } = this.options;
+    for (const item of await queue.list("synced")) await this.finish(item);
+    for (const item of await queue.list("quarantined")) await this.forgetPhoto(item);
+    return queue.recoverInterrupted();
   }
 
   /**
@@ -105,7 +114,9 @@ export class SyncEngine {
    */
   sync({ force = false }: { force?: boolean } = {}): Promise<SyncReport> {
     if (this.running) return this.running;
-    if (!force && this.now() < this.nextAttemptAt) {
+    const wait = this.nextAttemptAt - this.now();
+    // A longer wait than any backoff: the phone's clock was set back meanwhile.
+    if (!force && wait > 0 && wait <= MAX_BACKOFF_MS) {
       return Promise.resolve({ synced: 0, quarantined: 0, stoppedBy: "backoff" });
     }
     this.set({ syncing: true });
@@ -137,19 +148,15 @@ export class SyncEngine {
       if (delivered.kind === "synced") {
         await queue.markSynced(key, delivered.result);
         report.synced++;
-        const { photoPath } = await queue.finishSynced(key);
-        if (photoPath) await this.dropPhoto(photoPath);
+        await this.finish(item);
       } else {
         await queue.markQuarantined(key, delivered.result);
         report.quarantined++;
-        if (item.photoPath) {
-          await this.dropPhoto(item.photoPath);
-          await queue.clearPhoto(key);
-        }
+        await this.forgetPhoto(item);
       }
     }
     this.nextAttemptAt = 0;
-    this.set({ lastError: null, lastSuccessAt: this.now() });
+    this.set({ lastError: null, lastErrorKind: null, lastSuccessAt: this.now() });
     return report;
   }
 
@@ -200,8 +207,20 @@ export class SyncEngine {
     await this.options.queue.markFailed(item.idempotencyKey, message);
     // Signed out: nothing to wait for, the next sign-in or trigger tries again at once.
     this.nextAttemptAt = kind === "auth" ? 0 : this.now() + this.backoff(item.attempts + 1);
-    this.set({ lastError: message });
+    this.set({ lastError: message, lastErrorKind: kind });
     return kind;
+  }
+
+  /** The file goes before the row: a crash in between leaves a row that `recover` finishes. */
+  private async finish(item: QueueItem): Promise<void> {
+    if (item.photoPath) await this.dropPhoto(item.photoPath);
+    await this.options.queue.finishSynced(item.idempotencyKey);
+  }
+
+  private async forgetPhoto(item: QueueItem): Promise<void> {
+    if (!item.photoPath) return;
+    await this.dropPhoto(item.photoPath);
+    await this.options.queue.clearPhoto(item.idempotencyKey);
   }
 
   private async dropPhoto(path: string): Promise<void> {

@@ -1,0 +1,41 @@
+# 005 US3-2: signing out with an item waiting warns first; the item leaves after the next sign-in.
+appId: com.visiteursresidence.guard
+name: Offline, sign-out with a pending item
+onFlowComplete:
+  - runFlow: ../subflows/network-on.yaml
+---
+- runFlow: ../subflows/signed-in.yaml
+- runFlow: ../subflows/network-off.yaml
+- runFlow:
+    file: ../subflows/offline-entry.yaml
+    env:
+      PLATE: "2222222.222.33"
+- tapOn:
+    id: logout-button
+- extendedWaitUntil:
+    visible:
+      id: logout-pending-confirm
+    timeout: 15000
+- tapOn:
+    id: logout-pending-confirm
+- extendedWaitUntil:
+    visible:
+      id: identifier-input
+    timeout: 15000
+- runFlow: ../subflows/network-on.yaml
+- runFlow:
+    file: ../subflows/login.yaml
+    env:
+      IDENTIFIER: g01
+      PASSWORD: Gardien01
+- extendedWaitUntil:
+    visible:
+      id: guard-home
+    timeout: 30000
+- runFlow: ../subflows/network-back.yaml
+- tapOn:
+    id: home-present
+- extendedWaitUntil:
+    visible:
+      id: present-2222222.222.33
+    timeout: 15000

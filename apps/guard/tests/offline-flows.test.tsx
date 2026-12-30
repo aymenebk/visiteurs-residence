@@ -89,6 +89,7 @@ async function fillCache(mock: Mock) {
 function renderWithOffline(offline: boolean, mock: Mock, children: React.ReactNode) {
   const value = {
     offline,
+    queue,
     capture: new OfflineCapture(queue, photos),
     knowledge: new OfflineKnowledge(cache, queue),
     sync: null,
@@ -158,6 +159,7 @@ describe("exit without network", () => {
     await fireEvent.press(screen.getByTestId("stub-photo"));
     await validate("exit", PRESENT, ["exit-open-visit", "exit-no-open"]);
     expect(screen.getByTestId("exit-open-visit")).toHaveTextContent(/Bloc 09/);
+    expect(screen.getByTestId("data-from")).toHaveTextContent(/données du .*peut-être dépassées/);
 
     await fireEvent.press(screen.getByTestId("exit-confirm"));
     await waitFor(() => screen.queryByTestId("exit-done-step") !== null);
@@ -250,6 +252,32 @@ describe("entry without network", () => {
     expect(screen.getByTestId("entry-already-present")).toHaveTextContent(/Bloc 02 · Apt 02/);
     expect(screen.queryByTestId("entry-send")).toBeNull();
     expect(await queue.list("pending")).toHaveLength(1);
+  });
+});
+
+describe("a network, but no server behind it", () => {
+  it("still looks the plate up on the phone and queues the entry", async () => {
+    const { mock } = await signedIn();
+    await mountEntry(false, mock);
+    mock.setNetworkDown(true); // NetInfo sees a network: `offline` stays false
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await validate("entry", NEW_PLATE, ["entry-new", "entry-lookup-error"]);
+    expect(screen.queryByTestId("entry-lookup-error")).toBeNull();
+    await fireEvent.press(screen.getByTestId("entry-bloc-2"));
+    await fireEvent.press(screen.getByTestId("entry-apartment-2"));
+    await fireEvent.press(screen.getByTestId("entry-send"));
+    await waitFor(() => screen.queryByTestId("entry-done-queued") !== null);
+    expect(await queue.list("pending")).toHaveLength(1);
+  });
+
+  it("recognises a vehicle inside at the exit", async () => {
+    const { mock } = await signedIn();
+    await fillCache(mock);
+    await mountExit(false, mock);
+    mock.setNetworkDown(true);
+    await fireEvent.press(screen.getByTestId("stub-nophoto"));
+    await validate("exit", PRESENT, ["exit-open-visit", "exit-no-open", "exit-lookup-error"]);
+    expect(screen.getByTestId("exit-open-visit")).toHaveTextContent(/Bloc 09/);
   });
 });
 
