@@ -63,11 +63,11 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 - [X] T019 [US3] @Samer — Vehicle history with thumbnails and full photo, « photo supprimée » / « sans photo » in `apps/supervisor/app/vehicle/` · deps: T005, T006, T009
 - [X] T020 [US4] @Samer — Deletion of photo / visit / history with ConfirmDialog; handles a visit deleted while viewed, in `apps/supervisor/app/vehicle/` · deps: T019
 - [X] T021 @Samer — « À vérifier » list (all review types) and resolve with note in `apps/supervisor/app/review/` · deps: T006, T009
-- [X] T022 [US1] [US2] [US3] [US4] @Samer — Jest + Maestro flows on the mock in `apps/supervisor/tests/`, `apps/supervisor/e2e/` · deps: T017, T018, T020, T021 (Jest green; Maestro flow written but NOT run — no Maestro/device on this machine)
+- [X] T022 [US1] [US2] [US3] [US4] @Samer — Jest + Maestro flows on the mock in `apps/supervisor/tests/`, `apps/supervisor/e2e/` · deps: T017, T018, T020, T021 (Jest green; Maestro run 2026-12-10 by Elhassane on emulator Pixel_8_API37: pass)
 
 **Checkpoint CP2**: T016 and T015 green →
 
-- [ ] T023 @Samer — Switch supervisor app to `--api=real`; run T022 flows on the real backend · deps: T016, T022
+- [X] T023 @Samer — Switch supervisor app to `--api=real`; run T022 flows on the real backend · deps: T016, T022 · done 2026-12-10: monitoring.yaml passed on the real backend (Elhassane, emulator)
 
 ---
 

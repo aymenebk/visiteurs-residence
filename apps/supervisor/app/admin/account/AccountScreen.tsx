@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { KeyboardAvoidingView, ScrollView, Text } from "react-native";
 import { ErrorBanner, PasswordChangeForm, useTheme } from "@visiteurs/mobile-core";
 import { useAdminSource } from "../../fake/AdminSourceContext";
 import { useT, type AppMessageKey } from "../../i18n";
@@ -22,48 +22,50 @@ export function AccountScreen({ onChanged }: AccountScreenProps) {
   const [formKey, setFormKey] = useState(0);
 
   return (
-    <ScrollView
-      testID="account"
-      keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
-    >
-      <Text
-        accessibilityRole="header"
-        style={{ color: theme.colors.text, fontSize: theme.fontSizes.title, fontWeight: "700" }}
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <ScrollView
+        testID="account"
+        keyboardShouldPersistTaps="handled"
+        style={{ backgroundColor: theme.colors.background }}
+        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
       >
-        {t("admin.account.title")}
-      </Text>
-      <ErrorBanner message={error ? t(error) : null} testID="account-error" />
-      {done ? (
         <Text
-          testID="account-notice"
-          accessibilityLiveRegion="polite"
-          style={{ color: theme.colors.text, fontSize: theme.fontSizes.body, fontWeight: "600" }}
+          accessibilityRole="header"
+          style={{ color: theme.colors.text, fontSize: theme.fontSizes.title, fontWeight: "700" }}
         >
-          {t("admin.account.done")}
+          {t("admin.account.title")}
         </Text>
-      ) : null}
-      <PasswordChangeForm
-        key={formKey}
-        requireCurrent
-        testID="account-password"
-        submitting={busy}
-        onSubmit={({ currentPassword, newPassword }) => {
-          setBusy(true);
-          setError(null);
-          setDone(false);
-          source
-            .changeOwnPassword({ currentPassword: currentPassword ?? "", newPassword })
-            .then(() => {
-              setDone(true);
-              setFormKey((k) => k + 1);
-              onChanged?.();
-            })
-            .catch((e: unknown) => setError(adminErrorKey(e)))
-            .finally(() => setBusy(false));
-        }}
-      />
-    </ScrollView>
+        <ErrorBanner message={error ? t(error) : null} testID="account-error" />
+        {done ? (
+          <Text
+            testID="account-notice"
+            accessibilityLiveRegion="polite"
+            style={{ color: theme.colors.text, fontSize: theme.fontSizes.body, fontWeight: "600" }}
+          >
+            {t("admin.account.done")}
+          </Text>
+        ) : null}
+        <PasswordChangeForm
+          key={formKey}
+          requireCurrent
+          testID="account-password"
+          submitting={busy}
+          onSubmit={({ currentPassword, newPassword }) => {
+            setBusy(true);
+            setError(null);
+            setDone(false);
+            source
+              .changeOwnPassword({ currentPassword: currentPassword ?? "", newPassword })
+              .then(() => {
+                setDone(true);
+                setFormKey((k) => k + 1);
+                onChanged?.();
+              })
+              .catch((e: unknown) => setError(adminErrorKey(e)))
+              .finally(() => setBusy(false));
+          }}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

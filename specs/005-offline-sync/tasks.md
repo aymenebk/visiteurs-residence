@@ -65,7 +65,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 ### Samer — Gestion Visiteurs
 
-- [X] T025 [US4] @Samer — Quarantine detail + resolve wired to the mock + Jest/Maestro flow · deps: T009, T011 (Jest green; Maestro flow written but NOT run — no Maestro/device on this machine)
+- [X] T025 [US4] @Samer — Quarantine detail + resolve wired to the mock + Jest/Maestro flow · deps: T009, T011 (Jest green; Maestro run 2026-12-10 by Elhassane on emulator Pixel_8_API37: pass)
 
 **Checkpoint CP2**: T015 green →
 

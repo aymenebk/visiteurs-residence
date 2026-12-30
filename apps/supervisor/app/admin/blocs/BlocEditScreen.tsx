@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { KeyboardAvoidingView, ScrollView, Text } from "react-native";
 import { Button, ErrorBanner, TextField, useTheme } from "@visiteurs/mobile-core";
 import { useAdminSource } from "../../fake/AdminSourceContext";
 import { NAME_MAX, normalizePhone } from "../../fake/admin";
@@ -61,61 +61,63 @@ export function BlocEditScreen({ number }: BlocEditScreenProps) {
   };
 
   return (
-    <ScrollView
-      testID="bloc-edit"
-      keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
-    >
-      <Text
-        accessibilityRole="header"
-        style={{ color: theme.colors.text, fontSize: theme.fontSizes.title, fontWeight: "700" }}
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <ScrollView
+        testID="bloc-edit"
+        keyboardShouldPersistTaps="handled"
+        style={{ backgroundColor: theme.colors.background }}
+        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
       >
-        {t("admin.blocs.editTitle", { number: String(number).padStart(2, "0") })}
-      </Text>
-      <ErrorBanner message={error ? t(error) : null} testID="bloc-error" />
-      {notice ? (
         <Text
-          testID="bloc-notice"
-          accessibilityLiveRegion="polite"
-          style={{ color: theme.colors.text, fontSize: theme.fontSizes.body, fontWeight: "600" }}
+          accessibilityRole="header"
+          style={{ color: theme.colors.text, fontSize: theme.fontSizes.title, fontWeight: "700" }}
         >
-          {notice}
+          {t("admin.blocs.editTitle", { number: String(number).padStart(2, "0") })}
         </Text>
-      ) : null}
-      <TextField
-        label={t("admin.blocs.name")}
-        value={name}
-        onChangeText={(text) => {
-          setName(text);
-          setNotice(null);
-        }}
-        maxLength={NAME_MAX}
-        autoCapitalize="words"
-        editable={loaded}
-        testID="bloc-name"
-      />
-      <TextField
-        label={t("admin.blocs.phone")}
-        value={phone}
-        onChangeText={(text) => {
-          setPhone(text);
-          setNotice(null);
-        }}
-        keyboardType="phone-pad"
-        editable={loaded}
-        testID="bloc-phone"
-      />
-      <ErrorBanner
-        message={phoneInvalid ? t("admin.error.PHONE_INVALID") : null}
-        testID="bloc-phone-error"
-      />
-      <Button
-        label={t("admin.blocs.save")}
-        disabled={!loaded || busy || phoneInvalid}
-        onPress={save}
-        testID="bloc-save"
-      />
-    </ScrollView>
+        <ErrorBanner message={error ? t(error) : null} testID="bloc-error" />
+        {notice ? (
+          <Text
+            testID="bloc-notice"
+            accessibilityLiveRegion="polite"
+            style={{ color: theme.colors.text, fontSize: theme.fontSizes.body, fontWeight: "600" }}
+          >
+            {notice}
+          </Text>
+        ) : null}
+        <TextField
+          label={t("admin.blocs.name")}
+          value={name}
+          onChangeText={(text) => {
+            setName(text);
+            setNotice(null);
+          }}
+          maxLength={NAME_MAX}
+          autoCapitalize="words"
+          editable={loaded}
+          testID="bloc-name"
+        />
+        <TextField
+          label={t("admin.blocs.phone")}
+          value={phone}
+          onChangeText={(text) => {
+            setPhone(text);
+            setNotice(null);
+          }}
+          keyboardType="phone-pad"
+          editable={loaded}
+          testID="bloc-phone"
+        />
+        <ErrorBanner
+          message={phoneInvalid ? t("admin.error.PHONE_INVALID") : null}
+          testID="bloc-phone-error"
+        />
+        <Button
+          label={t("admin.blocs.save")}
+          disabled={!loaded || busy || phoneInvalid}
+          onPress={save}
+          testID="bloc-save"
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
