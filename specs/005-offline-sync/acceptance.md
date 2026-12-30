@@ -4,7 +4,7 @@ Manual validation steps from [quickstart.md](quickstart.md#manual-validation), r
 
 ## T028: guard side (@Aymene)
 
-**Status: steps 1–5 and 7 pass; step 8 (full storage) not run on a phone, so T028 stays open.**
+**Status: steps 1–5, 7 and 8 pass; review by all three pending.**
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ Manual validation steps from [quickstart.md](quickstart.md#manual-validation), r
 | 4 | Answer dropped after the server recorded an entry, network cut, then restored | ✅ entry received twice, applied once; 2 entries → 2 visits |
 | 5 | Offline sign-out and sign-in of `g01`; 5 wrong passwords; `gnew`, never signed in on this phone | ✅ in; locked at the 5th, the right password refused while locked; `gnew` refused |
 | 7 | Phone set 1 h ahead, offline entry, reconnection | ✅ one `offline_clock_drift` review item, time unchanged, warning shown in the app |
-| 8 | Phone storage below 50 MB | not run on a phone (unit tests only) |
+| 8 | Phone filled to 42 MB free, offline entry with a photo | ✅ refused, « Mémoire du téléphone pleine : rien n'a été enregistré. Libérez de l'espace. »; space freed → same entry accepted, then on the server with its photo |
 
 Soak test on the real backend (`npm run soak:offline`, on Node, not on the phone): 100/100 items, 7 kills,
 12 lost answers, 0 lost, 0 duplicates; clean run of 100 items in 3.7 s (SC-003: under 60).
