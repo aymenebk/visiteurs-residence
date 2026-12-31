@@ -54,4 +54,4 @@ script used in place of Maestro (it types too slowly); step 4 covers it.
 
 Server side of T044, still to be done on phones: step 4, growing wait on device A (2 s, 4 s) while device B signs in at once; step 5, with a 1 min idle limit the session ends after 60 s (`SESSION_EXPIRED`) although the summary was polled 12 times.
 
-Merge and tag: not done yet.
+Merged 2026-12-31 (pull request #73), contract tag `v1.0.0`.

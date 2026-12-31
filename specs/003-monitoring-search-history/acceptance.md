@@ -38,4 +38,4 @@ navigation bar, as was half of « Se déconnecter »; titles touched the status 
 | 6 | Resolve an item with a note | ✅ leaves the open list |
 | 7 | Guard token on the supervisor routes | ✅ 403 |
 
-T025 « on the server »: checked on the PC; to repeat on the hosted server. Merge and tag: not done yet.
+T025 « on the server »: checked on the PC; to repeat on the hosted server. Merged 2026-12-31 (pull request #73), contract tag `v1.1.0`.

@@ -110,7 +110,7 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 
 - [X] T043 [P] [US1] [US4] [US5] @Aymene — Quickstart manual steps 1, 2, 3, 6, 8 on a real Android phone; record results in `specs/001-auth-rbac/acceptance.md` · deps: T041 · review: all three
 - [X] T044 [P] [US3] [US5] @Samer — Quickstart steps 4, 5 (SC-010, SC-006) on real phones; record in `specs/001-auth-rbac/acceptance.md` · deps: T042 · review: all three — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
-- [ ] T045 [US2] @Elhassane — Quickstart steps 7, 9 (RBAC test output, `audit_log` check); merge `001-auth-rbac` to `main`, tag contract `v1.0.0` · deps: T029, T030, T043, T044 · review: all three
+- [X] T045 [US2] @Elhassane — Quickstart steps 7, 9 (RBAC test output, `audit_log` check); merge `001-auth-rbac` to `main`, tag contract `v1.0.0` · deps: T029, T030, T043, T044 · review: all three — checks in acceptance.md; merged 2026-12-31 (pull request #73), tag `v1.0.0` on the contract's freeze commit; review by all three not done
 
 ---
 
