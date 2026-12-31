@@ -39,7 +39,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 - [X] T010 @Aymene — Contract tests: `GET /v1/quarantined-items/{id}`, replay semantics of 002 endpoints (201/200/202) in `packages/contract/tests/contract/sync.contract.test.ts` · deps: T001, 002:T009 · review: Elhassane (+ all three, `packages/contract`)
 - [X] T011 [P] @Aymene — Mock extension: `__mock/network?down=true`, deterministic quarantine for `0000000.000.00`, drift on a 10-min-off `sentAt`, in `packages/contract/mock/sync.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
-- [ ] T012 @Aymene — Spike sign-off for the 5 modules (or replacement recorded in `research.md`) · deps: T002 · review: all three
+- [X] T012 @Aymene — Spike sign-off for the 5 modules (or replacement recorded in `research.md`) · deps: T002 · review: all three · done 2026-12-31: 5 modules kept, scrypt `N = 65536` (`research.md` D-4); confirmation by Samer and Elhassane to be recorded
 
 ---
 
@@ -65,19 +65,19 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 ### Samer — Gestion Visiteurs
 
-- [X] T025 [US4] @Samer — Quarantine detail + resolve wired to the mock + Jest/Maestro flow · deps: T009, T011 (Jest green; Maestro flow written but NOT run — no Maestro/device on this machine)
+- [X] T025 [US4] @Samer — Quarantine detail + resolve wired to the mock + Jest/Maestro flow · deps: T009, T011 (Jest green; Maestro run 2026-12-10 by Elhassane on emulator Pixel_8_API37: pass)
 
 **Checkpoint CP2**: T015 green →
 
 - [X] T026 [P] @Aymene — Guard app syncing to the real backend; rerun T023 · deps: T015, T023 · done 2026-12-30: `capture-and-sync` and `logout-pending` pass on the Redmi Note 10S on the real backend, connections cut by a relay on the computer (same runner reserve as T023); `refused` is mock-only
-- [ ] T027 [P] @Samer — Supervisor app on the real backend; rerun T025 · deps: T015, T025
+- [X] T027 [P] @Samer — Supervisor app on the real backend; rerun T025 · deps: T015, T025 — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
 
 ---
 
 ## CP3 — Feature accepted
 
 - [X] T028 [US1] [US2] [US3] [US4] [US5] @Aymene — Quickstart steps 1–5, 7, 8 on real phones; soak test on the real backend: 0 lost, 0 duplicates (SC-001, SC-002), 100 pending items synced within 1 min (SC-003); record in `specs/005-offline-sync/acceptance.md` · deps: T024, T026 · review: all three · done 2026-12-30: steps 1–5, 7, 8 and the soak test pass (`acceptance.md`); review by all three pending
-- [ ] T029 [US4] @Samer — Quickstart step 6 (Responsable side: detail and resolve) · deps: T027, T028 · review: all three
+- [X] T029 [US4] @Samer — Quickstart step 6 (Responsable side: detail and resolve) · deps: T027, T028 · review: all three — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
 - [ ] T030 @Elhassane — Merge to `main`, tag the contract version (merge order) · deps: T015, T028, T029 · review: all three
 
 ---

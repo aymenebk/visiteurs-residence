@@ -26,10 +26,32 @@ Automated counterpart: the four Maestro flows of `apps/guard/e2e/` pass on the s
 mock (T035) and the real backend (T041); see `apps/guard/e2e/README.md`. The flow
 `logout-everywhere` still covers only the home screen; step 8 above checked the 002 screens by hand.
 
-## T044: Gestion Visiteurs (supervisor app), steps 4, 5 (@Samer)
+## T044: Gestion Visiteurs (supervisor app), steps 4, 5
 
-To fill.
+| | |
+|---|---|
+| Date | 2026-12-31 |
+| Phone | Xiaomi Redmi Note 10S, Android 13, USB (device A); device B is an HTTP client on the PC |
+| App | Gestion Visiteurs JavaScript from Metro inside the **guard's** development build (same native modules except `expo-sharing`, replaced by a stub), `--api=real`, branch `acceptance-final` |
+| Backend | `src/server.ts` on the developer PC over USB, PostgreSQL 17 in Docker, seed data; idle limit 1 min for step 5 only |
 
-## T045: backend, steps 7, 9 (@Elhassane)
+| Step | Criterion | What was done | Result |
+|---|---|---|---|
+| 4 | SC-010 | Wrong passwords typed on the phone, then the right one from device B | ✅ growing waits on the screen (2, 10, 26, 58 s as read by the script); device B signs in at once meanwhile |
+| 5 | SC-006 | Signed in, phone left alone (`idle-logout`) | ✅ « Session expirée. Veuillez vous reconnecter. » after 1 min; the server answers `SESSION_EXPIRED` to the old token (T045) |
 
-To fill.
+T042: `login`, `manual-logout` and `idle-logout` pass on the real backend. `throttle` does not suit the
+script used in place of Maestro (it types too slowly); step 4 covers it.
+
+## T045: backend, steps 7, 9
+
+2026-12-30/31, developer PC (Windows 11), branch `acceptance-final`: real backend (`src/server.ts`), PostgreSQL 17 in Docker, fresh migrated and seeded database, requests sent over HTTP by a script. **No phone and no app screen: this does not replace the phone run.**
+
+| Step | What was done | Result |
+|---|---|---|
+| 7 (SC-002) | `tests/rbac` in the backend suite, then a guard token on the 20 supervisor-only routes of the running server | ✅ suite passes; 20/20 answer 403 `FORBIDDEN_ROLE` |
+| 9 (SC-008) | `audit_log` after the whole run of 001–006 | ✅ 97 rows, one per event type exercised; the 9 passwords and phone number used and every session token searched in the rows: none found |
+
+Server side of T044, still to be done on phones: step 4, growing wait on device A (2 s, 4 s) while device B signs in at once; step 5, with a 1 min idle limit the session ends after 60 s (`SESSION_EXPIRED`) although the summary was polled 12 times.
+
+Merge and tag: not done yet.

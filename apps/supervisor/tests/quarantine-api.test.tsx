@@ -38,8 +38,8 @@ async function setup() {
   });
   token = (await api.supervisorLogin({ password: "Responsable01", deviceId: DEVICE })).token;
   return {
-    monitoring: createApiMonitoring(api, session),
-    quarantine: createApiQuarantine(api, session),
+    monitoring: createApiMonitoring(api, session, "http://mock.test"),
+    quarantine: createApiQuarantine(api, session, "http://mock.test"),
   };
 }
 

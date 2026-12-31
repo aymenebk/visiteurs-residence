@@ -36,11 +36,19 @@ button of a list was half under the navigation bar.
 
 | | |
 |---|---|
-| Date | |
-| Phone | |
-| App | development build, `--api=real`, commit |
-| Backend | |
+| Date | 2026-12-31 |
+| Phone | Xiaomi Redmi Note 10S, Android 13, USB; taps played over adb by a script; guards other than the one named are HTTP clients on the PC |
+| App | Gestion Visiteurs JavaScript from Metro inside the **guard's** development build (same native modules except `expo-sharing`, replaced by a stub), `--api=real`, branch `acceptance-final` |
+| Backend | `src/server.ts` on the developer PC over USB, PostgreSQL 17 in Docker, seed data |
 
 | Step | What to check | What was done | Result |
 |---|---|---|---|
-| 6 | Conflict: detail and resolve (Responsable side) | | |
+| 6 | Conflict: detail and resolve (Responsable side) | `g01` in Suivi Visiteurs on the phone, real airplane mode, offline sign-in, exit with a photo; `g02`'s online exit from the PC; airplane mode off | ✅ guard: « Refusés (1) » with plate and reason; Responsable (same phone, other app): plate, times, authors, photo and reason in « À vérifier », resolved with a note, no refused item left |
+
+## T029 step 6, server run without a phone
+
+2026-12-30/31, developer PC (Windows 11), branch `acceptance-final`: real backend (`src/server.ts`), PostgreSQL 17 in Docker, fresh migrated and seeded database, requests sent over HTTP by a script. **No phone and no app screen: this does not replace the phone run.**
+
+| Step | What was done | Result |
+|---|---|---|
+| 6 | `g01` registers an exit offline, `g02` registers the same exit online, `g01`'s item is sent | ✅ quarantined (202, `NO_OPEN_VISIT`); detail with data, author and photo; resolved with a note |

@@ -57,7 +57,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 
 **Checkpoint CP2**: T012 green →
 
-- [ ] T015 @Samer — Supervisor app exports on the real backend; rerun T014 · deps: T012, T014
+- [X] T015 @Samer — Supervisor app exports on the real backend; rerun T014 · deps: T012, T014 — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
 
 ---
 

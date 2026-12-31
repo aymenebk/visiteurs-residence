@@ -1,5 +1,6 @@
 import { useIsFocused } from "@react-navigation/native";
 import type { ReactNode } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
@@ -16,6 +17,7 @@ import { useMonitoringSource } from "../fake/MonitoringSourceContext";
 import { useAppForeground, useMonitoring } from "../hooks/useMonitoring";
 import { useT } from "../i18n";
 import type { ExportSearch } from "@visiteurs/contract";
+import { useTheme } from "@visiteurs/mobile-core";
 import { ExportsScreen } from "../exports/ExportsScreen";
 import { QuarantineDetailScreen } from "../review/quarantine/QuarantineDetailScreen";
 import { ReviewScreen } from "../review/ReviewScreen";
@@ -52,9 +54,18 @@ export interface SignedInStackProps {
  */
 export function SignedInStack({ onLogout }: SignedInStackProps) {
   const t = useT();
+  const insets = useSafeAreaInsets();
+  // Edge to edge: keeps the last button above the Android navigation bar.
+  const contentStyle = {
+    backgroundColor: useTheme().colors.background,
+    paddingBottom: insets.bottom,
+  };
   return (
-    <Stack.Navigator>
-      <Stack.Screen name="Dashboard" options={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={{ contentStyle }}>
+      <Stack.Screen
+        name="Dashboard"
+        options={{ headerShown: false, contentStyle: { ...contentStyle, paddingTop: insets.top } }}
+      >
         {({ navigation }: ScreenProps<"Dashboard">) => (
           <DashboardRoute
             onOpenPresent={() => navigation.navigate("Present")}

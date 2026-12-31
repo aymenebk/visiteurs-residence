@@ -63,17 +63,17 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 - [X] T019 [US3] @Samer — Vehicle history with thumbnails and full photo, « photo supprimée » / « sans photo » in `apps/supervisor/app/vehicle/` · deps: T005, T006, T009
 - [X] T020 [US4] @Samer — Deletion of photo / visit / history with ConfirmDialog; handles a visit deleted while viewed, in `apps/supervisor/app/vehicle/` · deps: T019
 - [X] T021 @Samer — « À vérifier » list (all review types) and resolve with note in `apps/supervisor/app/review/` · deps: T006, T009
-- [X] T022 [US1] [US2] [US3] [US4] @Samer — Jest + Maestro flows on the mock in `apps/supervisor/tests/`, `apps/supervisor/e2e/` · deps: T017, T018, T020, T021 (Jest green; Maestro flow written but NOT run — no Maestro/device on this machine)
+- [X] T022 [US1] [US2] [US3] [US4] @Samer — Jest + Maestro flows on the mock in `apps/supervisor/tests/`, `apps/supervisor/e2e/` · deps: T017, T018, T020, T021 (Jest green; Maestro run 2026-12-10 by Elhassane on emulator Pixel_8_API37: pass)
 
 **Checkpoint CP2**: T016 and T015 green →
 
-- [ ] T023 @Samer — Switch supervisor app to `--api=real`; run T022 flows on the real backend · deps: T016, T022
+- [X] T023 @Samer — Switch supervisor app to `--api=real`; run T022 flows on the real backend · deps: T016, T022 · done 2026-12-10: monitoring.yaml passed on the real backend (Elhassane, emulator)
 
 ---
 
 ## CP3 — Feature accepted
 
-- [ ] T024 [US1] [US2] [US3] [US4] @Samer — Quickstart steps 1–7 with a real guard phone feeding data (needs 002 accepted); record in `specs/003-monitoring-search-history/acceptance.md` · deps: T023, 002:T029 · review: all three
+- [X] T024 [US1] [US2] [US3] [US4] @Samer — Quickstart steps 1–7 with a real guard phone feeding data (needs 002 accepted); record in `specs/003-monitoring-search-history/acceptance.md` · deps: T023, 002:T029 · review: all three — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
 - [ ] T025 @Elhassane — Verify outbox empties and files are removed on the server; merge to `main`, tag the contract version (merge order) · deps: T015, T016, T024 · review: all three
 
 ---

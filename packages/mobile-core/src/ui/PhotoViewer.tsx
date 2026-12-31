@@ -1,4 +1,6 @@
+import { useContext } from "react";
 import { Image, Modal, StyleSheet, Text, View } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useTranslator, type CoreMessageKey } from "../i18n";
 import { useTheme } from "../theme";
 import { Button } from "./Button";
@@ -23,11 +25,20 @@ export function PhotoViewer({
 }: PhotoViewerProps) {
   const theme = useTheme();
   const t = useTranslator<CoreMessageKey>();
+  // Edge to edge: the buttons stay above the Android navigation bar.
+  const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose} accessibilityViewIsModal>
       <View
         testID={testID}
-        style={[styles.screen, { backgroundColor: "#000000", padding: theme.spacing.md }]}
+        style={[
+          styles.screen,
+          {
+            backgroundColor: "#000000",
+            padding: theme.spacing.md,
+            paddingBottom: theme.spacing.md + bottom,
+          },
+        ]}
       >
         {uri ? (
           <Image

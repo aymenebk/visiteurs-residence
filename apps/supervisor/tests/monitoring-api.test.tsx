@@ -35,7 +35,7 @@ async function setup() {
   let token: string | null = null;
   const handleError = jest.fn(() => Promise.resolve(true));
   const api = createApiClient({ baseUrl: BASE, fetch: fetchViaMock, getToken: () => token });
-  const source = createApiMonitoring(api, { handleError } as never);
+  const source = createApiMonitoring(api, { handleError } as never, BASE);
   token = (await api.supervisorLogin({ password: "Responsable01", deviceId: DEVICE })).token;
   return { mock, api, source, handleError, signOut: () => (token = null) };
 }
@@ -58,6 +58,16 @@ describe("toVisitSearch", () => {
 });
 
 describe("createApiMonitoring on the contract mock", () => {
+  it("gives absolute photo links: the server's are relative, as on the backend", async () => {
+    const { api, source } = await setup();
+    const found = (await api.searchVisits({ limit: 100 })).items.find((v) => v.entry.photo)!;
+    expect(found.entry.photo!.fullUrl).toMatch(/^\/v1\/photos\//);
+    const vehicle = await source.getVehicle(found.vehicleId);
+    const photo = vehicle!.visits.find((v) => v.id === found.id)!.entry.photo!;
+    expect(photo.thumbUrl.startsWith(`${BASE}/v1/photos/`)).toBe(true);
+    expect(photo.fullUrl.startsWith(`${BASE}/v1/photos/`)).toBe(true);
+  });
+
   it("polls the summary: 200 then 304 with the quoted ETag, 200 again after a change", async () => {
     const { source, mock } = await setup();
     const first = await source.fetchSummary(null);

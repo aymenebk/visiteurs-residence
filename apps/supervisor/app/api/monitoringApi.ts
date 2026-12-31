@@ -1,8 +1,9 @@
-import { ApiError, type VisitSearch } from "@visiteurs/contract";
+import { ApiError, type PhotoLinks, type VisitSearch } from "@visiteurs/contract";
 import type { SessionStore } from "@visiteurs/mobile-core/session";
 import type { MonitoringSource, SearchFilters } from "../fake/monitoring";
 import type { SupervisorApi } from "../services";
 import { guarded } from "./guarded";
+import { absolutePhoto } from "./photoLinks";
 
 const iso = (d: Date | undefined) => d?.toISOString();
 
@@ -32,7 +33,13 @@ export function toVisitSearch(f: SearchFilters): VisitSearch {
  * backend with `--api=real`), 003:T017–T021. Polling the summary is not user activity (research
  * 001 R-3, 003 D-1); every other call comes from a tap and counts as activity.
  */
-export function createApiMonitoring(api: SupervisorApi, session: SessionStore): MonitoringSource {
+export function createApiMonitoring(
+  api: SupervisorApi,
+  session: SessionStore,
+  baseUrl: string,
+): MonitoringSource {
+  const withPhoto = <M extends { photo?: PhotoLinks }>(m: M): M =>
+    m.photo ? { ...m, photo: absolutePhoto(baseUrl, m.photo) } : m;
   const tap = { userInteraction: true };
   const run = <T>(call: () => Promise<T>) => guarded(session, call);
   return {
@@ -49,10 +56,20 @@ export function createApiMonitoring(api: SupervisorApi, session: SessionStore): 
     listPresent: () => run(async () => (await api.listPresentVisits(tap)).items),
     search: (filters) => run(() => api.searchVisits(toVisitSearch(filters), tap)),
     getVehicle: (vehicleId) =>
-      run(() => api.getVehicleHistory(vehicleId, tap)).catch((error: unknown) => {
-        if (error instanceof ApiError && error.problem.code === "VEHICLE_NOT_FOUND") return null;
-        throw error;
-      }),
+      run(() => api.getVehicleHistory(vehicleId, tap)).then(
+        (vehicle) => ({
+          ...vehicle,
+          visits: vehicle.visits.map((v) => ({
+            ...v,
+            entry: withPhoto(v.entry),
+            exit: v.exit && withPhoto(v.exit),
+          })),
+        }),
+        (error: unknown) => {
+          if (error instanceof ApiError && error.problem.code === "VEHICLE_NOT_FOUND") return null;
+          throw error;
+        },
+      ),
     deletePhoto: (photoId) => run(() => api.deletePhoto(photoId, tap)),
     deleteVisit: (visitId) => run(() => api.deleteVisit(visitId, tap)),
     deleteVehicleHistory: (vehicleId) => run(() => api.deleteVehicleHistory(vehicleId, tap)),

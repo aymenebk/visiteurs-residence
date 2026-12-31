@@ -54,3 +54,14 @@ stored).
 - Steps 1 and 2 again with OCR in the entry flow (after T011, T019, T020): « correct OCR if
   needed », and SC-002 (history ≤ 2 s after the photo).
 - SC-002 measured on a release (or preview) build, not the development build.
+
+## T030: audit and photo files
+
+2026-12-30/31, developer PC (Windows 11), branch `acceptance-final`: real backend (`src/server.ts`), PostgreSQL 17 in Docker, fresh migrated and seeded database, requests sent over HTTP by a script. **No phone and no app screen: this does not replace the phone run.**
+
+| Step | What was done | Result |
+|---|---|---|
+| Audit without plates | Database of the 2026-12-30 phone run (005:T028, soak included): every plate of `vehicles` and any plate-shaped text searched in `audit_log`; same on the PC run | ✅ 1 242 rows and 97 rows, no plate |
+| Photo files | Names of every file in the photo folder | ✅ 565 files of the phone runs and 5 of the PC run, all `<uuid>.jpg` / `<uuid>.thumb.jpg` |
+
+Test plates and photos, not residents' data. Merge and tag: not done yet.

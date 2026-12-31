@@ -33,7 +33,8 @@ env:
     id: exports-excel-help
 - tapOn:
     id: export-create
-- assertVisible: "En attente|En cours.*"
+# On the real backend a small export can be ready before the first look.
+- assertVisible: "En attente|En cours.*|Prêt.*"
 - extendedWaitUntil:
     visible: "Prêt.*"
     timeout: 20000

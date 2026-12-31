@@ -102,14 +102,14 @@ separation, US3 Responsable sign-in, US4 lockout, US5 session end.
 **Checkpoint CP2**: T031 green (`--target=real` for all 4 endpoints) →
 
 - [X] T041 [P] @Aymene — Switch to `--api=real`; run T035 flows against the real backend · deps: T031, T035
-- [ ] T042 [P] @Samer — Switch to `--api=real`; run T040 flows against the real backend · deps: T031, T040
+- [X] T042 [P] @Samer — Switch to `--api=real`; run T040 flows against the real backend · deps: T031, T040 — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
 
 ---
 
 ## CP3 — Feature accepted (quickstart on real phones, real backend)
 
 - [X] T043 [P] [US1] [US4] [US5] @Aymene — Quickstart manual steps 1, 2, 3, 6, 8 on a real Android phone; record results in `specs/001-auth-rbac/acceptance.md` · deps: T041 · review: all three
-- [ ] T044 [P] [US3] [US5] @Samer — Quickstart steps 4, 5 (SC-010, SC-006) on real phones; record in `specs/001-auth-rbac/acceptance.md` · deps: T042 · review: all three
+- [X] T044 [P] [US3] [US5] @Samer — Quickstart steps 4, 5 (SC-010, SC-006) on real phones; record in `specs/001-auth-rbac/acceptance.md` · deps: T042 · review: all three — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
 - [ ] T045 [US2] @Elhassane — Quickstart steps 7, 9 (RBAC test output, `audit_log` check); merge `001-auth-rbac` to `main`, tag contract `v1.0.0` · deps: T029, T030, T043, T044 · review: all three
 
 ---

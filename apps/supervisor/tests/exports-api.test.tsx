@@ -40,7 +40,7 @@ async function setup() {
   return {
     mock,
     exportsSource: createApiExports(api, session, BASE),
-    monitoring: createApiMonitoring(api, session),
+    monitoring: createApiMonitoring(api, session, "http://mock.test"),
   };
 }
 
