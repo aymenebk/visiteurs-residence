@@ -4,6 +4,7 @@
 // on node:sqlite behind the SqlDriver, a fake photo store.
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { I18nProvider } from "@visiteurs/mobile-core";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { useRecordCall } from "../src/calls/hooks";
@@ -17,7 +18,10 @@ import { OfflineQueue } from "../src/offline/db/queue";
 import { OfflineModeProvider } from "../src/offline/OfflineContext";
 import { EntryFlowScreen } from "../src/screens/entry/EntryFlowScreen";
 import { ExitFlowScreen } from "../src/screens/exit/ExitFlowScreen";
+import { PresentScreen } from "../src/screens/PresentScreen";
+import { VehicleRecordScreen } from "../src/screens/VehicleRecordScreen";
 import { SessionProvider } from "../src/session/SessionContext";
+import { usePresentVisits, useVehicleRecord } from "../src/vehicles/hooks";
 import { setupMock } from "./support/mockApi";
 import { openTestDatabase, type TestDriver } from "./support/sqliteDriver";
 
@@ -327,5 +331,59 @@ describe("call without network", () => {
     await fireEvent.press(screen.getByTestId("record"));
     await waitFor(() => screen.getByTestId("state").props.children === "saved|false");
     expect(await queue.list("pending")).toHaveLength(0);
+  });
+});
+
+describe("« Véhicules présents » and the vehicle record without the server", () => {
+  function Present() {
+    const { reload, ...state } = usePresentVisits();
+    useEffect(() => void reload(), [reload]);
+    return <PresentScreen {...state} />;
+  }
+  function Record({ plate }: { plate: string }) {
+    return <VehicleRecordScreen plate={plate} state={useVehicleRecord(plate).state} />;
+  }
+
+  /** Opens the screens once the session is there, as a guard does. */
+  function Opened({ children }: { children: ReactNode }) {
+    const [open, setOpen] = useState(false);
+    return open ? children : <Pressable testID="open" onPress={() => setOpen(true)} />;
+  }
+  const openWithoutNetwork = async (mock: Mock) => {
+    await sessionReady();
+    mock.setNetworkDown(true);
+    await fireEvent.press(screen.getByTestId("open"));
+  };
+
+  it.each([true, false])("shows the phone's data and its time (offline: %s)", async (offline) => {
+    const { mock } = await signedIn();
+    await fillCache(mock);
+    await renderWithOffline(
+      offline,
+      mock,
+      <Opened>
+        <Present />
+        <Record plate={PRESENT} />
+      </Opened>,
+    );
+    await openWithoutNetwork(mock);
+    await waitFor(() => screen.queryAllByTestId("data-from").length === 2);
+    expect(screen.getByTestId(`present-${PRESENT}`)).toHaveTextContent(/Bloc 09/);
+    expect(screen.getByTestId("vehicle-status")).toBeTruthy();
+    expect(screen.queryByTestId("present-error")).toBeNull();
+  });
+
+  it("keeps the error for a plate this phone never saw", async () => {
+    const { mock } = await signedIn();
+    await renderWithOffline(
+      true,
+      mock,
+      <Opened>
+        <Record plate={NEW_PLATE} />
+      </Opened>,
+    );
+    await openWithoutNetwork(mock);
+    await waitFor(() => screen.queryByTestId("vehicle-error") !== null);
+    expect(screen.queryByTestId("vehicle-not-found")).toBeNull();
   });
 });

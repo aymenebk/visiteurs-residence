@@ -7,7 +7,7 @@ import { usePresentVisits } from "../../src/vehicles/hooks";
 // Vehicles present (002:T023), refreshed each time the screen is shown and by pulling down.
 export default function PresentRoute() {
   const router = useRouter();
-  const { data, loading, message, reload } = usePresentVisits();
+  const { data, dataFrom, loading, message, reload } = usePresentVisits();
   useFocusEffect(
     useCallback(() => {
       void reload();
@@ -16,6 +16,7 @@ export default function PresentRoute() {
   return (
     <PresentScreen
       data={data}
+      dataFrom={dataFrom}
       loading={loading}
       message={message}
       onRefresh={() => void reload()}

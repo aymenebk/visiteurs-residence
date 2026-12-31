@@ -1,7 +1,13 @@
 // 006:T005–T006 — export screen on fake jobs, and the download + share step on a fixture file.
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { I18nProvider } from "@visiteurs/mobile-core";
-import { downloadAndShare, mimeTypeOf, type DownloadDeps } from "../app/exports/download";
+import { File, type Directory } from "expo-file-system";
+import {
+  deleteExportedFiles,
+  downloadAndShare,
+  mimeTypeOf,
+  type DownloadDeps,
+} from "../app/exports/download";
 import { ExportsScreen } from "../app/exports/ExportsScreen";
 import { ExportsSourceProvider } from "../app/fake/ExportsSourceContext";
 import {
@@ -92,6 +98,22 @@ describe("downloadAndShare", () => {
     expect(deps.save).toHaveBeenCalledWith(download);
     expect(deps.share).toHaveBeenCalledWith("file:///cache/passages.csv", "text/csv", "Partager");
     expect(mimeTypeOf("a.PDF")).toBe("application/pdf");
+  });
+
+  it("deletes only the exported files left in the cache, and survives a failure", () => {
+    const deleted: string[] = [];
+    const entry = (name: string) =>
+      Object.create(File.prototype, {
+        name: { value: name },
+        delete: { value: () => deleted.push(name) },
+      }) as File;
+    const files = ["passages_2026-12-31_0135.csv", "passages_x.pdf", "other.csv"].map(entry);
+    deleteExportedFiles({ list: () => files } as unknown as Directory);
+    expect(deleted).toEqual(["passages_2026-12-31_0135.csv", "passages_x.pdf"]);
+    const broken = () => {
+      throw new Error("no cache");
+    };
+    expect(() => deleteExportedFiles({ list: broken } as unknown as Directory)).not.toThrow();
   });
 
   it("says so when the phone cannot share, and lets a failed download through", async () => {

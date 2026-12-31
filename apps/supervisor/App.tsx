@@ -10,6 +10,7 @@ import { translator } from "./app/i18n";
 import { attemptLogin, type LoginOutcome } from "./app/login/attemptLogin";
 import { createApiAdmin } from "./app/api/adminApi";
 import { createApiExports } from "./app/api/exportsApi";
+import { deleteExportedFiles } from "./app/exports/download";
 import { ExportsSourceProvider } from "./app/fake/ExportsSourceContext";
 import { createApiMonitoring } from "./app/api/monitoringApi";
 import { createApiQuarantine } from "./app/api/quarantineApi";
@@ -40,6 +41,8 @@ function LoginRoute({ login, onSuccess, notice }: LoginRouteProps) {
   const { errorMessage, disabled, submit } = useSupervisorLogin(login, onSuccess, notice);
   const { top, bottom } = useSafeAreaInsets();
   const { colors } = useTheme();
+  // Shown at start and after every sign-out, idle one included.
+  useEffect(() => deleteExportedFiles(), []);
   return (
     <View
       style={{

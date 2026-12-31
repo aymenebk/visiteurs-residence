@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { useT } from "../i18n";
 import type { RecordState } from "../vehicles/hooks";
 import { twoDigits } from "../vehicles/format";
+import { DataFromNote } from "./DataFromNote";
 import { VisitCard } from "./VisitCard";
 
 export interface VehicleRecordScreenProps {
@@ -64,7 +65,12 @@ export function VehicleRecordScreen({ plate, state, onRetry, onCall }: VehicleRe
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
       data={record.history}
       keyExtractor={(v) => v.id}
-      ListHeaderComponent={<RecordHeader record={record} onCall={onCall} />}
+      ListHeaderComponent={
+        <View style={{ gap: theme.spacing.sm }}>
+          <DataFromNote at={state.dataFrom} />
+          <RecordHeader record={record} onCall={onCall} />
+        </View>
+      }
       renderItem={({ item }) => <VisitCard visit={item} testID={`history-${item.id}`} />}
     />
   );

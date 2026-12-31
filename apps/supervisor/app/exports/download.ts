@@ -13,9 +13,25 @@ export interface DownloadDeps {
 const MIME = { csv: "text/csv", pdf: "application/pdf" } as const;
 /** `fixture://…` links come from the fake source: a small CSV is written instead of downloading. */
 const FIXTURE_SCHEME = "fixture://";
+const EXPORT_FILE = /^passages_.*\.(csv|pdf)$/;
+
+/**
+ * Deletes the exported files kept by earlier shares: they contain plates. Called before a new
+ * download and on the sign-in screen, not right after sharing: the chosen app may still be reading.
+ */
+export function deleteExportedFiles(cache: Directory = new Directory(Paths.cache)): void {
+  try {
+    for (const file of cache.list()) {
+      if (file instanceof File && EXPORT_FILE.test(file.name)) file.delete();
+    }
+  } catch {
+    /* tried again at the next sign-in or export */
+  }
+}
 
 export const defaultDeps: DownloadDeps = {
   save: async (download) => {
+    deleteExportedFiles();
     const file = new File(new Directory(Paths.cache), download.fileName);
     if (download.url.startsWith(FIXTURE_SCHEME)) {
       file.create({ overwrite: true });
