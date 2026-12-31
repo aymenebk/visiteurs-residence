@@ -1,9 +1,17 @@
 // What the phone knows about a plate while offline (005:T020, spec US5, FR-011): the snapshots, plus
 // the effect of the items this phone has queued but the server has not applied yet. Always shown as
 // possibly out of date.
-import { normalizePlate, type Bloc, type VehicleRecord, type Visit } from "@visiteurs/contract";
+import {
+  normalizePlate,
+  type Bloc,
+  type GuardRef,
+  type PresentVisits,
+  type VehicleRecord,
+  type Visit,
+} from "@visiteurs/contract";
 
 import type { OfflineQueue } from "../db/queue";
+import { toVehicleRecord } from "./record";
 import type { OfflineCache } from "./snapshots";
 
 export interface PlateKnowledge {
@@ -45,6 +53,34 @@ export class OfflineKnowledge {
     return (await this.cache.blocs())?.data ?? null;
   }
 
+  /** Vehicles inside as last fetched, corrected by the queue; null when never fetched. */
+  async present(guard: GuardRef): Promise<{ data: PresentVisits; dataFrom: number } | null> {
+    const snapshot = await this.cache.present();
+    if (!snapshot) return null;
+    const inside = new Map(snapshot.data.map((v) => [v.plate, v]));
+    const queuedPlates = new Set(
+      (await this.waiting()).flatMap(({ kind, payload }) =>
+        kind !== "call" && "plate" in payload ? [normalizePlate(payload.plate)] : [],
+      ),
+    );
+    for (const plate of queuedPlates) {
+      const open = toVehicleRecord(plate, await this.lookup(plate), guard)?.openVisit;
+      if (open) inside.set(plate, open);
+      else inside.delete(plate);
+    }
+    const items = [...inside.values()].sort(
+      (a, b) => Date.parse(a.entry.at) - Date.parse(b.entry.at),
+    );
+    return { data: { count: items.length, items }, dataFrom: snapshot.fetchedAt };
+  }
+
+  /** Items captured here and not yet applied by the server, in the order they will be sent. */
+  private async waiting() {
+    return [...(await this.queue.list("pending")), ...(await this.queue.list("sending"))].sort(
+      (a, b) => a.seq - b.seq,
+    );
+  }
+
   async lookup(rawPlate: string): Promise<PlateKnowledge> {
     const plate = normalizePlate(rawPlate);
     const vehicle = await this.cache.vehicle(plate);
@@ -62,14 +98,9 @@ export class OfflineKnowledge {
       (t): t is number => t !== undefined,
     );
 
-    // Items captured here and not yet applied by the server, in the order they will be sent.
     let includesQueuedItems = false;
     let queuedEntry: PlateKnowledge["queuedEntry"] = null;
-    const waiting = [
-      ...(await this.queue.list("pending")),
-      ...(await this.queue.list("sending")),
-    ].sort((a, b) => a.seq - b.seq);
-    for (const item of waiting) {
+    for (const item of await this.waiting()) {
       if (item.kind === "call" || !("plate" in item.payload)) continue;
       if (normalizePlate(item.payload.plate) !== plate) continue;
       includesQueuedItems = true;

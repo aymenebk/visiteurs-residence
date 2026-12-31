@@ -3,10 +3,12 @@ import { ErrorBanner, useTheme } from "@visiteurs/mobile-core";
 import { FlatList, RefreshControl, Text, View } from "react-native";
 
 import { useT } from "../i18n";
+import { DataFromNote } from "./DataFromNote";
 import { VisitCard } from "./VisitCard";
 
 export interface PresentScreenProps {
   data: PresentVisits | null;
+  dataFrom?: number;
   loading: boolean;
   message: string | null;
   onRefresh?: () => void;
@@ -18,7 +20,14 @@ export interface PresentScreenProps {
  * Vehicles inside now (002:T023, FR-017, US5-3): exactly the open visits, oldest first (as the
  * server sends them). Pull down to refresh; the route also refreshes each time it is shown.
  */
-export function PresentScreen({ data, loading, message, onRefresh, onOpen }: PresentScreenProps) {
+export function PresentScreen({
+  data,
+  dataFrom,
+  loading,
+  message,
+  onRefresh,
+  onOpen,
+}: PresentScreenProps) {
   const theme = useTheme();
   const t = useT();
   const muted = { color: theme.colors.textMuted, fontSize: theme.fontSizes.body };
@@ -33,6 +42,7 @@ export function PresentScreen({ data, loading, message, onRefresh, onOpen }: Pre
       ListHeaderComponent={
         <View style={{ gap: theme.spacing.sm }}>
           <ErrorBanner message={message} testID="present-error" />
+          <DataFromNote at={dataFrom} />
           {data ? (
             <Text testID="present-count" style={[muted, { color: theme.colors.text }]}>
               {t("guard.present.count", { count: data.count })}

@@ -349,6 +349,18 @@ describe("what the phone knows offline", () => {
     expect((await knowledge.lookup(PRESENT)).alreadyPresent).toBe(false);
   });
 
+  it("lists the vehicles inside: snapshot, minus queued exits, plus queued entries", async () => {
+    expect(await knowledge.present(GUARD)).toBeNull(); // never fetched
+    await cache.replacePresent([visit(PRESENT), visit("A.1")], 5);
+    await queued("exit", PRESENT);
+    await queued("entry", KNOWN);
+    const here = await knowledge.present(GUARD);
+    expect(here?.dataFrom).toBe(5);
+    expect(here?.data.count).toBe(2);
+    expect(here?.data.items.map((v) => v.plate)).toEqual(["A.1", KNOWN]);
+    expect(here?.data.items[1]).toMatchObject({ bloc: 3, apartment: 8, entry: { offline: true } });
+  });
+
   it("applies queued items in the order they were captured (entry, exit, entry)", async () => {
     await queued("entry", KNOWN);
     await queued("exit", KNOWN);
