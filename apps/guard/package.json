@@ -2,7 +2,7 @@
   "name": "@visiteurs/guard",
   "version": "0.0.0",
   "private": true,
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "scripts": {
     "start": "node scripts/expo.mjs start --dev-client",
     "android": "node scripts/expo.mjs run:android",

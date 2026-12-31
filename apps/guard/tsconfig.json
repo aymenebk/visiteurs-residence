@@ -5,6 +5,7 @@
     "types": ["jest", "expo/types"]
   },
   "include": [
+    "index.ts",
     "app",
     "src",
     "spikes",

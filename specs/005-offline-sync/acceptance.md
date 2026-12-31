@@ -52,3 +52,13 @@ button of a list was half under the navigation bar.
 | Step | What was done | Result |
 |---|---|---|
 | 6 | `g01` registers an exit offline, `g02` registers the same exit online, `g01`'s item is sent | ✅ quarantined (202, `NO_OPEN_VISIT`); detail with data, author and photo; resolved with a note |
+
+## Background sync and offline lists, after T029
+
+2026-12-31, Redmi Note 10S, guard development build, local backend, test data.
+
+| What | What was done | Result |
+|---|---|---|
+| Wake-up by itself | App process closed, screen off, network back | ✅ Android started the job about 12 min later. ❌ Nothing was sent: the task was defined in `app/_layout.tsx`, which is never loaded without a screen. Fixed: defined in `index.ts` |
+| Sending, after the fix | Same state, one entry with a photo waiting; the same job started by hand (`cmd jobscheduler run`) | ✅ on the server within 12 s, screen still off. The fixed version was not left to wake up by itself, nor tried in a release build |
+| « Véhicules présents » and vehicle record in airplane mode | 59 vehicles online, then offline; one exit and one entry queued | ✅ same 59 with « données du … »; the vehicle that left is gone, the new one shows « hors ligne » |

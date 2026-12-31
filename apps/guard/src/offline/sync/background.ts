@@ -1,6 +1,6 @@
 // Background sync (005:T018, research D-2): best effort. Android's WorkManager wakes the app at most
 // every ~15 min when there is a network; the pass is the foreground engine's. `defineTask` must run
-// at app start (the system starts the app without any screen), so app/_layout.tsx imports this file.
+// at app start (the system starts the app without any screen), so index.ts imports this file.
 import { createSessionStore } from "@visiteurs/mobile-core/session";
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";

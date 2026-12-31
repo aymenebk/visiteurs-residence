@@ -35,3 +35,6 @@ Manual validation steps from [quickstart.md](quickstart.md#manual-validation), r
 | SC-004 | CSV from an existing search | ✅ 0.2 s on the server (app side to do); all 74 884 visits in 2.3 s |
 
 Typst 0.15.1. Merged 2026-12-31 (pull request #73), contract tag `v1.2.0`.
+
+Exported files on the phone (2026-12-31, real build): the earlier file is deleted on the sign-in screen and
+before a new export; the last one stays in the app's private storage until then.
