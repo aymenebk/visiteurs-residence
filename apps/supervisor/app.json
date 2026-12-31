@@ -10,6 +10,12 @@
     "android": {
       "package": "dz.residence.gestionvisiteurs"
     },
-    "plugins": ["expo-secure-store", "expo-status-bar", "expo-sharing"]
+    "plugins": ["expo-secure-store", "expo-status-bar", "expo-sharing"],
+    "extra": {
+      "eas": {
+        "projectId": "ea19680f-78af-4bf8-8cc9-2ab9c0e36a57"
+      }
+    },
+    "owner": "aymene_bk"
   }
 }

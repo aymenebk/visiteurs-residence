@@ -63,8 +63,8 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). Aymene has no task in 006; his c
 
 ## CP3 — Feature accepted
 
-- [ ] T016 [US1] @Samer — Quickstart steps 1–6, including opening the CSV in Excel on Windows with French regional settings (SC-005) and an export from an existing search in < 30 s (SC-004); record in `specs/006-reports-exports/acceptance.md` · deps: T015 · review: all three
-- [ ] T017 [US2] @Elhassane — Quickstart step 7 (guard → 403, audit without plate values); merge to `main`, tag the contract version (merge order) · deps: T010, T011, T016 · review: all three
+- [X] T016 [US1] @Samer — Quickstart steps 1–6, including opening the CSV in Excel on Windows with French regional settings (SC-005) and an export from an existing search in < 30 s (SC-004); record in `specs/006-reports-exports/acceptance.md` · deps: T015 · review: all three — done 2026-12-31, details in acceptance.md; review by all three not done
+- [X] T017 [US2] @Elhassane — Quickstart step 7 (guard → 403, audit without plate values); merge to `main`, tag the contract version (merge order) · deps: T010, T011, T016 · review: all three — checks in acceptance.md; 006's code merged 2026-12-31 (pull request #73), tag `v1.2.0` on the contract's freeze commit; review by all three not done
 
 ---
 
