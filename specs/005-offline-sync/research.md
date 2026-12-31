@@ -78,8 +78,8 @@ NetInfo, `expo-background-task` and `react-native-quick-crypto` are kept, none r
   stored with each verifier: phones move to it at the next online sign-in.
 - NetInfo keeps its default reachability check: the server will be hosted on the internet. A server
   reachable only on a local network would need `reachabilityUrl` to point at it.
-- Background sync stays best effort (D-2): a wake-up by itself with the screen off was never
-  measured. Pending items are sent when the app is open.
+- Background sync stays best effort (D-2). Checked on the phone on 2026-12-31, see acceptance.md:
+  Android decides when it runs (at most every ~15 min).
 
 ## D-5 Attribution at sync (`madeByGuardId`, defined in 002)
 
