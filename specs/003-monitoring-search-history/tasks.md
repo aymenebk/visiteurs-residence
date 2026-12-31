@@ -74,7 +74,7 @@ he reviews `mobile-core` PRs and works on 005:T002–T004 in this period.
 ## CP3 — Feature accepted
 
 - [X] T024 [US1] [US2] [US3] [US4] @Samer — Quickstart steps 1–7 with a real guard phone feeding data (needs 002 accepted); record in `specs/003-monitoring-search-history/acceptance.md` · deps: T023, 002:T029 · review: all three — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
-- [X] T025 @Elhassane — Verify outbox empties and files are removed on the server; merge to `main`, tag the contract version (merge order) · deps: T015, T016, T024 · review: all three — checks in acceptance.md; merged 2026-12-31 (pull request #73), tag `v1.1.0` on the contract's freeze commit; review by all three not done; server check run on the PC only, to repeat on the hosted server
+- [X] T025 @Elhassane — Verify outbox empties and files are removed on the server; merge to `main`, tag the contract version (merge order) · deps: T015, T016, T024 · review: all three — checks in acceptance.md; merged 2026-12-31 (pull request #73), tag `v1.1.0` on the contract's freeze commit; approved by Samer and Elhassane 2026-12-31 (reported by Aymene); server check run on the PC only, to repeat on the hosted server
 
 ---
 

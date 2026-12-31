@@ -8,7 +8,6 @@
     "index.ts",
     "app",
     "src",
-    "spikes",
     "tests",
     "scripts/*.mts",
     "scripts/*.ts",

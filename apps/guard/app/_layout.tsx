@@ -1,5 +1,3 @@
-// 005:T002 spike: the background task is defined at start (temporary, removed after T012).
-import "../spikes/offline/backgroundTask";
 import { AppShell } from "../src/AppShell";
 import { OfflineRuntime } from "../src/offline/OfflineRuntime";
 import { AppSessionProvider } from "../src/session/AppSessionProvider";

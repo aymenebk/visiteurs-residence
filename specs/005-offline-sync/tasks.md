@@ -39,7 +39,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 - [X] T010 @Aymene — Contract tests: `GET /v1/quarantined-items/{id}`, replay semantics of 002 endpoints (201/200/202) in `packages/contract/tests/contract/sync.contract.test.ts` · deps: T001, 002:T009 · review: Elhassane (+ all three, `packages/contract`)
 - [X] T011 [P] @Aymene — Mock extension: `__mock/network?down=true`, deterministic quarantine for `0000000.000.00`, drift on a 10-min-off `sentAt`, in `packages/contract/mock/sync.ts`, registered in `packages/contract/mock/server.ts` · deps: T001, 002:T010 · review: Elhassane (+ all three, `packages/contract`)
-- [X] T012 @Aymene — Spike sign-off for the 5 modules (or replacement recorded in `research.md`) · deps: T002 · review: all three · done 2026-12-31: 5 modules kept, scrypt `N = 65536` (`research.md` D-4); confirmation by Samer and Elhassane to be recorded
+- [X] T012 @Aymene — Spike sign-off for the 5 modules (or replacement recorded in `research.md`) · deps: T002 · review: all three · done 2026-12-31: 5 modules kept, scrypt `N = 65536` (`research.md` D-4); approved by Samer and Elhassane 2026-12-31 (reported by Aymene)
 
 ---
 
@@ -78,7 +78,7 @@ Same as [001 tasks](../001-auth-rbac/tasks.md). **002's contract MUST NOT change
 
 - [X] T028 [US1] [US2] [US3] [US4] [US5] @Aymene — Quickstart steps 1–5, 7, 8 on real phones; soak test on the real backend: 0 lost, 0 duplicates (SC-001, SC-002), 100 pending items synced within 1 min (SC-003); record in `specs/005-offline-sync/acceptance.md` · deps: T024, T026 · review: all three · done 2026-12-30: steps 1–5, 7, 8 and the soak test pass (`acceptance.md`); review by all three pending
 - [X] T029 [US4] @Samer — Quickstart step 6 (Responsable side: detail and resolve) · deps: T027, T028 · review: all three — run on the phone 2026-12-31 on the real backend, app inside the guard development build; reserves in acceptance.md
-- [X] T030 @Elhassane — Merge to `main`, tag the contract version (merge order) · deps: T015, T028, T029 · review: all three — checks in acceptance.md; merged 2026-12-31 (pull request #73), tag `v1.1.0` on the contract's freeze commit; review by all three not done
+- [X] T030 @Elhassane — Merge to `main`, tag the contract version (merge order) · deps: T015, T028, T029 · review: all three — checks in acceptance.md; merged 2026-12-31 (pull request #73), tag `v1.1.0` on the contract's freeze commit; approved by Samer and Elhassane 2026-12-31 (reported by Aymene)
 
 ---
 
