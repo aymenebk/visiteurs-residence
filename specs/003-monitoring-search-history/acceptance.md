@@ -12,7 +12,7 @@ Manual validation steps from [quickstart.md](quickstart.md#manual-validation), r
 | Step | What to check | What was done | Result |
 |---|---|---|---|
 | 1 | Count matches open visits (SC-001) | Entry sent while the dashboard is open and nobody touches the phone | ✅ 6 → 7 = open visits in the database; new figure read 2.4–3.5 s after the entry, reading time of the script (about 2 s) included; the app polls every second. SC-002 (2 s) not timed apart |
-| 2 | Find a vehicle in < 30 s (SC-003) | Date + partial plate typed in the filters | ✅ found. ⚠️ 56 s with the script's slow taps: the 30 s of SC-003 are to be timed by hand |
+| 2 | Find a vehicle in < 30 s (SC-003) | Date + partial plate typed in the filters | ✅ found. Timed by hand by Aymene: 20 s (SC-003: < 30 s) |
 | 3 | Filters, alone and combined | Bloc, guard, present, exited, over 24 h, without photo, non-standard, re-entry, Bloc + present | ✅ same totals as the server; the 30 h vehicle is listed. Apartment, exit period and offline flag: server run only |
 | 4 | Vehicle history, thumbnails, full photo | Record of a vehicle with two photos; then one entered with a real photo in Suivi Visiteurs on the same phone | ✅ thumbnails and full photo shown (after the fix below) |
 | 5 | Deletion: photo, visit, whole history | Photo, visit and whole history deleted | ✅ three confirmations, « Photo supprimée », files gone from the disk, outbox empty |

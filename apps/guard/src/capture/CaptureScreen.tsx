@@ -1,5 +1,5 @@
 // Plate capture screen (002:T006): framing guide, torch, compression, camera-permission denied
-// path. Route: app/capture/. Reused by the OCR spike (T005) and later by the entry/exit flows (T020+).
+// path. Used by the entry and exit flows.
 import { Button, useTheme } from "@visiteurs/mobile-core";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useRef, useState } from "react";
