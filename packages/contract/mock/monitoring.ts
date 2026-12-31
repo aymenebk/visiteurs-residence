@@ -264,10 +264,10 @@ export function registerMonitoringRoutes(
 
   const identifierOf = (guardId: string) => state.guardById(guardId)?.identifier ?? "";
 
-  const links = (base: string, photoId: string) => {
+  const links = (photoId: string) => {
     const exp = Math.floor(state.now() / 1000) + PHOTO_LINK_SECONDS;
     const url = (v: "thumb" | "full") =>
-      `${base}/v1/photos/${photoId}?v=${v}&exp=${exp}&sig=${sign(photoId, v, exp)}`;
+      `/v1/photos/${photoId}?v=${v}&exp=${exp}&sig=${sign(photoId, v, exp)}`;
     return {
       thumbUrl: url("thumb"),
       fullUrl: url("full"),
@@ -277,7 +277,7 @@ export function registerMonitoringRoutes(
   const sign = (photoId: string, v: string, exp: number) =>
     createHmac("sha256", SIGNING_SECRET).update(`${photoId}.${v}.${exp}`).digest("hex");
 
-  function movementView(base: string, visitId: string, side: Side, m: MovementRow) {
+  function movementView(visitId: string, side: Side, m: MovementRow) {
     const view = {
       at: iso(m.at),
       guard: { id: m.guardId, identifier: identifierOf(m.guardId) },
@@ -285,12 +285,12 @@ export function registerMonitoringRoutes(
       withoutPhoto: m.withoutPhoto,
       hasPhoto: m.hasPhoto,
     };
-    if (m.hasPhoto) return { ...view, photo: links(base, photoIdFor(visitId, side)) };
+    if (m.hasPhoto) return { ...view, photo: links(photoIdFor(visitId, side)) };
     if (deletedPhotos.has(`${visitId}:${side}`)) return { ...view, photoDeleted: true };
     return view;
   }
 
-  function visitView(base: string, v: VisitRow): VisitWithPhotos {
+  function visitView(v: VisitRow): VisitWithPhotos {
     const vehicle = data.vehicleById(v.vehicleId)!;
     return {
       id: v.id,
@@ -299,14 +299,11 @@ export function registerMonitoringRoutes(
       plateNonStandard: vehicle.nonStandard,
       bloc: v.bloc,
       apartment: v.apartment,
-      entry: movementView(base, v.id, "entry", v.entry),
-      exit: v.exit ? movementView(base, v.id, "exit", v.exit) : null,
+      entry: movementView(v.id, "entry", v.entry),
+      exit: v.exit ? movementView(v.id, "exit", v.exit) : null,
       closedOnReentry: v.closedOnReentry,
     };
   }
-
-  const baseOf = (request: FastifyRequest) =>
-    `${request.protocol}://${request.headers.host ?? "localhost"}`;
 
   // ---------- flagged items ----------
 
@@ -441,10 +438,9 @@ export function registerMonitoringRoutes(
     const limit = f.limit ?? DEFAULT_PAGE;
     const page = rest.slice(0, limit);
     const last = page.at(-1);
-    const base = baseOf(request);
     const result: SearchResult = {
       total: matches.length,
-      items: page.map((v) => visitView(base, v)),
+      items: page.map((v) => visitView(v)),
       nextCursor:
         rest.length > limit && last
           ? Buffer.from(JSON.stringify({ at: last.entry.at, id: last.id })).toString("base64url")
@@ -463,7 +459,6 @@ export function registerMonitoringRoutes(
   app.get(`/v1${toFastifyPath(routes.getVehicleHistory.path)}`, (request, reply) => {
     const vehicle = vehicleFromParams(request, reply);
     if (!vehicle) return reply;
-    const base = baseOf(request);
     const visits = data.visits
       .filter((v) => v.vehicleId === vehicle.id)
       .sort((a, b) => b.entry.at - a.entry.at);
@@ -485,7 +480,7 @@ export function registerMonitoringRoutes(
       plate: vehicle.plate,
       plateNonStandard: vehicle.nonStandard,
       status: visits.some((v) => v.exit === null) ? "present" : "exited",
-      visits: visits.map((v) => visitView(base, v)),
+      visits: visits.map((v) => visitView(v)),
       exitsWithoutEntry: data.exitWithoutEntry
         .filter((e) => e.vehicleId === vehicle.id)
         .map((e) => ({

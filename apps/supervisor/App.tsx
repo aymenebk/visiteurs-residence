@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SessionInfo } from "@visiteurs/contract";
-import { I18nProvider, IdleGuard, ThemeProvider } from "@visiteurs/mobile-core";
+import { I18nProvider, IdleGuard, ThemeProvider, useTheme } from "@visiteurs/mobile-core";
 import { translator } from "./app/i18n";
 import { attemptLogin, type LoginOutcome } from "./app/login/attemptLogin";
 import { createApiAdmin } from "./app/api/adminApi";
@@ -36,7 +38,20 @@ interface LoginRouteProps {
 
 function LoginRoute({ login, onSuccess, notice }: LoginRouteProps) {
   const { errorMessage, disabled, submit } = useSupervisorLogin(login, onSuccess, notice);
-  return <LoginScreen errorMessage={errorMessage} disabled={disabled} onSubmit={submit} />;
+  const { top, bottom } = useSafeAreaInsets();
+  const { colors } = useTheme();
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        paddingTop: top,
+        paddingBottom: bottom,
+      }}
+    >
+      <LoginScreen errorMessage={errorMessage} disabled={disabled} onSubmit={submit} />
+    </View>
+  );
 }
 
 /**
@@ -65,11 +80,11 @@ export default function App() {
 
   const adminSource = useMemo(() => createApiAdmin(services.api, services.session), [services]);
   const monitoringSource = useMemo(
-    () => createApiMonitoring(services.api, services.session),
+    () => createApiMonitoring(services.api, services.session, services.baseUrl),
     [services],
   );
   const quarantineSource = useMemo(
-    () => createApiQuarantine(services.api, services.session),
+    () => createApiQuarantine(services.api, services.session, services.baseUrl),
     [services],
   );
   const exportsSource = useMemo(

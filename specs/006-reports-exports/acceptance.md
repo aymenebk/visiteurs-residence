@@ -4,17 +4,34 @@ Manual validation steps from [quickstart.md](quickstart.md#manual-validation), r
 
 | | |
 |---|---|
-| Date | |
-| Phone | |
-| App | development build, `--api=real`, commit |
-| Backend | |
+| Date | 2026-12-31 |
+| Phone | Xiaomi Redmi Note 10S, Android 13, USB; taps played over adb by a script; guards other than the one named are HTTP clients on the PC |
+| App | Gestion Visiteurs JavaScript from Metro inside the **guard's** development build (same native modules except `expo-sharing`, replaced by a stub), `--api=real`, branch `acceptance-final` |
+| Backend | `src/server.ts` on the developer PC over USB, PostgreSQL 17 in Docker, seed data |
 
 | Step | What to check | What was done | Result |
 |---|---|---|---|
-| 1 | CSV opens correctly in Excel on Windows, French settings (SC-005) | | |
-| 2 | PDF: same rows, filters, date, Arabic right to left | | |
-| 3 | Row count equals the search total (SC-001) | | |
-| 4 | Empty search states no results | | |
-| 5 | Cancel a large export: status « annulé », no file | | |
-| 6 | Link and file gone after 1 h | | |
-| 7 | Export from an existing search in < 30 s (SC-004) | | |
+| 1 | CSV opens correctly in Excel on Windows, French settings (SC-005) | CSV created, then « Télécharger et partager » | ✅ file saved on the phone. ⚠️ **To do**: the share sheet (stubbed here, needs a real build of this app) and the double-click in Excel with French settings |
+| 2 | PDF: same rows, filters, date, Arabic right to left | PDF of the same search | ✅ 6 777 rows; layout looked at in the server run |
+| 3 | Row count equals the search total (SC-001) | Bloc 05, 74 892 visits in the database | ✅ search 6 777 = export 6 777 |
+| 4 | Empty search states no results | Search without result | ✅ « Aucun résultat. », export not offered |
+| 5 | Cancel a large export: status « annulé », no file | PDF of all 74 892 visits, cancelled | ✅ « Annulé », nothing to download |
+| 6 | Link and file gone after 1 h | Server run below (end time moved) | ✅ 404, file gone; not waited 1 h on the phone |
+| 7 | Export from an existing search in < 30 s (SC-004) | From the filtered search to « Prêt » | ✅ 10 s with the script's slow taps |
+
+## Server run without a phone (T016 steps, T017)
+
+2026-12-30/31, developer PC (Windows 11), branch `acceptance-final`: real backend (`src/server.ts`), PostgreSQL 17 in Docker, fresh migrated and seeded database, requests sent over HTTP by a script. **No phone and no app screen: this does not replace the phone run.**
+
+| Step | What was done | Result |
+|---|---|---|
+| 1 | CSV of Bloc 05 over one month (74 884 visits in the database), imported in Excel 16 for Windows as UTF-8 with `;` | ✅ accents and Arabic correct, 8 columns. ⚠️ PC in English (US) settings: the double-click with French settings is **still to do** |
+| 2 | Same search as PDF | ✅ 602 rows, 19 pages, filters and date at the top, Arabic right to left (first page looked at) |
+| 3 | Rows against the search total | ✅ 602 = 602 |
+| 4 | Search without result | ✅ PDF: « Aucun passage ne correspond aux filtres. »; CSV: filters and header, no row. The app does not offer the export when the total is 0 (`SearchScreen.tsx`), as the spec allows |
+| 5 | Export of everything, cancelled while running | ✅ `cancelled`, no download, no file |
+| 6 | Expiry: kept 60 min; end time then moved to now in the database instead of waiting 1 h | ✅ job 404, link 404, file gone in 2 s |
+| 7, T017 | Guard token on `POST /v1/exports`; audit | ✅ 403; one `export.requested` per export, no plate |
+| SC-004 | CSV from an existing search | ✅ 0.2 s on the server (app side to do); all 74 884 visits in 2.3 s |
+
+Typst 0.15.1. Merge and tag: not done yet.

@@ -1,6 +1,5 @@
 // Key derivation for the offline sign-in verifier (005 research D-4). The logic only knows this
-// interface; the phone implementation (react-native-quick-crypto scrypt) is chosen and timed by the
-// spike 005:T002 and wired in T019. Jest uses Node's scrypt.
+// interface; the phone implementation is quickCryptoKdf.ts. Jest uses Node's scrypt.
 
 export interface ScryptParams {
   /** CPU/memory cost (power of two). Tuned on a low-end phone to about 300 ms (D-4). */
@@ -11,8 +10,8 @@ export interface ScryptParams {
   keyLength: number;
 }
 
-/** Starting point, before the spike times it on the phone. */
-export const DEFAULT_SCRYPT_PARAMS: ScryptParams = { N: 16384, r: 8, p: 1, keyLength: 32 };
+/** Settled at the sign-off 005:T012: 192 ms and 64 MB on a Redmi Note 10S (spike-offline.md §3.6). */
+export const DEFAULT_SCRYPT_PARAMS: ScryptParams = { N: 65536, r: 8, p: 1, keyLength: 32 };
 
 export interface Kdf {
   /** A fresh random salt, hex encoded (16 bytes). */

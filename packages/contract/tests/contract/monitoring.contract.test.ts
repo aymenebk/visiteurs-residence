@@ -108,7 +108,7 @@ async function visitWithPhoto(token: string) {
   const page = await client(token).searchVisits({ limit: 100 });
   const visit = page.items.find((v) => v.entry.photo !== undefined) as VisitWithPhotos;
   const link = visit.entry.photo!;
-  const photoId = new URL(link.thumbUrl).pathname.split("/").pop()!;
+  const photoId = new URL(link.thumbUrl, baseUrl).pathname.split("/").pop()!;
   return { visit, link, photoId };
 }
 
@@ -276,7 +276,7 @@ describe("photos (signed links)", () => {
     const { link } = await visitWithPhoto(await supervisorToken());
     expect(Date.parse(link.expiresAt)).toBeGreaterThan(Date.now());
     for (const url of [link.thumbUrl, link.fullUrl]) {
-      const response = await fetch(url.replace(/^https?:\/\/[^/]+/, baseUrl));
+      const response = await fetch(`${baseUrl}${url}`);
       expect(response.status).toBe(200);
       expect(response.headers.get("content-type")).toContain("image/jpeg");
     }
@@ -284,7 +284,7 @@ describe("photos (signed links)", () => {
 
   mockOnly("answers SIGNATURE_INVALID (403) for a changed signature, size or expiry", async () => {
     const { link } = await visitWithPhoto(await supervisorToken());
-    const local = (url: string) => url.replace(/^https?:\/\/[^/]+/, baseUrl);
+    const local = (url: string) => `${baseUrl}${url}`;
     const bad = [
       local(link.thumbUrl).replace(/sig=[0-9a-f]+/, "sig=00"),
       local(link.thumbUrl).replace("v=thumb", "v=full"),
@@ -306,7 +306,7 @@ describe("photos (signed links)", () => {
     const after = history.visits.find((v) => v.id === visit.id)!;
     expect(after.entry).toMatchObject({ hasPhoto: false, photoDeleted: true });
     expect(after.entry.photo).toBeUndefined();
-    const response = await fetch(link.thumbUrl.replace(/^https?:\/\/[^/]+/, baseUrl));
+    const response = await fetch(`${baseUrl}${link.thumbUrl}`);
     expect(response.status).toBe(404);
     expect(((await response.json()) as { code: string }).code).toBe("PHOTO_NOT_FOUND");
     await expectProblem(supervisor.deletePhoto(photoId), 404, "PHOTO_NOT_FOUND");

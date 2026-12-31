@@ -19,5 +19,8 @@ env:
       id: supervisor-dashboard
     timeout: 15000
 - assertVisible: "Tableau de bord"
+- scrollUntilVisible:
+    element:
+      id: logout-button
 - assertVisible:
     id: logout-button

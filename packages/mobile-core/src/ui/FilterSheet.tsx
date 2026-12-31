@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useTranslator, type CoreMessageKey } from "../i18n";
 import { useTheme } from "../theme";
 import { Button } from "./Button";
@@ -27,6 +28,8 @@ export function FilterSheet({
 }: FilterSheetProps) {
   const theme = useTheme();
   const t = useTranslator<CoreMessageKey>();
+  // Edge to edge: the buttons stay above the Android navigation bar.
+  const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <Modal
       visible={visible}
@@ -64,7 +67,13 @@ export function FilterSheet({
           >
             {children}
           </ScrollView>
-          <View style={{ padding: theme.spacing.lg, gap: theme.spacing.sm }}>
+          <View
+            style={{
+              padding: theme.spacing.lg,
+              paddingBottom: theme.spacing.lg + bottom,
+              gap: theme.spacing.sm,
+            }}
+          >
             <Button label={t("common.apply")} onPress={onApply} testID={`${testID}-apply`} />
             <Button
               label={t("common.reset")}

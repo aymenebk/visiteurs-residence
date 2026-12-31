@@ -13,7 +13,8 @@
     "expo-crypto": "*",
     "expo-secure-store": "*",
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "react-native-safe-area-context": "*"
   },
   "devDependencies": {
     "@visiteurs/contract": "*",

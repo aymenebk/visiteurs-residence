@@ -18,6 +18,9 @@ env:
     timeout: 15000
 
 # Guards: the count against the limit, then a creation.
+- scrollUntilVisible:
+    element:
+      id: open-guards
 - tapOn:
     id: open-guards
 - assertVisible: ".* / 10 gardiens actifs"
@@ -86,8 +89,14 @@ env:
 - back
 
 # Contacts: Bloc 07 (no representative on the mock); give it one.
+- scrollUntilVisible:
+    element:
+      id: open-blocs
 - tapOn:
     id: open-blocs
+- scrollUntilVisible:
+    element:
+      id: bloc-7
 - tapOn:
     id: bloc-7
 - tapOn:
@@ -105,6 +114,9 @@ env:
 - back
 
 # Own password: a wrong current password is refused (nothing is changed).
+- scrollUntilVisible:
+    element:
+      id: open-account
 - tapOn:
     id: open-account
 - tapOn:

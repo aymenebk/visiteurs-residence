@@ -7,8 +7,11 @@ appId: dz.residence.gestionvisiteurs
 - runFlow:
     when:
       visible:
-        id: logout-button
+        id: supervisor-dashboard
     commands:
+      - scrollUntilVisible:
+          element:
+            id: logout-button
       - tapOn:
           id: logout-button
 - extendedWaitUntil:

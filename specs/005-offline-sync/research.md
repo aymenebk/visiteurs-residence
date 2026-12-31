@@ -71,6 +71,16 @@ deactivated. **[DECISION 2026-12-01]** Offline sign-in refused if the guard's la
 this phone is older than **7 days** (limits use of a deactivated account on a phone that stays
 offline; spec FR-012).
 
+**[DECISION 2026-12-31] Sign-off of the 5 modules (T012)**: `expo-sqlite`, `expo-file-system`,
+NetInfo, `expo-background-task` and `react-native-quick-crypto` are kept, none replaced.
+
+- scrypt `N = 65536` (192 ms, 64 MB on a Redmi Note 10S; slower on a weaker phone). Parameters are
+  stored with each verifier: phones move to it at the next online sign-in.
+- NetInfo keeps its default reachability check: the server will be hosted on the internet. A server
+  reachable only on a local network would need `reachabilityUrl` to point at it.
+- Background sync stays best effort (D-2): a wake-up by itself with the screen off was never
+  measured. Pending items are sent when the app is open.
+
 ## D-5 Attribution at sync (`madeByGuardId`, defined in 002)
 
 Sync needs a **server** session. If the guard went offline during an online session, its token is
