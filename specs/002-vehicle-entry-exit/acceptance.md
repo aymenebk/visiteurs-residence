@@ -64,4 +64,4 @@ stored).
 | Audit without plates | Database of the 2026-12-30 phone run (005:T028, soak included): every plate of `vehicles` and any plate-shaped text searched in `audit_log`; same on the PC run | ✅ 1 242 rows and 97 rows, no plate |
 | Photo files | Names of every file in the photo folder | ✅ 565 files of the phone runs and 5 of the PC run, all `<uuid>.jpg` / `<uuid>.thumb.jpg` |
 
-Test plates and photos, not residents' data. Merge and tag: not done yet.
+Test plates and photos, not residents' data. Merged 2026-12-31 (pull request #73), contract tag `v1.0.0`.

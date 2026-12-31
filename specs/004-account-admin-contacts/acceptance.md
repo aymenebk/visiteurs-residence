@@ -34,4 +34,4 @@ Manual validation steps from [quickstart.md](quickstart.md#manual-validation), r
 | 7, T028 | `admin:reset-supervisor-password` in an interactive terminal: different entries, weak password, valid password | ✅ first two change nothing; the third ends the 2 open sessions; password never displayed; `system.supervisor_password_reset` in the audit |
 | 8 | Guard token on the supervisor routes | ✅ 403 |
 
-T028 « on the server »: run on the PC, outside Docker; to repeat in the container of the hosted server. Merge and tag: not done yet.
+T028 « on the server »: run on the PC, outside Docker; to repeat in the container of the hosted server. Merged 2026-12-31 (pull request #73), contract tag `v1.1.0`.
